@@ -4,6 +4,7 @@ import { Bell, Menu, RotateCcw, Search, ArrowLeftRight, Hexagon } from "lucide-r
 import { toast } from "sonner";
 import { agencyNav, brandNav } from "./nav";
 import { DemoBadge, Avatar } from "./ui-bits";
+import { ThemeToggle } from "./theme";
 import { useDemo } from "@/lib/demo/store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -106,10 +107,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </PopoverContent>
               </Popover>
             )}
+            <ThemeToggle />
             <Button variant="ghost" size="icon" className="size-8" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
             <div className="hidden items-center gap-2 pl-1 md:flex">
-              <Avatar name={brand ? (brandClient?.contacts[0]?.name ?? "Brand User") : "Vikram Shetty"} />
-              <div className="leading-tight"><p className="text-xs font-medium">{brand ? brandClient?.contacts[0]?.name : "Vikram Shetty"}</p><p className="text-[10px] text-muted-foreground">{brand ? `Brand user · ${brandClient?.name}` : "Agency Owner"}</p></div>
+              <Avatar name={brand ? (brandClient?.contacts[0]?.name ?? "Brand User") : "Yakshith Shetty"} />
+              <div className="leading-tight"><p className="text-xs font-medium">{brand ? brandClient?.contacts[0]?.name : "Yakshith Shetty"}</p><p className="text-[10px] text-muted-foreground">{brand ? `Brand user · ${brandClient?.name}` : "Agency Owner"}</p></div>
             </div>
           </div>
         </header>

@@ -53,7 +53,7 @@ export const clients: Client[] = [
 ];
 
 export const employees: Employee[] = [
-  { id: "e1", name: "Vikram Shetty", role: "Agency Owner", email: "vikram@northwind.agency", clients: ["evolving-apes", "aora-spectrum", "roz-health", "gut-odos", "kaveri-naturals"], capacity: 55, score: 94, monthlyCost: 0 },
+  { id: "e1", name: "Yakshith Shetty", role: "Agency Owner", email: "yakshith@northwind.agency", clients: ["evolving-apes", "aora-spectrum", "roz-health", "gut-odos", "kaveri-naturals"], capacity: 55, score: 94, monthlyCost: 0 },
   { id: "e2", name: "Priya Nair", role: "Marketing Manager", email: "priya@northwind.agency", clients: ["evolving-apes", "roz-health"], capacity: 88, score: 91, monthlyCost: 140000 },
   { id: "e3", name: "Arjun Rao", role: "Account Manager", email: "arjun@northwind.agency", clients: ["aora-spectrum", "gut-odos"], capacity: 76, score: 84, monthlyCost: 95000 },
   { id: "e4", name: "Neha Kulkarni", role: "Performance Marketer", email: "neha@northwind.agency", clients: ["roz-health", "kaveri-naturals", "evolving-apes"], capacity: 92, score: 89, monthlyCost: 110000 },
@@ -141,11 +141,11 @@ export const alerts: Alert[] = [
 
 export const meetings: Meeting[] = [
   { id: "m1", title: "ROZ Health weekly sync", clientId: "roz-health", type: "Client", date: "2026-11-23", time: "11:00", participants: ["Priya Nair", "Neha Kulkarni"], notes: "BFCM pacing, budget increase approval.", followUps: ["Send pacing sheet"] },
-  { id: "m2", title: "Aora Spectrum QBR", clientId: "aora-spectrum", type: "Client", date: "2026-11-26", time: "15:30", participants: ["Arjun Rao", "Vikram Shetty"], notes: "", followUps: [] },
+  { id: "m2", title: "Aora Spectrum QBR", clientId: "aora-spectrum", type: "Client", date: "2026-11-26", time: "15:30", participants: ["Arjun Rao", "Yakshith Shetty"], notes: "", followUps: [] },
   { id: "m3", title: "Creative standup", type: "Internal", date: "2026-11-24", time: "10:00", participants: ["Zoya Khan", "Neha Kulkarni", "Rahul Verma"], notes: "Review winning hooks across accounts.", followUps: [] },
-  { id: "m4", title: "The Gut Odos — CPA escalation", clientId: "gut-odos", type: "Client", date: "2026-11-22", time: "12:00", participants: ["Arjun Rao", "Rahul Verma", "Vikram Shetty"], notes: "", followUps: ["Share checkout funnel analysis"] },
+  { id: "m4", title: "The Gut Odos — CPA escalation", clientId: "gut-odos", type: "Client", date: "2026-11-22", time: "12:00", participants: ["Arjun Rao", "Rahul Verma", "Yakshith Shetty"], notes: "", followUps: ["Share checkout funnel analysis"] },
   { id: "m5", title: "Kaveri Naturals kickoff", clientId: "kaveri-naturals", type: "Client", date: "2026-11-04", time: "14:00", participants: ["Neha Kulkarni", "Divya Menon"], notes: "Agreed on 60-day test budget ₹1.5L/month. Pixel setup pending.", followUps: ["Pixel & CAPI verification"] },
-  { id: "m6", title: "Monthly finance review", type: "Internal", date: "2026-11-28", time: "17:00", participants: ["Vikram Shetty", "Karthik Iyer"], notes: "", followUps: [] },
+  { id: "m6", title: "Monthly finance review", type: "Internal", date: "2026-11-28", time: "17:00", participants: ["Yakshith Shetty", "Karthik Iyer"], notes: "", followUps: [] },
   { id: "m7", title: "Evolving Apes creative review", clientId: "evolving-apes", type: "Client", date: "2026-11-25", time: "16:00", participants: ["Zoya Khan", "Priya Nair"], notes: "", followUps: [] },
 ];
 

@@ -28,7 +28,7 @@ function Comms() {
   const docs = s.documents.filter((d) => d.clientId === client && d.shared);
   const send = () => {
     if (!text.trim()) return;
-    s.update("messages", (l) => [...l.map((m) => (m.clientId === client && m.status === "Awaiting reply" ? { ...m, status: "Replied" as const } : m)), { id: uid("ms"), clientId: client, channel, from: "Vikram Shetty", text: text.trim(), at: new Date().toISOString().slice(0, 16), status: "Closed" }]);
+    s.update("messages", (l) => [...l.map((m) => (m.clientId === client && m.status === "Awaiting reply" ? { ...m, status: "Replied" as const } : m)), { id: uid("ms"), clientId: client, channel, from: "Yakshith Shetty", text: text.trim(), at: new Date().toISOString().slice(0, 16), status: "Closed" }]);
     setText(""); toast.success(channel === "Portal" ? "Message posted to the brand portal" : `Logged as ${channel} (demo — not actually sent)`);
   };
   return (

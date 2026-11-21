@@ -12,6 +12,21 @@ const initial = () => ({
   profile: { name: "Northwind Growth Co.", website: "northwind.agency", email: "hello@northwind.agency", phone: "+91 80 4567 8900", address: "3rd Floor, 12 Residency Road, Bengaluru 560025", currency: "INR", timezone: "Asia/Kolkata (IST)", brandColor: "Teal", notifyEmail: true, notifyWhatsapp: false, notifyDigest: true, twoFactor: true, sso: false },
 });
 export type DemoState = ReturnType<typeof initial>;
+
+// Anyone who opened the demo before the owner was renamed has the old name
+// frozen in their saved state; rewrite it on the way back in.
+export const migratePersisted = (v: unknown): unknown =>
+  typeof v === "string"
+    ? v
+        .replace(/Vikram Shetty/g, "Yakshith Shetty")
+        .replace(/vikram@/gi, "yakshith@")
+        .replace(/\bVikram\b/g, "Yakshith")
+    : Array.isArray(v)
+      ? v.map(migratePersisted)
+      : v && typeof v === "object"
+        ? Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, migratePersisted(x)]))
+        : v;
+
 type Store = DemoState & {
   update: <K extends keyof DemoState>(key: K, fn: (v: DemoState[K]) => DemoState[K]) => void;
   reset: () => void;
@@ -24,7 +39,7 @@ export const useDemo = create<Store>()(
       update: (key, fn) => set((s) => ({ [key]: fn(s[key]) }) as Partial<Store>),
       reset: () => set(initial()),
     }),
-    { name: "agency-os-demo-v1", skipHydration: true },
+    { name: "agency-os-demo-v1", version: 2, migrate: (state) => migratePersisted(state) as DemoState, skipHydration: true },
   ),
 );
 

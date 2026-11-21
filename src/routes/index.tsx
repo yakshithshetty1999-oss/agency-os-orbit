@@ -38,7 +38,7 @@ function Overview() {
 
   return (
     <>
-      <PageHeader title="Good evening, Vikram" description="Agency command centre — everything across your clients, team and money in one place. Figures are for November 2026." />
+      <PageHeader title="Good evening, Yakshith" description="Agency command centre — everything across your clients, team and money in one place. Figures are for November 2026." />
       <div className="mb-6 flex flex-wrap gap-2">
         <Button size="sm" onClick={() => setAddClient(true)}><Plus className="size-3.5" />Add new client</Button>
         <Button size="sm" variant="outline" onClick={() => setTask("project")}><FolderPlus className="size-3.5" />Create project</Button>

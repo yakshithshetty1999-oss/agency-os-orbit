@@ -51,7 +51,7 @@ function AI() {
             <m.icon className={cn("mt-0.5 size-4 shrink-0", mode === m.id ? "text-primary" : "text-muted-foreground")} /><span><span className="block text-sm font-medium">{m.name}</span><span className="block text-xs text-muted-foreground">{m.desc}</span></span>
           </button>
         ))}</div>
-        <AIChat key={mode} prompts={PROMPTS} respond={respond} intro={`Hi Vikram — ${M.name} here. ${M.desc} What would you like to look at?`} />
+        <AIChat key={mode} prompts={PROMPTS} respond={respond} intro={`Hi Yakshith — ${M.name} here. ${M.desc} What would you like to look at?`} />
       </div>
     </>
   );

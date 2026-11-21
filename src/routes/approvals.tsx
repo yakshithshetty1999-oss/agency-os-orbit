@@ -31,7 +31,7 @@ function Approvals() {
           <FilterSelect label="Client" value={client} onChange={setClient} all="All clients" options={clients.map((c) => ({ value: c.id, label: c.name }))} />
         </div>
       </div>
-      <ApprovalList items={items} actor="Vikram Shetty (agency)" />
+      <ApprovalList items={items} actor="Yakshith Shetty (agency)" />
     </>
   );
 }
