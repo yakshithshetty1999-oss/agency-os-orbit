@@ -186,7 +186,12 @@ function BrandShellContent({ children }: { children: ReactNode }) {
     </div>
   );
   if (auth)
-    return <div className="brand-scope min-h-screen bg-background text-foreground">{children}</div>;
+    return (
+      <div className="brand-scope min-h-screen bg-background text-foreground">
+        <div className="fixed right-3 top-3 z-50"><OsSwitcher /></div>
+        {children}
+      </div>
+    );
   return (
     <div className="brand-scope flex min-h-screen w-full bg-background text-foreground">
       <aside
