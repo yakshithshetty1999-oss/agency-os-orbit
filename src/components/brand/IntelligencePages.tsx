@@ -81,7 +81,7 @@ export function AssistantPage() {
     if (!prompt.trim()) return;
     setBusy(true);
     const id = chat?.id ?? brandId("chat"),
-      answer = demoAnswer(w, prompt, context, attachment);
+      answer = demoAnswer(w, prompt, context, attachment, can(b.role, "finance"));
     b.update((w) => {
       const existing = w.chats.find((c) => c.id === id);
       const messages = [

@@ -255,7 +255,11 @@ export function OnboardingPage() {
       <Heading
         eyebrow="Brand OS / Onboarding"
         title="Set up your brand workspace"
-        description="Your personal account is saved in Cloud. Workspace setup below is a local demo."
+        description={
+          a.user
+            ? "Your personal account is saved in Cloud. Workspace setup below is a local demo."
+            : "Set up a local demo workspace. Sign in separately to save a personal account."
+        }
       />
       <div className="mb-6 flex items-center gap-3 text-xs">
         <span className="rounded bg-accent px-3 py-2 text-primary">1. Brand identity</span>

@@ -232,6 +232,7 @@
 .brand-scope h1, .brand-scope h2, .brand-scope p { letter-spacing: 0; }
 .brand-scope .recharts-wrapper { min-width: 0; }
 .brand-scope .brand-metric { min-height: 135px; }
+html:has(.brand-scope) { overflow-x: clip; }
 @media (max-width: 640px) {
-  .brand-scope [data-slot="dialog-content"] { max-width: calc(100vw - 24px); }
+  .brand-scope[role="dialog"] { max-width: calc(100vw - 24px); }
 }

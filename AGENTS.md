@@ -42,3 +42,5 @@ use the editor.
 - Brand demo role checks are UI previews, not security; a production API must validate membership, separate role grants and agency-specific sharing on every request.
 - Brand analytical formulas and deterministic sample series live in `src/lib/brand/analytics.ts`, with money formulas in `src/lib/format.ts`, so filtered charts and KPI totals are consistent.
 - Brand route wrappers export only Route with unique Brand OS metadata; domain pages and reusable controls live in `src/components/brand/`.
+- Real Brand OS identity and own-user profiles use Cloud Auth and `public.profiles` with signup-trigger creation and own-row policies; workspace/team/billing previews remain isolated local demo state, so no client role grants real privileges.
+- One BrandAccountProvider owns the auth listener and recovery state; account profile queries use the authenticated browser client and RLS, never the privileged client.

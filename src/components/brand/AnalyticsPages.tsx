@@ -38,6 +38,7 @@ import {
   filteredCampaigns,
   brandFinance,
   campaignMetrics,
+  performanceCards,
 } from "@/lib/brand/analytics";
 import { inr, num, pct, fmtRoas, roas, metrics } from "@/lib/format";
 export function DateControls({
@@ -454,59 +455,7 @@ export function PerformancePage({
     series = dailySeries(
       w.campaigns.filter((c) => channel === "All channels" || c.platform === channel),
     ).filter((d) => d.date >= start && d.date <= end);
-  const defs = [
-    ["Total ad spend", inr(t.spend), "₹3,50,000", 14.3, "Advertising expenditure", true],
-    [
-      "Revenue",
-      inr(t.revenue),
-      "₹6,90,000",
-      8.7,
-      "Attributed revenue, not incremental revenue",
-      false,
-    ],
-    ["ROAS", fmtRoas(m.roas), "1.97x", -4.9, "Revenue / advertising spend", false],
-    [
-      "CAC",
-      inr(t.newCustomers ? t.spend / t.newCustomers : 0),
-      "₹1,750",
-      14.3,
-      "Ad spend / new customers (sample customer classification)",
-      true,
-    ],
-    ["CPA", inr(m.cpa), "₹1,296", 2.9, "Ad spend / purchases", true],
-    ["AOV", inr(m.aov), "₹2,450", 2.0, "Revenue / purchases", false],
-    ["CPM", inr(m.cpm), "₹318", 4.8, "Ad spend / impressions × 1,000", true],
-    ["CPC", inr(m.cpc), "₹12", 11.1, "Ad spend / clicks", true],
-    ["CTR", pct(m.ctr), "2.60%", -3.8, "Clicks / impressions × 100", false],
-    [
-      "Conversion rate",
-      pct(t.visits ? (t.purchases / t.visits) * 100 : 0),
-      "1.10%",
-      9.1,
-      "Purchases / website visits × 100",
-      false,
-    ],
-    ["Impressions", num(t.impressions), "11,00,000", 9.1, "Sample delivered ad impressions", false],
-    [
-      "Reach",
-      num(t.reach),
-      "6,20,000",
-      4.8,
-      "Illustrative unique reach; cross-platform deduplication unavailable",
-      false,
-    ],
-    ["Purchases", num(t.purchases), "282", 6.4, "Sample attributed purchase count", false],
-    ["Add to cart", num(t.atc), "1,750", 17.7, "Sample add-to-cart events", false],
-    ["Initiate checkout", num(t.checkout), "900", 11.1, "Sample initiated checkout events", false],
-    [
-      "LTV",
-      "Not available",
-      "No cohort data",
-      0,
-      "Lifetime value requires customer cohort data; not estimated here",
-      false,
-    ],
-  ] as const;
+  const defs = performanceCards(c);
   return (
     <BrandGuard permission="marketing">
       <Heading
@@ -543,7 +492,7 @@ export function PerformancePage({
           {!campaignOnly && (
             <>
               <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                {defs.map(([label, value, prev, change, definition, inverse]) => (
+                {defs.map(({ label, value, previous: prev, change, definition, inverse }) => (
                   <Metric
                     key={label}
                     label={label}

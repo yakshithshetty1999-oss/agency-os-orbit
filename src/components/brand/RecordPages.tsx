@@ -33,6 +33,7 @@ import { can, type Collection, type RecordItem, type Permission } from "@/lib/br
 import { brandId, updateRecord } from "@/lib/brand/store";
 import { downloadPdf } from "@/lib/brand/download";
 import { inr, fmtDate, fmtRoas, roas } from "@/lib/format";
+import { recordInvoicePayment } from "@/lib/brand/transactions";
 import { totals } from "@/lib/brand/analytics";
 const collectionConfig: Record<
   Collection,
@@ -136,6 +137,7 @@ export function RecordPage({ collection }: { collection: Collection }) {
     >(null);
   const selected = w[collection].find((r) => r.id === selectedId);
   const rows = w[collection].filter((r) => category.startsWith("All") || r.category === category);
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const admin = can(b.role, "admin"),
     canApprove = can(b.role, "approve"),
     canEdit =
@@ -440,6 +442,16 @@ export function RecordPage({ collection }: { collection: Collection }) {
                   </Button>
                 </>
               )}
+              {collection === "invoices" && selected.status !== "Paid" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!canEdit}
+                  onClick={() => setPaymentOpen(true)}
+                >
+                  Record demo payment
+                </Button>
+              )}
               {collection === "deliverables" && (
                 <NativeSelect
                   label="Deliverable status"
@@ -604,6 +616,46 @@ export function RecordPage({ collection }: { collection: Collection }) {
         )}
       </Modal>
       <Modal
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+        title="Record demo payment"
+        description="Records a payment in this browser only. No money moves."
+      >
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!selected || !canEdit) return;
+            const f = new FormData(e.currentTarget);
+            b.update(
+              (w) =>
+                recordInvoicePayment(
+                  w,
+                  selected.id,
+                  String(f.get("method")),
+                  String(f.get("reference")),
+                  new Date().toISOString(),
+                ),
+              "Demo invoice payment recorded",
+            );
+            setPaymentOpen(false);
+            toast.success("Payment recorded locally — no money moved");
+          }}
+        >
+          <FormField label="Payment method">
+            <select name="method" className="h-9 rounded-md border bg-card px-2 text-sm">
+              <option>Bank transfer</option>
+              <option>UPI</option>
+              <option>Card</option>
+            </select>
+          </FormField>
+          <FormField label="Transaction reference (demo)">
+            <Input name="reference" required />
+          </FormField>
+          <Button type="submit">Confirm demo payment</Button>
+        </form>
+      </Modal>
+      <Modal
         open={creating}
         onOpenChange={setCreating}
         title={collection === "documents" ? "Upload a document" : `New ${collection.slice(0, -1)}`}
@@ -631,7 +683,9 @@ export function RecordPage({ collection }: { collection: Collection }) {
                       ? collection === "expenses"
                         ? "Recorded"
                         : "Pending"
-                      : "Not Started",
+                      : collection === "meetings"
+                        ? "Pending"
+                        : "Not Started",
               date,
               due: String(f.get("due") || date),
               description: String(f.get("description")),

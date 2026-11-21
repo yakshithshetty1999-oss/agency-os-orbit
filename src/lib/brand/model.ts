@@ -210,3 +210,22 @@ export function agencyCanAccess(
     agency?.status === "Connected" && agencyId === resourceAgencyId && agency.grants.includes(grant)
   );
 }
+
+// Demo projection prevents finance content from leaking through assistant/report/detail paths.
+export function scopeWorkspace(w: Workspace, role: BrandRole): Workspace {
+  if (can(role, "finance")) return w;
+  return {
+    ...w,
+    invoices: [],
+    payments: [],
+    expenses: [],
+    agencies: w.agencies.map((a) => ({ ...a, retainer: 0 })),
+    reports: w.reports.filter((r) => !["Revenue", "Marketing Budget"].includes(r.category)),
+    approvals: w.approvals.filter((a) => a.category !== "Budget"),
+    notifications: w.notifications.filter((n) => n.category !== "Payments"),
+    chats: w.chats.map((c) => ({
+      ...c,
+      messages: c.messages.filter((m) => !m.text.includes("marketing contribution")),
+    })),
+  };
+}
