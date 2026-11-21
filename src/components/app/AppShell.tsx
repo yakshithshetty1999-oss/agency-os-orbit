@@ -1,3 +1,4 @@
+import { OsSwitcher } from "./OsSwitcher";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bell, Menu, RotateCcw, Search, ArrowLeftRight, Hexagon } from "lucide-react";
@@ -75,6 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button onClick={() => setCmd(true)} className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border bg-card px-2.5 text-sm text-muted-foreground hover:bg-secondary md:max-w-sm">
             <Search className="size-3.5 shrink-0" /><span className="truncate">Search pages & clients…</span><kbd className="ml-auto hidden font-mono text-[10px] sm:inline">⌘K</kbd>
           </button>
+          <OsSwitcher />
           <div className="ml-auto flex items-center gap-1.5">
             {brand && (
               <Select value={brandClientId} onValueChange={(v) => update("brandClientId", () => v)}>

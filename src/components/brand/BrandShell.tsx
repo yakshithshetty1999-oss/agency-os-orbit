@@ -1,3 +1,4 @@
+import { OsSwitcher } from "@/components/app/OsSwitcher";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
@@ -237,6 +238,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             <span className="hidden xl:inline">Search workspace…</span>
             <span className="sr-only xl:not-sr-only xl:ml-auto xl:text-[10px]">⌘K</span>
           </Button>
+          <OsSwitcher />
           <ThemeToggle />
           <Button
             variant="ghost"
