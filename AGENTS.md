@@ -34,3 +34,11 @@ use the editor.
 - Brand Portal pages under `/brand/*` must read data only via `useBrand()` (`src/components/app/brand.ts`), which scopes to one client and strips internal notes, costs and drafts.
 - Money/metric formulas (ROAS, contribution, margin) live in `src/lib/format.ts` with tests; never inline them in pages.
 - Shared UI building blocks are in `src/components/app/`; route files export only `Route`.
+
+## Brand OS architecture
+- Product B uses an isolated persisted Zustand store and typed demo API in `src/lib/brand/`; never change Product A records to satisfy Product B, because its existing data and workflows must remain intact.
+- New Brand OS pages read active-workspace data only through `src/components/brand/useBrand.ts`; workspace switching scopes all collections and no private agency record is imported.
+- The root selects BrandShell only for `/brand` URLs; old Brand Portal URLs remain available as compatibility pages and Agency OS keeps AppShell.
+- Brand demo role checks are UI previews, not security; a production API must validate membership, separate role grants and agency-specific sharing on every request.
+- Brand analytical formulas and deterministic sample series live in `src/lib/brand/analytics.ts`, with money formulas in `src/lib/format.ts`, so filtered charts and KPI totals are consistent.
+- Brand route wrappers export only Route with unique Brand OS metadata; domain pages and reusable controls live in `src/components/brand/`.

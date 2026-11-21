@@ -18,6 +18,10 @@ export const pct = (n: number, d = 2) => `${n.toFixed(d)}%`;
 export const roas = (revenue: number, spend: number) => (spend > 0 ? revenue / spend : 0);
 export const fmtRoas = (r: number) => `${r.toFixed(2)}x`;
 
+/** Brand-side marketing contribution, not company net profit or incremental revenue. */
+export const marketingContribution = (revenue: number, adSpend: number, retainers: number, otherCosts: number) =>
+  revenue - adSpend - retainers - otherCosts;
+
 /** Contribution = Retainer Revenue − Direct Client Costs */
 export const contribution = (retainer: number, directCosts: number) => retainer - directCosts;
 /** Contribution Margin = (Contribution / Retainer Revenue) × 100 */
