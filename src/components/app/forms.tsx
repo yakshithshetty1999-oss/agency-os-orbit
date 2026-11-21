@@ -1,0 +1,131 @@
+import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { useDemo, uid } from "@/lib/demo/store";
+import { TASK_STATUSES, type Client, type Task, type Priority, type ClientStatus } from "@/lib/demo/data";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { TODAY } from "@/lib/demo/data";
+
+export function Field({ label, error, children, htmlFor }: { label: string; error?: string | undefined; children: ReactNode; htmlFor?: string | undefined }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={htmlFor} className="text-xs">{label}</Label>
+      {children}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+export function Pick({ value, onChange, options, placeholder, id }: { value: string; onChange: (v: string) => void; options: (string | { value: string; label: string })[]; placeholder?: string; id?: string }) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger id={id} className="w-full"><SelectValue placeholder={placeholder ?? "Select"} /></SelectTrigger>
+      <SelectContent>{options.map((o) => { const v = typeof o === "string" ? o : o.value; return <SelectItem key={v} value={v}>{typeof o === "string" ? o : o.label}</SelectItem>; })}</SelectContent>
+    </Select>
+  );
+}
+
+const SERVICES = ["Meta Ads", "Google Ads", "Creative", "CRO", "Email", "Reporting", "Audit"];
+export function ClientDialog({ open, onOpenChange, client }: { open: boolean; onOpenChange: (o: boolean) => void; client?: Client }) {
+  const { update, employees } = useDemo();
+  const blank = { name: "", industry: "", status: "Onboarding" as ClientStatus, manager: "Arjun Rao", services: ["Meta Ads"], retainer: "50000", adBudget: "150000", website: "", city: "", contractEnd: "2027-11-30", contact: "", email: "" };
+  const init = client ? { ...blank, ...client, retainer: String(client.retainer), adBudget: String(client.adBudget), contact: client.contacts[0]?.name ?? "", email: client.contacts[0]?.email ?? "" } : blank;
+  const [f, setF] = useState(init);
+  const [err, setErr] = useState<Record<string, string>>({});
+  const [last, setLast] = useState<string | undefined>(undefined);
+  const key = `${open}-${client?.id}`;
+  if (key !== last) { setLast(key); setF(init); setErr({}); }
+
+  const submit = () => {
+    const e: Record<string, string> = {};
+    if (f.name.trim().length < 2) e["name"] = "Enter the brand name";
+    if (!f.industry.trim()) e["industry"] = "Enter an industry";
+    if (!(+f.retainer > 0)) e["retainer"] = "Retainer must be greater than ₹0";
+    if (!(+f.adBudget >= 0) || f.adBudget === "") e["adBudget"] = "Enter a valid ad budget";
+    if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) e["email"] = "Enter a valid email";
+    if (!f.services.length) e["services"] = "Pick at least one service";
+    setErr(e);
+    if (Object.keys(e).length) return;
+    if (client) {
+      update("clients", (l) => l.map((c) => c.id === client.id ? { ...c, name: f.name, industry: f.industry, status: f.status, manager: f.manager, services: f.services, retainer: +f.retainer, adBudget: +f.adBudget, website: f.website, city: f.city, contractEnd: f.contractEnd } : c));
+      toast.success(`${f.name} updated`);
+    } else {
+      const c: Client = { id: f.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + uid(""), name: f.name, industry: f.industry, status: f.status, manager: f.manager, services: f.services, retainer: +f.retainer, adBudget: +f.adBudget, spend: 0, revenue: 0, purchases: 0, impressions: 0, clicks: 0, contractStart: TODAY, contractEnd: f.contractEnd, website: f.website, city: f.city, color: `oklch(0.55 0.11 ${Math.floor(Math.random() * 360)})`, contacts: f.contact ? [{ name: f.contact, role: "Primary contact", email: f.email, phone: "" }] : [], costs: { employee: Math.round(+f.retainer * 0.45), software: 4000, other: 2000 }, notes: [] };
+      update("clients", (l) => [c, ...l]);
+      toast.success(`${f.name} added to your clients`);
+    }
+    onOpenChange(false);
+  };
+  const s = (k: keyof typeof f) => (ev: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: ev.target.value });
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader><DialogTitle>{client ? "Edit client" : "Add new client"}</DialogTitle><DialogDescription>Brand details, commercial terms and account ownership.</DialogDescription></DialogHeader>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Brand name" error={err["name"]} htmlFor="cn"><Input id="cn" value={f.name} onChange={s("name")} placeholder="e.g. Kaveri Naturals" /></Field>
+          <Field label="Industry" error={err["industry"]} htmlFor="ci"><Input id="ci" value={f.industry} onChange={s("industry")} placeholder="Skincare" /></Field>
+          <Field label="Status"><Pick value={f.status} onChange={(v) => setF({ ...f, status: v as ClientStatus })} options={["Active", "Onboarding", "Paused", "Churn risk"]} /></Field>
+          <Field label="Account manager"><Pick value={f.manager} onChange={(v) => setF({ ...f, manager: v })} options={employees.map((e) => e.name)} /></Field>
+          <Field label="Monthly retainer (₹)" error={err["retainer"]} htmlFor="cr"><Input id="cr" type="number" value={f.retainer} onChange={s("retainer")} /></Field>
+          <Field label="Monthly ad budget (₹)" error={err["adBudget"]} htmlFor="cb"><Input id="cb" type="number" value={f.adBudget} onChange={s("adBudget")} /></Field>
+          <Field label="Website" htmlFor="cw"><Input id="cw" value={f.website} onChange={s("website")} placeholder="brand.in" /></Field>
+          <Field label="City" htmlFor="cc"><Input id="cc" value={f.city} onChange={s("city")} placeholder="Mumbai" /></Field>
+          {!client && <Field label="Primary contact" htmlFor="cp"><Input id="cp" value={f.contact} onChange={s("contact")} /></Field>}
+          {!client && <Field label="Contact email" error={err["email"]} htmlFor="ce"><Input id="ce" value={f.email} onChange={s("email")} /></Field>}
+          <Field label="Contract end" htmlFor="cd"><Input id="cd" type="date" value={f.contractEnd} onChange={s("contractEnd")} /></Field>
+          <div className="sm:col-span-2"><Field label="Services" error={err["services"]}>
+            <div className="flex flex-wrap gap-3">{SERVICES.map((sv) => (
+              <label key={sv} className="flex items-center gap-1.5 text-sm"><Checkbox checked={f.services.includes(sv)} onCheckedChange={(c) => setF({ ...f, services: c ? [...f.services, sv] : f.services.filter((x) => x !== sv) })} />{sv}</label>
+            ))}</div>
+          </Field></div>
+        </div>
+        <DialogFooter><Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit}>{client ? "Save changes" : "Add client"}</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function TaskDialog({ open, onOpenChange, task, defaults }: { open: boolean; onOpenChange: (o: boolean) => void; task?: Task; defaults?: Partial<Task> }) {
+  const { update, employees, clients } = useDemo();
+  const blank: Task = { id: "", title: "", clientId: clients[0]?.id ?? "", assignee: employees[1]?.name ?? "", status: "Not Started", priority: "Medium", due: "2026-11-28", project: "General", ...defaults };
+  const [f, setF] = useState<Task>(task ?? blank);
+  const [err, setErr] = useState<Record<string, string>>({});
+  const [last, setLast] = useState<string | undefined>(undefined);
+  const key = `${open}-${task?.id}`;
+  if (key !== last) { setLast(key); setF(task ?? blank); setErr({}); }
+  const submit = () => {
+    const e: Record<string, string> = {};
+    if (f.title.trim().length < 3) e["title"] = "Task title needs at least 3 characters";
+    if (!f.due) e["due"] = "Pick a due date";
+    if (!f.project.trim()) e["project"] = "Enter a project";
+    setErr(e); if (Object.keys(e).length) return;
+    if (task) { update("tasks", (l) => l.map((t) => (t.id === task.id ? f : t))); toast.success("Task updated"); }
+    else { update("tasks", (l) => [{ ...f, id: uid("t") }, ...l]); toast.success(`Task created and assigned to ${f.assignee}`); }
+    onOpenChange(false);
+  };
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader><DialogTitle>{task ? "Edit task" : "Create task"}</DialogTitle><DialogDescription>Assign work to a teammate and link it to a client.</DialogDescription></DialogHeader>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2"><Field label="Title" error={err["title"]} htmlFor="tt"><Input id="tt" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="e.g. Weekly performance report" /></Field></div>
+          <Field label="Client"><Pick value={f.clientId} onChange={(v) => setF({ ...f, clientId: v })} options={clients.map((c) => ({ value: c.id, label: c.name }))} /></Field>
+          <Field label="Project" error={err["project"]} htmlFor="tp"><Input id="tp" value={f.project} onChange={(e) => setF({ ...f, project: e.target.value })} /></Field>
+          <Field label="Assignee"><Pick value={f.assignee} onChange={(v) => setF({ ...f, assignee: v })} options={employees.map((e) => e.name)} /></Field>
+          <Field label="Due date" error={err["due"]} htmlFor="td"><Input id="td" type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></Field>
+          <Field label="Priority"><Pick value={f.priority} onChange={(v) => setF({ ...f, priority: v as Priority })} options={["Low", "Medium", "High", "Urgent"]} /></Field>
+          <Field label="Status"><Pick value={f.status} onChange={(v) => setF({ ...f, status: v as Task["status"] })} options={TASK_STATUSES} /></Field>
+          <Field label="Repeats"><Pick value={f.recurring ?? "none"} onChange={(v) => { const { recurring: _r, ...rest } = f; setF(v === "none" ? rest : { ...rest, recurring: v as "Weekly" | "Monthly" }); }} options={[{ value: "none", label: "Does not repeat" }, "Weekly", "Monthly"]} /></Field>
+        </div>
+        <DialogFooter>
+          {task && <Button variant="ghost" className="mr-auto text-destructive" onClick={() => { update("tasks", (l) => l.filter((t) => t.id !== task.id)); toast("Task deleted"); onOpenChange(false); }}>Delete</Button>}
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit}>{task ? "Save" : "Create task"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

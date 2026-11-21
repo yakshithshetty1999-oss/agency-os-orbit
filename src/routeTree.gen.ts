@@ -10,33 +10,453 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AiRouteImport } from './routes/ai'
+import { Route as AlertsRouteImport } from './routes/alerts'
+import { Route as ApprovalsRouteImport } from './routes/approvals'
+import { Route as AuditRouteImport } from './routes/audit'
+import { Route as AutomationRouteImport } from './routes/automation'
+import { Route as BillingRouteImport } from './routes/billing'
+import { Route as CampaignsRouteImport } from './routes/campaigns'
+import { Route as CommunicationRouteImport } from './routes/communication'
+import { Route as IntegrationsRouteImport } from './routes/integrations'
+import { Route as InvoicesRouteImport } from './routes/invoices'
+import { Route as MeetingsRouteImport } from './routes/meetings'
+import { Route as PerformanceRouteImport } from './routes/performance'
+import { Route as PermissionsRouteImport } from './routes/permissions'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as RevenueRouteImport } from './routes/revenue'
+import { Route as TeamRouteImport } from './routes/team'
+import { Route as BrandIndexRouteImport } from './routes/brand/index'
+import { Route as BrandAssistantRouteImport } from './routes/brand/assistant'
+import { Route as BrandAuditRouteImport } from './routes/brand/audit'
+import { Route as BrandCampaignApprovalsRouteImport } from './routes/brand/campaign-approvals'
+import { Route as BrandCampaignsRouteImport } from './routes/brand/campaigns'
+import { Route as BrandCommunicationRouteImport } from './routes/brand/communication'
+import { Route as BrandCreativeApprovalsRouteImport } from './routes/brand/creative-approvals'
+import { Route as BrandDocumentsRouteImport } from './routes/brand/documents'
+import { Route as BrandInvoicesRouteImport } from './routes/brand/invoices'
+import { Route as BrandMeetingsRouteImport } from './routes/brand/meetings'
+import { Route as BrandReportsRouteImport } from './routes/brand/reports'
+import { Route as BrandSettingsRouteImport } from './routes/brand/settings'
+import { Route as ClientsIndexRouteImport } from './routes/clients/index'
+import { Route as ClientsClientIdRouteImport } from './routes/clients/$clientId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiRoute = AiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertsRoute = AlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApprovalsRoute = ApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuditRoute = AuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutomationRoute = AutomationRouteImport.update({
+  id: '/automation',
+  path: '/automation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingRoute = BillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampaignsRoute = CampaignsRouteImport.update({
+  id: '/campaigns',
+  path: '/campaigns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunicationRoute = CommunicationRouteImport.update({
+  id: '/communication',
+  path: '/communication',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntegrationsRoute = IntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvoicesRoute = InvoicesRouteImport.update({
+  id: '/invoices',
+  path: '/invoices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeetingsRoute = MeetingsRouteImport.update({
+  id: '/meetings',
+  path: '/meetings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerformanceRoute = PerformanceRouteImport.update({
+  id: '/performance',
+  path: '/performance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermissionsRoute = PermissionsRouteImport.update({
+  id: '/permissions',
+  path: '/permissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RevenueRoute = RevenueRouteImport.update({
+  id: '/revenue',
+  path: '/revenue',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamRoute = TeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandIndexRoute = BrandIndexRouteImport.update({
+  id: '/brand/',
+  path: '/brand/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandAssistantRoute = BrandAssistantRouteImport.update({
+  id: '/brand/assistant',
+  path: '/brand/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandAuditRoute = BrandAuditRouteImport.update({
+  id: '/brand/audit',
+  path: '/brand/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandCampaignApprovalsRoute = BrandCampaignApprovalsRouteImport.update({
+  id: '/brand/campaign-approvals',
+  path: '/brand/campaign-approvals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandCampaignsRoute = BrandCampaignsRouteImport.update({
+  id: '/brand/campaigns',
+  path: '/brand/campaigns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandCommunicationRoute = BrandCommunicationRouteImport.update({
+  id: '/brand/communication',
+  path: '/brand/communication',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandCreativeApprovalsRoute = BrandCreativeApprovalsRouteImport.update({
+  id: '/brand/creative-approvals',
+  path: '/brand/creative-approvals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandDocumentsRoute = BrandDocumentsRouteImport.update({
+  id: '/brand/documents',
+  path: '/brand/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandInvoicesRoute = BrandInvoicesRouteImport.update({
+  id: '/brand/invoices',
+  path: '/brand/invoices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandMeetingsRoute = BrandMeetingsRouteImport.update({
+  id: '/brand/meetings',
+  path: '/brand/meetings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandReportsRoute = BrandReportsRouteImport.update({
+  id: '/brand/reports',
+  path: '/brand/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandSettingsRoute = BrandSettingsRouteImport.update({
+  id: '/brand/settings',
+  path: '/brand/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientsIndexRoute = ClientsIndexRouteImport.update({
+  id: '/clients/',
+  path: '/clients/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientsClientIdRoute = ClientsClientIdRouteImport.update({
+  id: '/clients/$clientId',
+  path: '/clients/$clientId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ai': typeof AiRoute
+  '/alerts': typeof AlertsRoute
+  '/approvals': typeof ApprovalsRoute
+  '/audit': typeof AuditRoute
+  '/automation': typeof AutomationRoute
+  '/billing': typeof BillingRoute
+  '/campaigns': typeof CampaignsRoute
+  '/communication': typeof CommunicationRoute
+  '/integrations': typeof IntegrationsRoute
+  '/invoices': typeof InvoicesRoute
+  '/meetings': typeof MeetingsRoute
+  '/performance': typeof PerformanceRoute
+  '/permissions': typeof PermissionsRoute
+  '/profile': typeof ProfileRoute
+  '/projects': typeof ProjectsRoute
+  '/reports': typeof ReportsRoute
+  '/revenue': typeof RevenueRoute
+  '/team': typeof TeamRoute
+  '/brand/assistant': typeof BrandAssistantRoute
+  '/brand/audit': typeof BrandAuditRoute
+  '/brand/campaign-approvals': typeof BrandCampaignApprovalsRoute
+  '/brand/campaigns': typeof BrandCampaignsRoute
+  '/brand/communication': typeof BrandCommunicationRoute
+  '/brand/creative-approvals': typeof BrandCreativeApprovalsRoute
+  '/brand/documents': typeof BrandDocumentsRoute
+  '/brand/invoices': typeof BrandInvoicesRoute
+  '/brand/meetings': typeof BrandMeetingsRoute
+  '/brand/reports': typeof BrandReportsRoute
+  '/brand/settings': typeof BrandSettingsRoute
+  '/clients/$clientId': typeof ClientsClientIdRoute
+  '/brand/': typeof BrandIndexRoute
+  '/clients/': typeof ClientsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ai': typeof AiRoute
+  '/alerts': typeof AlertsRoute
+  '/approvals': typeof ApprovalsRoute
+  '/audit': typeof AuditRoute
+  '/automation': typeof AutomationRoute
+  '/billing': typeof BillingRoute
+  '/campaigns': typeof CampaignsRoute
+  '/communication': typeof CommunicationRoute
+  '/integrations': typeof IntegrationsRoute
+  '/invoices': typeof InvoicesRoute
+  '/meetings': typeof MeetingsRoute
+  '/performance': typeof PerformanceRoute
+  '/permissions': typeof PermissionsRoute
+  '/profile': typeof ProfileRoute
+  '/projects': typeof ProjectsRoute
+  '/reports': typeof ReportsRoute
+  '/revenue': typeof RevenueRoute
+  '/team': typeof TeamRoute
+  '/brand/assistant': typeof BrandAssistantRoute
+  '/brand/audit': typeof BrandAuditRoute
+  '/brand/campaign-approvals': typeof BrandCampaignApprovalsRoute
+  '/brand/campaigns': typeof BrandCampaignsRoute
+  '/brand/communication': typeof BrandCommunicationRoute
+  '/brand/creative-approvals': typeof BrandCreativeApprovalsRoute
+  '/brand/documents': typeof BrandDocumentsRoute
+  '/brand/invoices': typeof BrandInvoicesRoute
+  '/brand/meetings': typeof BrandMeetingsRoute
+  '/brand/reports': typeof BrandReportsRoute
+  '/brand/settings': typeof BrandSettingsRoute
+  '/clients/$clientId': typeof ClientsClientIdRoute
+  '/brand': typeof BrandIndexRoute
+  '/clients': typeof ClientsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ai': typeof AiRoute
+  '/alerts': typeof AlertsRoute
+  '/approvals': typeof ApprovalsRoute
+  '/audit': typeof AuditRoute
+  '/automation': typeof AutomationRoute
+  '/billing': typeof BillingRoute
+  '/campaigns': typeof CampaignsRoute
+  '/communication': typeof CommunicationRoute
+  '/integrations': typeof IntegrationsRoute
+  '/invoices': typeof InvoicesRoute
+  '/meetings': typeof MeetingsRoute
+  '/performance': typeof PerformanceRoute
+  '/permissions': typeof PermissionsRoute
+  '/profile': typeof ProfileRoute
+  '/projects': typeof ProjectsRoute
+  '/reports': typeof ReportsRoute
+  '/revenue': typeof RevenueRoute
+  '/team': typeof TeamRoute
+  '/brand/assistant': typeof BrandAssistantRoute
+  '/brand/audit': typeof BrandAuditRoute
+  '/brand/campaign-approvals': typeof BrandCampaignApprovalsRoute
+  '/brand/campaigns': typeof BrandCampaignsRoute
+  '/brand/communication': typeof BrandCommunicationRoute
+  '/brand/creative-approvals': typeof BrandCreativeApprovalsRoute
+  '/brand/documents': typeof BrandDocumentsRoute
+  '/brand/invoices': typeof BrandInvoicesRoute
+  '/brand/meetings': typeof BrandMeetingsRoute
+  '/brand/reports': typeof BrandReportsRoute
+  '/brand/settings': typeof BrandSettingsRoute
+  '/clients/$clientId': typeof ClientsClientIdRoute
+  '/brand/': typeof BrandIndexRoute
+  '/clients/': typeof ClientsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/ai'
+    | '/alerts'
+    | '/approvals'
+    | '/audit'
+    | '/automation'
+    | '/billing'
+    | '/campaigns'
+    | '/communication'
+    | '/integrations'
+    | '/invoices'
+    | '/meetings'
+    | '/performance'
+    | '/permissions'
+    | '/profile'
+    | '/projects'
+    | '/reports'
+    | '/revenue'
+    | '/team'
+    | '/brand/assistant'
+    | '/brand/audit'
+    | '/brand/campaign-approvals'
+    | '/brand/campaigns'
+    | '/brand/communication'
+    | '/brand/creative-approvals'
+    | '/brand/documents'
+    | '/brand/invoices'
+    | '/brand/meetings'
+    | '/brand/reports'
+    | '/brand/settings'
+    | '/clients/$clientId'
+    | '/brand/'
+    | '/clients/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/ai'
+    | '/alerts'
+    | '/approvals'
+    | '/audit'
+    | '/automation'
+    | '/billing'
+    | '/campaigns'
+    | '/communication'
+    | '/integrations'
+    | '/invoices'
+    | '/meetings'
+    | '/performance'
+    | '/permissions'
+    | '/profile'
+    | '/projects'
+    | '/reports'
+    | '/revenue'
+    | '/team'
+    | '/brand/assistant'
+    | '/brand/audit'
+    | '/brand/campaign-approvals'
+    | '/brand/campaigns'
+    | '/brand/communication'
+    | '/brand/creative-approvals'
+    | '/brand/documents'
+    | '/brand/invoices'
+    | '/brand/meetings'
+    | '/brand/reports'
+    | '/brand/settings'
+    | '/clients/$clientId'
+    | '/brand'
+    | '/clients'
+  id:
+    | '__root__'
+    | '/'
+    | '/ai'
+    | '/alerts'
+    | '/approvals'
+    | '/audit'
+    | '/automation'
+    | '/billing'
+    | '/campaigns'
+    | '/communication'
+    | '/integrations'
+    | '/invoices'
+    | '/meetings'
+    | '/performance'
+    | '/permissions'
+    | '/profile'
+    | '/projects'
+    | '/reports'
+    | '/revenue'
+    | '/team'
+    | '/brand/assistant'
+    | '/brand/audit'
+    | '/brand/campaign-approvals'
+    | '/brand/campaigns'
+    | '/brand/communication'
+    | '/brand/creative-approvals'
+    | '/brand/documents'
+    | '/brand/invoices'
+    | '/brand/meetings'
+    | '/brand/reports'
+    | '/brand/settings'
+    | '/clients/$clientId'
+    | '/brand/'
+    | '/clients/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AiRoute: typeof AiRoute
+  AlertsRoute: typeof AlertsRoute
+  ApprovalsRoute: typeof ApprovalsRoute
+  AuditRoute: typeof AuditRoute
+  AutomationRoute: typeof AutomationRoute
+  BillingRoute: typeof BillingRoute
+  CampaignsRoute: typeof CampaignsRoute
+  CommunicationRoute: typeof CommunicationRoute
+  IntegrationsRoute: typeof IntegrationsRoute
+  InvoicesRoute: typeof InvoicesRoute
+  MeetingsRoute: typeof MeetingsRoute
+  PerformanceRoute: typeof PerformanceRoute
+  PermissionsRoute: typeof PermissionsRoute
+  ProfileRoute: typeof ProfileRoute
+  ProjectsRoute: typeof ProjectsRoute
+  ReportsRoute: typeof ReportsRoute
+  RevenueRoute: typeof RevenueRoute
+  TeamRoute: typeof TeamRoute
+  BrandAssistantRoute: typeof BrandAssistantRoute
+  BrandAuditRoute: typeof BrandAuditRoute
+  BrandCampaignApprovalsRoute: typeof BrandCampaignApprovalsRoute
+  BrandCampaignsRoute: typeof BrandCampaignsRoute
+  BrandCommunicationRoute: typeof BrandCommunicationRoute
+  BrandCreativeApprovalsRoute: typeof BrandCreativeApprovalsRoute
+  BrandDocumentsRoute: typeof BrandDocumentsRoute
+  BrandInvoicesRoute: typeof BrandInvoicesRoute
+  BrandMeetingsRoute: typeof BrandMeetingsRoute
+  BrandReportsRoute: typeof BrandReportsRoute
+  BrandSettingsRoute: typeof BrandSettingsRoute
+  ClientsClientIdRoute: typeof ClientsClientIdRoute
+  BrandIndexRoute: typeof BrandIndexRoute
+  ClientsIndexRoute: typeof ClientsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +468,267 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai': {
+      id: '/ai'
+      path: '/ai'
+      fullPath: '/ai'
+      preLoaderRoute: typeof AiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alerts': {
+      id: '/alerts'
+      path: '/alerts'
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/approvals': {
+      id: '/approvals'
+      path: '/approvals'
+      fullPath: '/approvals'
+      preLoaderRoute: typeof ApprovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/audit': {
+      id: '/audit'
+      path: '/audit'
+      fullPath: '/audit'
+      preLoaderRoute: typeof AuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/automation': {
+      id: '/automation'
+      path: '/automation'
+      fullPath: '/automation'
+      preLoaderRoute: typeof AutomationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campaigns': {
+      id: '/campaigns'
+      path: '/campaigns'
+      fullPath: '/campaigns'
+      preLoaderRoute: typeof CampaignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/communication': {
+      id: '/communication'
+      path: '/communication'
+      fullPath: '/communication'
+      preLoaderRoute: typeof CommunicationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/integrations': {
+      id: '/integrations'
+      path: '/integrations'
+      fullPath: '/integrations'
+      preLoaderRoute: typeof IntegrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invoices': {
+      id: '/invoices'
+      path: '/invoices'
+      fullPath: '/invoices'
+      preLoaderRoute: typeof InvoicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meetings': {
+      id: '/meetings'
+      path: '/meetings'
+      fullPath: '/meetings'
+      preLoaderRoute: typeof MeetingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/performance': {
+      id: '/performance'
+      path: '/performance'
+      fullPath: '/performance'
+      preLoaderRoute: typeof PerformanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permissions': {
+      id: '/permissions'
+      path: '/permissions'
+      fullPath: '/permissions'
+      preLoaderRoute: typeof PermissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revenue': {
+      id: '/revenue'
+      path: '/revenue'
+      fullPath: '/revenue'
+      preLoaderRoute: typeof RevenueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team': {
+      id: '/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/': {
+      id: '/brand/'
+      path: '/brand'
+      fullPath: '/brand/'
+      preLoaderRoute: typeof BrandIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/assistant': {
+      id: '/brand/assistant'
+      path: '/brand/assistant'
+      fullPath: '/brand/assistant'
+      preLoaderRoute: typeof BrandAssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/audit': {
+      id: '/brand/audit'
+      path: '/brand/audit'
+      fullPath: '/brand/audit'
+      preLoaderRoute: typeof BrandAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/campaign-approvals': {
+      id: '/brand/campaign-approvals'
+      path: '/brand/campaign-approvals'
+      fullPath: '/brand/campaign-approvals'
+      preLoaderRoute: typeof BrandCampaignApprovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/campaigns': {
+      id: '/brand/campaigns'
+      path: '/brand/campaigns'
+      fullPath: '/brand/campaigns'
+      preLoaderRoute: typeof BrandCampaignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/communication': {
+      id: '/brand/communication'
+      path: '/brand/communication'
+      fullPath: '/brand/communication'
+      preLoaderRoute: typeof BrandCommunicationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/creative-approvals': {
+      id: '/brand/creative-approvals'
+      path: '/brand/creative-approvals'
+      fullPath: '/brand/creative-approvals'
+      preLoaderRoute: typeof BrandCreativeApprovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/documents': {
+      id: '/brand/documents'
+      path: '/brand/documents'
+      fullPath: '/brand/documents'
+      preLoaderRoute: typeof BrandDocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/invoices': {
+      id: '/brand/invoices'
+      path: '/brand/invoices'
+      fullPath: '/brand/invoices'
+      preLoaderRoute: typeof BrandInvoicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/meetings': {
+      id: '/brand/meetings'
+      path: '/brand/meetings'
+      fullPath: '/brand/meetings'
+      preLoaderRoute: typeof BrandMeetingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/reports': {
+      id: '/brand/reports'
+      path: '/brand/reports'
+      fullPath: '/brand/reports'
+      preLoaderRoute: typeof BrandReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/settings': {
+      id: '/brand/settings'
+      path: '/brand/settings'
+      fullPath: '/brand/settings'
+      preLoaderRoute: typeof BrandSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clients/': {
+      id: '/clients/'
+      path: '/clients'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof ClientsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clients/$clientId': {
+      id: '/clients/$clientId'
+      path: '/clients/$clientId'
+      fullPath: '/clients/$clientId'
+      preLoaderRoute: typeof ClientsClientIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AiRoute: AiRoute,
+  AlertsRoute: AlertsRoute,
+  ApprovalsRoute: ApprovalsRoute,
+  AuditRoute: AuditRoute,
+  AutomationRoute: AutomationRoute,
+  BillingRoute: BillingRoute,
+  CampaignsRoute: CampaignsRoute,
+  CommunicationRoute: CommunicationRoute,
+  IntegrationsRoute: IntegrationsRoute,
+  InvoicesRoute: InvoicesRoute,
+  MeetingsRoute: MeetingsRoute,
+  PerformanceRoute: PerformanceRoute,
+  PermissionsRoute: PermissionsRoute,
+  ProfileRoute: ProfileRoute,
+  ProjectsRoute: ProjectsRoute,
+  ReportsRoute: ReportsRoute,
+  RevenueRoute: RevenueRoute,
+  TeamRoute: TeamRoute,
+  BrandAssistantRoute: BrandAssistantRoute,
+  BrandAuditRoute: BrandAuditRoute,
+  BrandCampaignApprovalsRoute: BrandCampaignApprovalsRoute,
+  BrandCampaignsRoute: BrandCampaignsRoute,
+  BrandCommunicationRoute: BrandCommunicationRoute,
+  BrandCreativeApprovalsRoute: BrandCreativeApprovalsRoute,
+  BrandDocumentsRoute: BrandDocumentsRoute,
+  BrandInvoicesRoute: BrandInvoicesRoute,
+  BrandMeetingsRoute: BrandMeetingsRoute,
+  BrandReportsRoute: BrandReportsRoute,
+  BrandSettingsRoute: BrandSettingsRoute,
+  ClientsClientIdRoute: ClientsClientIdRoute,
+  BrandIndexRoute: BrandIndexRoute,
+  ClientsIndexRoute: ClientsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

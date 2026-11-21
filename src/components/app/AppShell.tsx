@@ -1,0 +1,136 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Bell, Menu, RotateCcw, Search, ArrowLeftRight, Hexagon } from "lucide-react";
+import { toast } from "sonner";
+import { agencyNav, brandNav } from "./nav";
+import { DemoBadge, Avatar } from "./ui-bits";
+import { useDemo } from "@/lib/demo/store";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => void }) {
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  const groups = brand ? brandNav : agencyNav;
+  const isActive = (to: string) => (to === "/" || to === "/brand" ? path === to : path === to || path.startsWith(to + "/"));
+  const client = useDemo((s) => s.clients.find((c) => c.id === s.brandClientId));
+  const agency = useDemo((s) => s.profile.name);
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex h-14 items-center gap-2 border-b px-4">
+        <span className="flex size-7 items-center justify-center rounded-md bg-foreground text-background"><Hexagon className="size-4" /></span>
+        <div className="min-w-0 leading-tight">
+          <p className="text-sm font-semibold">Agency OS</p>
+          <p className="truncate text-[11px] text-muted-foreground">{brand ? `${client?.name ?? "Brand"} · Brand Portal` : agency}</p>
+        </div>
+      </div>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-2 py-4">
+        {groups.map((g) => (
+          <div key={g.label}>
+            <p className="px-2 pb-1 font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{g.label}</p>
+            {g.items.map((i) => (
+              <Link key={i.to} to={i.to} onClick={onNavigate}
+                className={cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] text-sidebar-foreground transition-colors hover:bg-sidebar-accent", isActive(i.to) && "bg-sidebar-accent font-medium text-sidebar-accent-foreground")}>
+                <i.icon className={cn("size-4 text-muted-foreground", isActive(i.to) && "text-primary")} />{i.title}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className="border-t p-3"><DemoBadge label="DEMO WORKSPACE" /></div>
+    </div>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  const brand = path === "/brand" || path.startsWith("/brand/");
+  const [mobile, setMobile] = useState(false);
+  const [cmd, setCmd] = useState(false);
+  const navigate = useNavigate();
+  const { alerts, clients, brandClientId, update, reset } = useDemo();
+  const unread = alerts.filter((a) => !a.read).length;
+  const brandClient = clients.find((c) => c.id === brandClientId);
+
+  useEffect(() => {
+    void useDemo.persist.rehydrate();
+    const k = (e: KeyboardEvent) => { if (e.key === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setCmd((v) => !v); } };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+
+  return (
+    <div className="flex min-h-screen w-full">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r bg-sidebar lg:block"><SidebarNav brand={brand} /></aside>
+      <Sheet open={mobile} onOpenChange={setMobile}>
+        <SheetContent side="left" className="w-64 bg-sidebar p-0"><SheetTitle className="sr-only">Navigation</SheetTitle><SidebarNav brand={brand} onNavigate={() => setMobile(false)} /></SheetContent>
+      </Sheet>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur md:px-6">
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobile(true)} aria-label="Open navigation"><Menu className="size-4" /></Button>
+          <button onClick={() => setCmd(true)} className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border bg-card px-2.5 text-sm text-muted-foreground hover:bg-secondary md:max-w-sm">
+            <Search className="size-3.5 shrink-0" /><span className="truncate">Search pages & clients…</span><kbd className="ml-auto hidden font-mono text-[10px] sm:inline">⌘K</kbd>
+          </button>
+          <div className="ml-auto flex items-center gap-1.5">
+            {brand && (
+              <Select value={brandClientId} onValueChange={(v) => update("brandClientId", () => v)}>
+                <SelectTrigger className="hidden h-8 w-44 text-xs sm:flex" aria-label="Brand being viewed"><SelectValue /></SelectTrigger>
+                <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
+              </Select>
+            )}
+            <Button variant="outline" size="sm" className="h-8" onClick={() => navigate({ to: brand ? "/" : "/brand" })}>
+              <ArrowLeftRight className="size-3.5" /><span className="hidden sm:inline">{brand ? "Agency view" : "Brand Portal"}</span>
+            </Button>
+            {!brand && (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="icon" className="relative size-8" aria-label="Notifications">
+                    <Bell className="size-4" />{unread > 0 && <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[9px] font-semibold text-destructive-foreground">{unread}</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-80 p-0">
+                  <div className="flex items-center justify-between border-b px-3 py-2"><p className="text-sm font-semibold">Notifications</p>
+                    <button className="text-xs text-primary" onClick={() => update("alerts", (a) => a.map((x) => ({ ...x, read: true })))}>Mark all read</button></div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {alerts.slice(0, 6).map((a) => (
+                      <button key={a.id} onClick={() => update("alerts", (l) => l.map((x) => (x.id === a.id ? { ...x, read: true } : x)))} className="flex w-full gap-2 border-b px-3 py-2.5 text-left last:border-0 hover:bg-secondary">
+                        <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", a.read ? "bg-transparent" : "bg-primary")} />
+                        <span className="min-w-0"><span className="block truncate text-xs font-medium">{a.title}</span><span className="block truncate text-[11px] text-muted-foreground">{a.detail}</span></span>
+                      </button>
+                    ))}
+                  </div>
+                  <Link to="/alerts" className="block border-t px-3 py-2 text-center text-xs font-medium text-primary">Open notification centre</Link>
+                </PopoverContent>
+              </Popover>
+            )}
+            <Button variant="ghost" size="icon" className="size-8" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
+            <div className="hidden items-center gap-2 pl-1 md:flex">
+              <Avatar name={brand ? (brandClient?.contacts[0]?.name ?? "Brand User") : "Vikram Shetty"} />
+              <div className="leading-tight"><p className="text-xs font-medium">{brand ? brandClient?.contacts[0]?.name : "Vikram Shetty"}</p><p className="text-[10px] text-muted-foreground">{brand ? `Brand user · ${brandClient?.name}` : "Agency Owner"}</p></div>
+            </div>
+          </div>
+        </header>
+        <main className="min-w-0 flex-1 px-3 py-6 md:px-6 lg:px-8">{children}</main>
+      </div>
+      <CommandDialog open={cmd} onOpenChange={setCmd}>
+        <CommandInput placeholder="Jump to a page or client…" />
+        <CommandList>
+          <CommandEmpty>No results.</CommandEmpty>
+          {(brand ? brandNav : agencyNav).map((g) => (
+            <CommandGroup key={g.label} heading={g.label}>
+              {g.items.map((i) => <CommandItem key={i.to} onSelect={() => { setCmd(false); navigate({ to: i.to }); }}><i.icon className="size-4" />{i.title}</CommandItem>)}
+            </CommandGroup>
+          ))}
+          {!brand && (
+            <CommandGroup heading="Clients">
+              {clients.map((c) => <CommandItem key={c.id} onSelect={() => { setCmd(false); navigate({ to: "/clients/$clientId", params: { clientId: c.id } }); }}>{c.name}</CommandItem>)}
+            </CommandGroup>
+          )}
+        </CommandList>
+      </CommandDialog>
+    </div>
+  );
+}
