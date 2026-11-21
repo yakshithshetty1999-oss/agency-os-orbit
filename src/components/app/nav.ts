@@ -29,12 +29,11 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
     { title: "Invoices & Payments", to: "/invoices", icon: Receipt },
   ] },
   { label: "Intelligence", items: [
-    { title: "AI Marketing Assistant", to: "/ai", icon: Sparkles },
     { title: "Automation", to: "/automation", icon: Workflow },
   ] },
   { label: "AI Assistant", items: [
     { title: "AI Home", to: "/assistant", icon: Bot },
-    { title: "AI Chat", to: "/assistant/chat", icon: MessageSquareText },
+    { title: "AI Marketing Assistant", to: "/ai", icon: MessageSquareText },
     { title: "Marketing Intelligence", to: "/assistant/marketing", icon: Gauge },
     { title: "Client Intelligence", to: "/assistant/clients", icon: Contact },
     { title: "Creative Intelligence", to: "/assistant/creative", icon: Palette },

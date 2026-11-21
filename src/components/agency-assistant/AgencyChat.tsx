@@ -34,8 +34,7 @@ export function useStartAgencyChat() {
   return async (prompt?: string, clients: string[] = []) => {
     if (!a.session.user) { toast.error("Sign in to chat with the assistant."); void navigate({ to: "/brand/login" }); return; }
     try {
-      const id = await createThread(AGENCY_WORKSPACE, prompt ? prompt.slice(0, 60) : "New conversation");
-      void navigate({ to: "/assistant/chat/$threadId", params: { threadId: id }, search: { ...(prompt ? { q: prompt } : {}), ...(clients.length ? { clients: clients.join(",") } : {}) } });
+      void navigate({ to: "/ai", search: { ...(prompt ? { q: prompt } : {}), ...(clients.length ? { clients: clients.join(",") } : {}) } });
     } catch { toast.error("Could not start a conversation."); }
   };
 }

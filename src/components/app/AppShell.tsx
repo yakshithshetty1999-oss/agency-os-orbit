@@ -121,8 +121,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="min-w-0 flex-1 px-3 py-6 md:px-6 lg:px-8">{children}</main>
-        {!brand && !path.startsWith("/assistant/chat") && (
-          <Link to="/assistant/chat" aria-label="Open AI assistant" className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg hover:opacity-90">
+        {!brand && path !== "/ai" && (
+          <Link to="/ai" aria-label="Open AI assistant" className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg hover:opacity-90">
             <BotIcon className="size-4" /><span className="hidden sm:inline">Ask assistant</span>
           </Link>
         )}

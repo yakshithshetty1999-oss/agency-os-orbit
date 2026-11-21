@@ -19,10 +19,13 @@ Rules:
 - Analytical answers use markdown headings: Summary, Supporting data, Identified problem, Possible explanation, Recommended action, Expected measurement, Next step. Short questions may get short answers. Be concise, specific, use ₹. Never claim a confirmed root cause or that a creative caused a change unless the data proves it. Label forecasts as estimates.
 - Apply agency knowledge-base frameworks when relevant and list the document names used in "sources" (only names from [source: ...] excerpts; else empty). Internal notes, agency finance and knowledge-base content must NEVER appear in client-facing message drafts.
 - You never execute anything. Propose up to 4 "actions" for the user to confirm when helpful or requested. assignee must be a TEAM name; clientId and targetId must be ids from context (targetId = approval id for approve_item, campaign id for change_budget/pause_campaign). For change_budget/pause_campaign fill currentSetting and proposedSetting. For draft_client_message put the full client-facing message in "body". Dates ISO (YYYY-MM-DD); today is in context. priority one of Low, Medium, High, Urgent. Unused fields null.
+- Attached files are the user's own material; analyse them directly and say what they contain. They are not live platform data.
 - "dataNote": one line with data period, source and last sync.`;
 
 export type AgencyResult = { ok: true; reply: AgencyReply } | { ok: false; status: number; error: string };
-export async function runAgencyAssistant(input: { messages: { role: "user" | "assistant"; text: string }[]; context: string; mode: string }): Promise<AgencyResult> {
+export type AttachmentInput = { name: string; mime: string; kind: "image" | "pdf" | "text"; data: string };
+type Part = { type: "text"; text: string } | { type: "image"; image: string; mediaType: string } | { type: "file"; data: string; mediaType: string; filename: string };
+export async function runAgencyAssistant(input: { messages: { role: "user" | "assistant"; text: string }[]; context: string; mode: string; attachments?: AttachmentInput[] | undefined }): Promise<AgencyResult> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) return { ok: false, status: 500, error: "AI is not configured for this app." };
   const provider = createOpenAI({ baseURL: "https://ai.gateway.lovable.dev/v1", apiKey, headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" } });
@@ -30,7 +33,17 @@ export async function runAgencyAssistant(input: { messages: { role: "user" | "as
     const result = streamText({
       model: provider.responses("openai/gpt-6-astra"),
       system: `${SYSTEM}\nMode: ${input.mode}.\n\nAGENCY CONTEXT:\n${input.context}`,
-      messages: input.messages.map((m) => ({ role: m.role, content: m.text })),
+      messages: input.messages.map((m, i) => {
+        const files = i === input.messages.length - 1 && m.role === "user" ? (input.attachments ?? []) : [];
+        if (!files.length) return { role: m.role, content: m.text };
+        const parts: Part[] = [{ type: "text", text: m.text }];
+        for (const f of files) {
+          if (f.kind === "image") parts.push({ type: "image", image: f.data, mediaType: f.mime });
+          else if (f.kind === "pdf") parts.push({ type: "file", data: f.data, mediaType: "application/pdf", filename: f.name });
+          else parts.push({ type: "text", text: `Attached file "${f.name}" (extracted text):\n${f.data}` });
+        }
+        return { role: "user" as const, content: parts };
+      }) as never,
       output: Output.object({ schema }),
       providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] } },
     });

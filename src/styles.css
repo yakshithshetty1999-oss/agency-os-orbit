@@ -246,3 +246,6 @@ html:has(.brand-scope) { overflow-x: clip; }
 .assistant-md strong { font-weight: 600; }
 .assistant-md table { width: 100%; font-size: 0.75rem; border-collapse: collapse; margin: 0.5rem 0; }
 .assistant-md th, .assistant-md td { border: 1px solid var(--border); padding: 0.25rem 0.5rem; text-align: left; }
+.assistant-md table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.8rem; margin: 0.5rem 0; }
+.assistant-md th, .assistant-md td { border: 1px solid var(--border); padding: 0.3rem 0.55rem; text-align: left; white-space: nowrap; }
+.assistant-md th { background: var(--muted); font-weight: 600; }

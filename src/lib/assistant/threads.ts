@@ -42,3 +42,7 @@ export async function deleteThread(id: string) {
   const { error } = await supabase.from("assistant_threads").delete().eq("id", id);
   if (error) throw error;
 }
+export async function clearMessages(threadId: string) {
+  const { error } = await supabase.from("assistant_messages").delete().eq("thread_id", threadId);
+  if (error) throw error;
+}

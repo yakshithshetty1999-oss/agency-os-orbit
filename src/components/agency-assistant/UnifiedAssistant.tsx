@@ -1,0 +1,233 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { toast } from "sonner";
+import { Bot, Mic, Paperclip, Plus, Search, Send, Trash2, Copy, Square, X, FileText, Pencil, Check, Volume2, Eraser, PanelLeft, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { EmptyState } from "@/components/app/ui-bits";
+import type { AgencyReply } from "@/lib/agency-assistant/engine";
+import { askAgencyAssistant, speakText, transcribeVoice } from "@/lib/agency-assistant/agency-assistant.functions";
+import { addMessage, clearMessages, createThread, deleteThread, getThread, listMessages, listThreads, renameThread, updateMessageMeta, type MessageRow, type ThreadRow } from "@/lib/assistant/threads";
+import { AgencyActionCard, type AgencyActionState } from "./AgencyActionCard";
+import { useAgencyAI, AGENCY_WORKSPACE } from "./useAgencyAI";
+import { ACCEPT, blobToB64, openUpload, prepareFile, recordWav, uploadOriginal, type PreparedFile } from "./attachments";
+import { cn } from "@/lib/utils";
+
+export const UNIFIED_PROMPTS = ["Analyse my active client accounts.", "Generate a weekly marketing report.", "Why is my client's ROAS decreasing?", "Find wasted advertising spend.", "Analyse my creative performance.", "Create tasks for my marketing team.", "Prepare a client performance update.", "Show my overdue tasks."];
+const WELCOME = "Hello! I'm your AI assistant. I can help you analyse client performance, generate reports, review creatives, manage tasks and support your agency operations. What would you like to do today?";
+type Meta = { dataNote?: string; sources?: string[]; actions?: AgencyActionState[]; error?: boolean; clients?: string[]; files?: { name: string; path: string; kind: string }[] };
+const time = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+function ThreadPanel({ active, onPick, refreshKey }: { active?: string | undefined; onPick: (id?: string) => void; refreshKey: number }) {
+  const a = useAgencyAI();
+  const [threads, setThreads] = useState<ThreadRow[]>([]), [q, setQ] = useState(""), [edit, setEdit] = useState<string | null>(null), [title, setTitle] = useState("");
+  useEffect(() => { if (a.session.user) listThreads(AGENCY_WORKSPACE).then(setThreads).catch(() => toast.error("Could not load conversations.")); }, [a.session.user, refreshKey]);
+  const save = async (id: string) => { const t = title.trim(); if (!t) return setEdit(null); try { await renameThread(id, t); setThreads((l) => l.map((x) => (x.id === id ? { ...x, title: t } : x))); } catch { toast.error("Rename failed."); } setEdit(null); };
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      <Button onClick={() => onPick(undefined)}><Plus />New conversation</Button>
+      <div className="relative"><Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations" className="pl-8" aria-label="Search conversations" /></div>
+      <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
+        {threads.filter((t) => t.title.toLowerCase().includes(q.toLowerCase())).map((t) => (
+          <div key={t.id} className={cn("group flex items-center rounded-md text-sm hover:bg-secondary", t.id === active && "bg-secondary")}>
+            {edit === t.id ? (
+              <form className="flex flex-1 items-center gap-1 p-1" onSubmit={(e) => { e.preventDefault(); void save(t.id); }}><Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} className="h-7" aria-label="Conversation name" /><Button size="icon" variant="ghost" type="submit" aria-label="Save name"><Check /></Button></form>
+            ) : (
+              <>
+                <button onClick={() => onPick(t.id)} className="min-w-0 flex-1 px-2 py-1.5 text-left"><span className="block truncate">{t.title}</span><span className="block text-[10px] text-muted-foreground">{time(t.updated_at)}</span></button>
+                <button aria-label={`Rename ${t.title}`} className="p-1.5 text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100 focus:opacity-100" onClick={() => { setEdit(t.id); setTitle(t.title); }}><Pencil className="size-3.5" /></button>
+                <button aria-label={`Delete ${t.title}`} className="p-1.5 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100 focus:opacity-100" onClick={async () => { try { await deleteThread(t.id); setThreads((l) => l.filter((x) => x.id !== t.id)); if (t.id === active) onPick(undefined); } catch { toast.error("Delete failed."); } }}><Trash2 className="size-3.5" /></button>
+              </>
+            )}
+          </div>
+        ))}
+        {threads.length === 0 && <p className="px-2 py-3 text-xs text-muted-foreground">No conversations yet.</p>}
+      </div>
+      <p className="text-[11px] text-muted-foreground">Saved to your account — available on any device.</p>
+    </div>
+  );
+}
+
+export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string | undefined; q?: string | undefined; clients?: string | undefined }) {
+  const a = useAgencyAI();
+  const navigate = useNavigate();
+  const [messages, setMessages] = useState<MessageRow[]>([]);
+  const [thread, setThread] = useState<ThreadRow | null>(null);
+  const [input, setInput] = useState(""), [busy, setBusy] = useState(false), [files, setFiles] = useState<{ prepared: PreparedFile; raw: File }[]>([]);
+  const [scope, setScope] = useState<string[]>(clients ? clients.split(",").filter(Boolean) : []);
+  const [rec, setRec] = useState<null | { stop: () => Promise<Blob>; cancel: () => void }>(null), [secs, setSecs] = useState(0), [transcribing, setTranscribing] = useState(false);
+  const [speaking, setSpeaking] = useState<string | null>(null), [mobileList, setMobileList] = useState(false), [refreshKey, setRefreshKey] = useState(0);
+  const abortRef = useRef<AbortController | null>(null), audioRef = useRef<HTMLAudioElement | null>(null), sentQ = useRef(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null), endRef = useRef<HTMLDivElement>(null), fileRef = useRef<HTMLInputElement>(null);
+  const myClients = a.demo.clients.filter((c) => a.allowed.includes(c.id));
+
+  useEffect(() => {
+    if (!a.session.user) return;
+    if (!threadId) { setThread(null); setMessages([]); return; }
+    Promise.all([getThread(threadId), listMessages(threadId)]).then(([t, m]) => { setThread(t); setMessages(m); }).catch(() => toast.error("Could not load the conversation."));
+  }, [threadId, a.session.user]);
+  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages.length, busy]);
+  useEffect(() => { if (!busy && !rec) inputRef.current?.focus(); }, [busy, rec, threadId]);
+  useEffect(() => { if (!rec) return; setSecs(0); const t = setInterval(() => setSecs((s) => s + 1), 1000); return () => clearInterval(t); }, [rec]);
+  useEffect(() => { if (q && a.session.user && !sentQ.current) { sentQ.current = true; void send(q); } }, [q, a.session.user]);
+
+  const pick = (id?: string) => { setMobileList(false); void navigate({ to: "/ai", search: id ? { t: id } : {} }); };
+  const addFiles = async (list: FileList | null) => {
+    if (!list) return;
+    for (const f of Array.from(list)) {
+      if (files.length >= 5) { toast.error("Up to 5 attachments per message."); break; }
+      try { const p = await prepareFile(f); setFiles((l) => [...l, { prepared: p, raw: f }]); } catch (e) { toast.error((e as Error).message); }
+    }
+  };
+
+  const send = async (text: string) => {
+    const prompt = text.trim();
+    if ((!prompt && !files.length) || busy) return;
+    if (!a.session.user) { toast.error("Sign in to chat."); return; }
+    if (a.remaining === 0) { toast.error("Monthly AI message limit reached for your plan."); return; }
+    if (!a.features.multiClient && scope.length !== 1) { toast.error("Your plan analyses one client at a time — choose a client below."); return; }
+    setBusy(true); setInput("");
+    const pending = files; setFiles([]);
+    const ctrl = new AbortController(); abortRef.current = ctrl;
+    let created: string | undefined;
+    try {
+      let id = threadId;
+      if (!id) { id = await createThread(AGENCY_WORKSPACE, (prompt || pending[0]?.prepared.name || "New conversation").slice(0, 60)); }
+      const stored = await Promise.all(pending.map(async (f) => ({ name: f.prepared.name, kind: f.prepared.kind, path: await uploadOriginal(a.session.user!.id, id!, f.raw) })));
+      const body = prompt || "Please analyse the attached file(s).";
+      const userMsg = await addMessage(id, "user", body, { clients: scope, files: stored });
+      const history = [...messages, userMsg];
+      setMessages(history);
+      if (!threadId) { setRefreshKey((k) => k + 1); created = id; }
+      a.ai.set((s) => { const m = new Date().toISOString().slice(0, 7); return { usage: { ...s.usage, month: m, messages: (s.usage.month === m ? s.usage.messages : 0) + 1, docs: s.usage.docs + pending.length } }; });
+      const res = await askAgencyAssistant({ data: { messages: history.slice(-20).map((m) => ({ role: m.role, text: m.content })), context: a.context(body, scope, "Last 30 days (sample)", ""), mode: "Auto", attachments: pending.map((f) => ({ name: f.prepared.name, mime: f.prepared.mime, kind: f.prepared.kind, data: f.prepared.data })) }, signal: ctrl.signal });
+      if (ctrl.signal.aborted) return;
+      if (!res.ok) { const err = await addMessage(id, "assistant", res.error, { error: true }); setMessages((l) => [...l, err]); a.log("Assistant answer", "Low", "Failed", res.error); return; }
+      const r: AgencyReply = res.reply;
+      const saved = await addMessage(id, "assistant", r.answer, { dataNote: r.dataNote, sources: r.sources, actions: r.actions.map((x) => ({ ...x, status: "Proposed" })) });
+      setMessages((l) => [...l, saved]);
+      a.log("Assistant answer", "Low", "Succeeded", body.slice(0, 120), scope.join(","));
+    } catch (e) {
+      if (ctrl.signal.aborted) { toast("Stopped."); return; }
+      toast.error("The message could not be saved or answered. Please try again."); setInput(prompt);
+    } finally { setBusy(false); abortRef.current = null; if (created) void navigate({ to: "/ai", search: { t: created }, replace: true }); }
+  };
+  const stop = () => { abortRef.current?.abort(); setBusy(false); };
+  const clear = async () => { if (!threadId) return; try { await clearMessages(threadId); setMessages([]); toast.success("Chat cleared"); } catch { toast.error("Could not clear the chat."); } };
+  const setAction = async (m: MessageRow, i: number, next: AgencyActionState) => {
+    const meta = { ...(m.meta as Meta) }; meta.actions = (meta.actions ?? []).map((x, j) => (j === i ? next : x));
+    setMessages((l) => l.map((x) => (x.id === m.id ? { ...x, meta } : x)));
+    try { await updateMessageMeta(m.id, meta); } catch { toast.error("Could not save the action result."); }
+  };
+  const startRec = async () => {
+    if (!a.session.user) { toast.error("Sign in to use voice."); return; }
+    if (!navigator.mediaDevices?.getUserMedia) { toast.error("Voice input isn't supported in this browser."); return; }
+    try { setRec(await recordWav()); } catch { toast.error("Microphone permission was denied."); }
+  };
+  const stopRec = async () => {
+    if (!rec) return; const r = rec; setRec(null); setTranscribing(true);
+    try {
+      const blob = await r.stop();
+      if (blob.size > 9_000_000) throw new Error("Recording is too long — keep it under a minute.");
+      const res = await transcribeVoice({ data: { wavBase64: await blobToB64(blob) } });
+      if (!res.ok) throw new Error(res.error);
+      setInput((t) => (t ? `${t} ${res.value}` : res.value)); toast.success("Transcribed — review and send");
+    } catch (e) { toast.error((e as Error).message); } finally { setTranscribing(false); }
+  };
+  const speak = async (m: MessageRow) => {
+    if (speaking === m.id) { audioRef.current?.pause(); setSpeaking(null); return; }
+    setSpeaking(m.id);
+    try {
+      const plain = m.content.replace(/[#*_`|>-]+/g, " ").replace(/\s+/g, " ").slice(0, 3800);
+      const res = await speakText({ data: { text: plain } });
+      if (!res.ok) throw new Error(res.error);
+      audioRef.current?.pause();
+      const audio = new Audio(`data:audio/wav;base64,${res.value}`); audioRef.current = audio;
+      audio.onended = () => setSpeaking(null); await audio.play();
+    } catch (e) { toast.error((e as Error).message); setSpeaking(null); }
+  };
+
+  if (!a.session.loading && !a.session.user)
+    return <><Header /><EmptyState title="Sign in to chat with your assistant" hint="Conversations are saved to your account so they follow you across devices." action={<Button asChild><Link to="/brand/login">Sign in</Link></Button>} /></>;
+  return (
+    <div className="flex flex-col lg:h-[calc(100dvh-7.5rem)]">
+      <Header actions={<>
+        <Button size="sm" variant="outline" className="lg:hidden" onClick={() => setMobileList(true)}><PanelLeft />History</Button>
+        <Button size="sm" variant="ghost" onClick={() => void clear()} disabled={!threadId || !messages.length}><Eraser />Clear chat</Button>
+      </>} />
+      <Sheet open={mobileList} onOpenChange={setMobileList}><SheetContent side="left" className="w-72 p-4"><SheetTitle className="sr-only">Conversations</SheetTitle><ThreadPanel active={threadId} onPick={pick} refreshKey={refreshKey} /></SheetContent></Sheet>
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[250px_1fr]">
+        <aside className="hidden min-h-0 lg:block"><ThreadPanel active={threadId} onPick={pick} refreshKey={refreshKey} /></aside>
+        <section className="flex min-h-[75dvh] min-w-0 flex-col rounded-lg border bg-card lg:min-h-0">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5">
+            <div className="flex gap-3"><div className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background"><Bot className="size-4 text-primary" /></div>
+              <div className="min-w-0 flex-1"><p className="text-sm">{WELCOME}</p>
+                {messages.length === 0 && <div className="mt-3 flex flex-wrap gap-1.5">{UNIFIED_PROMPTS.map((p) => <button key={p} onClick={() => void send(p)} disabled={busy} className="rounded-full border bg-background px-2.5 py-1 text-xs hover:border-primary hover:text-primary disabled:opacity-50">{p}</button>)}</div>}
+              </div></div>
+            {thread?.title && messages.length > 0 && <p className="text-center text-[11px] text-muted-foreground">{thread.title}</p>}
+            {messages.map((m) => { const meta = m.meta as Meta; return m.role === "user" ? (
+              <div key={m.id} className="flex flex-col items-end gap-1">
+                <div className="max-w-[85%] whitespace-pre-wrap rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">{m.content}</div>
+                {!!meta.files?.length && <div className="flex flex-wrap justify-end gap-1">{meta.files.map((f) => <button key={f.path} onClick={() => void openUpload(f.path).catch(() => toast.error("Could not open file."))} className="flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] hover:bg-secondary"><FileText className="size-3" />{f.name}</button>)}</div>}
+                <span className="text-[10px] text-muted-foreground">{time(m.created_at)}{meta.clients?.length ? ` · ${meta.clients.map((id) => a.demo.clients.find((c) => c.id === id)?.name ?? id).join(", ")}` : " · All authorised clients"}</span>
+              </div>
+            ) : (
+              <div key={m.id} className="flex gap-3"><div className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background"><Bot className="size-4 text-primary" /></div>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className={cn("assistant-md text-sm", meta.error && "text-destructive")}><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
+                  {!!meta.sources?.length && <p className="text-[11px] text-muted-foreground">Agency knowledge used: {meta.sources.join(", ")}</p>}
+                  {meta.dataNote && <p className="text-[11px] text-muted-foreground">{meta.dataNote}</p>}
+                  {meta.actions?.map((x, i) => <AgencyActionCard key={i} action={x} onChange={(n) => void setAction(m, i, n)} />)}
+                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground"><span>{time(m.created_at)}</span>
+                    <Button size="icon" variant="ghost" className="size-6" aria-label="Copy response" onClick={() => { void navigator.clipboard?.writeText(m.content); toast.success("Copied"); }}><Copy className="size-3" /></Button>
+                    {!meta.error && <Button size="icon" variant="ghost" className="size-6" aria-label={speaking === m.id ? "Stop reading" : "Read aloud"} onClick={() => void speak(m)}>{speaking === m.id ? <Square className="size-3" /> : <Volume2 className="size-3" />}</Button>}
+                  </div>
+                </div>
+              </div>); })}
+            {busy && <div className="flex gap-3"><div className="flex size-7 items-center justify-center rounded-md border"><Loader2 className="size-4 animate-spin text-primary" /></div><p className="text-sm text-muted-foreground">Working on it — reviewing authorised client data{files.length ? " and your files" : ""}…</p></div>}
+            <div ref={endRef} />
+          </div>
+          <div className="border-t p-3">
+            <div className="mb-2 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-muted-foreground">Context:</span>
+              <button onClick={() => setScope([])} disabled={!a.features.multiClient} className={cn("rounded-full border px-2 py-0.5 text-[11px] disabled:opacity-50", scope.length === 0 && "border-primary bg-primary/10 text-primary")}>All authorised clients</button>
+              {myClients.map((c) => <button key={c.id} aria-pressed={scope.includes(c.id)} onClick={() => setScope((s) => (s.includes(c.id) ? s.filter((x) => x !== c.id) : a.features.multiClient ? [...s, c.id] : [c.id]))} className={cn("rounded-full border px-2 py-0.5 text-[11px]", scope.includes(c.id) && "border-primary bg-primary/10 text-primary")}>{c.name}</button>)}
+              <span className="ml-auto text-[10px] text-muted-foreground">Sample data · no ad accounts connected{a.remaining !== null ? ` · ${a.remaining} messages left` : ""}</span>
+            </div>
+            {files.length > 0 && <div className="mb-2 flex flex-wrap gap-2">{files.map(({ prepared: f }) => (
+              <div key={f.id} className="flex items-center gap-2 rounded-md border bg-background p-1.5 pr-1 text-xs">
+                {f.preview ? <img src={f.preview} alt="" className="size-8 rounded object-cover" /> : <FileText className="size-4 text-muted-foreground" />}
+                <span className="max-w-36 truncate">{f.name}</span><span className="text-muted-foreground">{(f.size / 1024).toFixed(0)} KB</span>
+                <button aria-label={`Remove ${f.name}`} onClick={() => setFiles((l) => l.filter((x) => x.prepared.id !== f.id))} className="rounded p-0.5 hover:bg-secondary"><X className="size-3.5" /></button>
+              </div>))}</div>}
+            {rec ? (
+              <div className="flex items-center gap-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-3 text-sm"><span className="size-2.5 animate-pulse rounded-full bg-destructive" />Recording… {secs}s<Button size="sm" variant="ghost" className="ml-auto" onClick={() => { rec.cancel(); setRec(null); }}>Cancel</Button><Button size="sm" onClick={() => void stopRec()}><Check />Done</Button></div>
+            ) : (
+              <Textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }} placeholder={transcribing ? "Transcribing your voice…" : "Ask anything"} rows={2} className="resize-none border-0 px-1 shadow-none focus-visible:ring-0" aria-label="Ask anything" disabled={transcribing} />
+            )}
+            <div className="flex items-center gap-1">
+              <input ref={fileRef} type="file" multiple hidden accept={ACCEPT} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
+              <Button type="button" variant="ghost" size="icon" aria-label="Attach documents or images" onClick={() => fileRef.current?.click()} disabled={busy}><Paperclip /></Button>
+              <Button type="button" variant="ghost" size="icon" aria-label={rec ? "Recording" : "Voice input"} onClick={() => void startRec()} disabled={busy || !!rec || transcribing}>{transcribing ? <Loader2 className="animate-spin" /> : <Mic />}</Button>
+              {busy ? <Button size="sm" variant="outline" className="ml-auto" onClick={stop}><Square />Stop</Button>
+                : <Button size="sm" className="ml-auto" onClick={() => void send(input)} disabled={(!input.trim() && !files.length) || !!rec || transcribing}><Send />Send</Button>}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Header({ actions }: { actions?: React.ReactNode }) {
+  return (
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div><h1 className="text-2xl font-semibold">AI Marketing Assistant</h1><p className="mt-1 text-sm text-muted-foreground">Your personal AI assistant for marketing intelligence, client management and agency operations.</p></div>
+      <div className="flex gap-2">{actions}</div>
+    </div>
+  );
+}
