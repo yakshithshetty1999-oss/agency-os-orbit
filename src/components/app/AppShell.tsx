@@ -1,7 +1,9 @@
+import { useAgencyAssistant } from "@/lib/agency-assistant/store";
 import { OsSwitcher } from "./OsSwitcher";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bell, Menu, RotateCcw, Search, ArrowLeftRight, Hexagon } from "lucide-react";
+import { Bot as BotIcon } from "lucide-react";
 import { toast } from "sonner";
 import { agencyNav, brandNav } from "./nav";
 import { DemoBadge, Avatar } from "./ui-bits";
@@ -17,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => void }) {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const groups = brand ? brandNav : agencyNav;
-  const isActive = (to: string) => (to === "/" || to === "/brand" ? path === to : path === to || path.startsWith(to + "/"));
+  const isActive = (to: string) => (to === "/" || to === "/brand" || to === "/assistant" ? path === to : path === to || path.startsWith(to + "/"));
   const client = useDemo((s) => s.clients.find((c) => c.id === s.brandClientId));
   const agency = useDemo((s) => s.profile.name);
   return (
@@ -59,6 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void useDemo.persist.rehydrate();
+    void useAgencyAssistant.persist.rehydrate();
     const k = (e: KeyboardEvent) => { if (e.key === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setCmd((v) => !v); } };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -118,6 +121,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="min-w-0 flex-1 px-3 py-6 md:px-6 lg:px-8">{children}</main>
+        {!brand && !path.startsWith("/assistant/chat") && (
+          <Link to="/assistant/chat" aria-label="Open AI assistant" className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg hover:opacity-90">
+            <BotIcon className="size-4" /><span className="hidden sm:inline">Ask assistant</span>
+          </Link>
+        )}
       </div>
       <CommandDialog open={cmd} onOpenChange={setCmd}>
         <CommandInput placeholder="Jump to a page or client…" />

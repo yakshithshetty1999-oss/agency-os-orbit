@@ -50,3 +50,7 @@ use the editor.
 - Model calls run only in `assistant.server.ts` behind the signed-in `askAssistant` server function; the AI proposes actions as structured output and never executes — the UI runs them only after user confirmation and records each outcome.
 - Conversations are stored per user in `assistant_threads`/`assistant_messages` with own-row RLS, scoped by workspace id; tasks, goals, documents, memory, rules and settings stay in the per-workspace local store until Brand OS workspaces move to the backend.
 - Demo context is built client-side from role-scoped workspace data; production must build it server-side after verifying workspace membership.
+
+## Agency OS AI Assistant (Product C)
+- Agency assistant logic (client access scoping, client health, alerts, plan gates, context) lives in pure `src/lib/agency-assistant/engine.ts` with tests; the chat context includes only clients the acting team member is assigned to.
+- It reuses the per-user `assistant_threads` tables (workspace id `agency-os`) and writes confirmed tasks, meetings, approvals and portal messages into the existing Agency OS demo store; ad-platform changes are never applied while no ad account is connected.

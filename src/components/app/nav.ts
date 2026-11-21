@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Building2, Users, KanbanSquare, LineChart, Megaphone, ClipboardCheck, FileText,
   MessagesSquare, CheckCircle2, CalendarDays, Bell, IndianRupee, Receipt, Sparkles, Workflow,
-  Plug, ShieldCheck, Settings, CreditCard, FolderOpen, type LucideIcon,
+  Plug, ShieldCheck, Settings, CreditCard, FolderOpen, Bot, MessageSquareText, Gauge, Contact, Palette, BookOpen, ListTodo, Send, Target, Siren, ScrollText, SlidersHorizontal, type LucideIcon,
 } from "lucide-react";
 
 export interface NavItem { title: string; to: string; icon: LucideIcon }
@@ -31,6 +31,20 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
   { label: "Intelligence", items: [
     { title: "AI Marketing Assistant", to: "/ai", icon: Sparkles },
     { title: "Automation", to: "/automation", icon: Workflow },
+  ] },
+  { label: "AI Assistant", items: [
+    { title: "AI Home", to: "/assistant", icon: Bot },
+    { title: "AI Chat", to: "/assistant/chat", icon: MessageSquareText },
+    { title: "Marketing Intelligence", to: "/assistant/marketing", icon: Gauge },
+    { title: "Client Intelligence", to: "/assistant/clients", icon: Contact },
+    { title: "Creative Intelligence", to: "/assistant/creative", icon: Palette },
+    { title: "Agency Knowledge Base", to: "/assistant/knowledge", icon: BookOpen },
+    { title: "Tasks & Workflows", to: "/assistant/tasks", icon: ListTodo },
+    { title: "Client Communication", to: "/assistant/communication", icon: Send },
+    { title: "Goals & Milestones", to: "/assistant/goals", icon: Target },
+    { title: "Alerts & Monitoring", to: "/assistant/alerts", icon: Siren },
+    { title: "Assistant History", to: "/assistant/history", icon: ScrollText },
+    { title: "Assistant Settings", to: "/assistant/settings", icon: SlidersHorizontal },
   ] },
   { label: "Settings", items: [
     { title: "Integrations", to: "/integrations", icon: Plug },

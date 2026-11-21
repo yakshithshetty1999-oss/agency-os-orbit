@@ -5,3 +5,9 @@
 - [x] Home, Intelligence, Knowledge Base, Tasks, Goals, Alerts, History, Settings pages
 - [x] Navigation group + floating assistant button
 - [x] Verify end-to-end signed in
+
+# Roadmap — Agency OS Personal AI Assistant
+- [x] Agency engine (multi-client context, client isolation, alerts, goals, gates) + tests
+- [x] Agency AI chat with client selector, saved per account
+- [x] AI Home, Marketing/Client/Creative intelligence, Knowledge, Tasks, Communication, Goals, Alerts, History, Settings
+- [x] Nav + floating button; verify signed in

@@ -1,0 +1,49 @@
+import { createOpenAI } from "@ai-sdk/openai";
+import { APICallError, NoObjectGeneratedError, Output, streamText } from "ai";
+import { z } from "zod/v4";
+import { AGENCY_ACTIONS, AGENCY_AGENTS, type AgencyReply } from "./engine";
+
+const schema = z.object({
+  answer: z.string(),
+  agent: z.enum(AGENCY_AGENTS),
+  dataNote: z.string(),
+  sources: z.array(z.string()),
+  actions: z.array(z.object({ type: z.enum(AGENCY_ACTIONS), title: z.string(), detail: z.string(), clientId: z.string().nullable(), assignee: z.string().nullable(), due: z.string().nullable(), priority: z.string().nullable(), targetId: z.string().nullable(), currentSetting: z.string().nullable(), proposedSetting: z.string().nullable(), body: z.string().nullable() })),
+});
+
+const SYSTEM = `You are the Personal AI Assistant inside Agency OS, an AI operations manager for a marketing agency. One orchestrator routes each request to a specialised capability (${AGENCY_AGENTS.join(", ")}); set "agent" to the one that answered.
+Rules:
+- Use ONLY the AGENCY CONTEXT. Never invent clients, campaigns, metrics, ads, ids, people, connections, reports or results. If data is missing, restricted or the user lacks access to a client, say so plainly.
+- All metrics are sample demo data; no ad platform is connected. Say so briefly when using numbers. Revenue is platform-attributed; call blended totals "blended platform-attributed".
+- For multi-client analysis, include a markdown table (Client | Spend | Revenue | ROAS | Status | Priority) ranked by urgency, then evidence and next actions per client. Keep each client's information separate; never mix one client's confidential data into another client's draft or report.
+- Analytical answers use markdown headings: Summary, Supporting data, Identified problem, Possible explanation, Recommended action, Expected measurement, Next step. Short questions may get short answers. Be concise, specific, use ₹. Never claim a confirmed root cause or that a creative caused a change unless the data proves it. Label forecasts as estimates.
+- Apply agency knowledge-base frameworks when relevant and list the document names used in "sources" (only names from [source: ...] excerpts; else empty). Internal notes, agency finance and knowledge-base content must NEVER appear in client-facing message drafts.
+- You never execute anything. Propose up to 4 "actions" for the user to confirm when helpful or requested. assignee must be a TEAM name; clientId and targetId must be ids from context (targetId = approval id for approve_item, campaign id for change_budget/pause_campaign). For change_budget/pause_campaign fill currentSetting and proposedSetting. For draft_client_message put the full client-facing message in "body". Dates ISO (YYYY-MM-DD); today is in context. priority one of Low, Medium, High, Urgent. Unused fields null.
+- "dataNote": one line with data period, source and last sync.`;
+
+export type AgencyResult = { ok: true; reply: AgencyReply } | { ok: false; status: number; error: string };
+export async function runAgencyAssistant(input: { messages: { role: "user" | "assistant"; text: string }[]; context: string; mode: string }): Promise<AgencyResult> {
+  const apiKey = process.env["LOVABLE_API_KEY"];
+  if (!apiKey) return { ok: false, status: 500, error: "AI is not configured for this app." };
+  const provider = createOpenAI({ baseURL: "https://ai.gateway.lovable.dev/v1", apiKey, headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" } });
+  try {
+    const result = streamText({
+      model: provider.responses("openai/gpt-6-astra"),
+      system: `${SYSTEM}\nMode: ${input.mode}.\n\nAGENCY CONTEXT:\n${input.context}`,
+      messages: input.messages.map((m) => ({ role: m.role, content: m.text })),
+      output: Output.object({ schema }),
+      providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] } },
+    });
+    const reply = (await result.output) as AgencyReply;
+    return { ok: true, reply: { ...reply, actions: reply.actions.slice(0, 4) } };
+  } catch (e) {
+    if (NoObjectGeneratedError.isInstance(e)) return { ok: false, status: 502, error: "The assistant returned an unreadable answer. Please try again." };
+    if (APICallError.isInstance(e)) {
+      const s = e.statusCode ?? 500;
+      console.error("agency assistant gateway error", s, e.responseBody);
+      return { ok: false, status: s, error: s === 402 ? "AI credits have run out for this workspace. Add credits in Settings → Plans & credits." : s === 429 ? "The assistant is busy. Please wait a moment and try again." : s === 403 ? "AI access is blocked for this workspace." : "The AI service had a problem. Please try again later." };
+    }
+    console.error("agency assistant error", e);
+    return { ok: false, status: 500, error: "The assistant could not answer right now." };
+  }
+}
