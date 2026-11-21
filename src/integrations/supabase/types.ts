@@ -79,6 +79,346 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_activities: {
+        Row: {
+          client_id: string | null
+          company: string | null
+          created_at: string
+          id: string
+          kind: string
+          occurred_on: string | null
+          source_file_id: string | null
+          source_session_id: string | null
+          summary: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          company?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          occurred_on?: string | null
+          source_file_id?: string | null
+          source_session_id?: string | null
+          summary: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Update: {
+          client_id?: string | null
+          company?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          occurred_on?: string | null
+          source_file_id?: string | null
+          source_session_id?: string | null
+          summary?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      crm_contacts: {
+        Row: {
+          client_id: string | null
+          company: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          role: string | null
+          source_file_id: string | null
+          source_session_id: string | null
+          updated_at: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          role?: string | null
+          source_file_id?: string | null
+          source_session_id?: string | null
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Update: {
+          client_id?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          role?: string | null
+          source_file_id?: string | null
+          source_session_id?: string | null
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      crm_leads: {
+        Row: {
+          company: string | null
+          created_at: string
+          email: string | null
+          follow_up: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          source: string | null
+          source_file_id: string | null
+          source_session_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          website: string | null
+          workspace_id: string
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          follow_up?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          source?: string | null
+          source_file_id?: string | null
+          source_session_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          website?: string | null
+          workspace_id?: string
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          follow_up?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          source?: string | null
+          source_file_id?: string | null
+          source_session_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          website?: string | null
+          workspace_id?: string
+        }
+        Relationships: []
+      }
+      import_files: {
+        Row: {
+          classification: string | null
+          client_id: string | null
+          confidence: number | null
+          created_at: string
+          created_count: number
+          error: string | null
+          error_count: number
+          extraction: Json
+          extraction_status: string
+          file_name: string
+          format: string
+          id: string
+          imported_at: string | null
+          mapping: Json
+          records_found: number
+          reporting_period: string | null
+          session_id: string
+          size_bytes: number
+          skipped_count: number
+          status: string
+          storage_path: string | null
+          summary: string | null
+          updated_count: number
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          classification?: string | null
+          client_id?: string | null
+          confidence?: number | null
+          created_at?: string
+          created_count?: number
+          error?: string | null
+          error_count?: number
+          extraction?: Json
+          extraction_status?: string
+          file_name: string
+          format: string
+          id?: string
+          imported_at?: string | null
+          mapping?: Json
+          records_found?: number
+          reporting_period?: string | null
+          session_id: string
+          size_bytes?: number
+          skipped_count?: number
+          status?: string
+          storage_path?: string | null
+          summary?: string | null
+          updated_count?: number
+          user_id?: string
+          workspace_id?: string
+        }
+        Update: {
+          classification?: string | null
+          client_id?: string | null
+          confidence?: number | null
+          created_at?: string
+          created_count?: number
+          error?: string | null
+          error_count?: number
+          extraction?: Json
+          extraction_status?: string
+          file_name?: string
+          format?: string
+          id?: string
+          imported_at?: string | null
+          mapping?: Json
+          records_found?: number
+          reporting_period?: string | null
+          session_id?: string
+          size_bytes?: number
+          skipped_count?: number
+          status?: string
+          storage_path?: string | null
+          summary?: string | null
+          updated_count?: number
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_files_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "import_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      import_records: {
+        Row: {
+          action: string
+          created_at: string
+          data: Json
+          entity: string
+          file_id: string
+          id: string
+          message: string | null
+          previous: Json | null
+          row_key: string
+          session_id: string
+          target_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          data?: Json
+          entity: string
+          file_id: string
+          id?: string
+          message?: string | null
+          previous?: Json | null
+          row_key: string
+          session_id: string
+          target_id?: string | null
+          user_id?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          data?: Json
+          entity?: string
+          file_id?: string
+          id?: string
+          message?: string | null
+          previous?: Json | null
+          row_key?: string
+          session_id?: string
+          target_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_records_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "import_files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      import_sessions: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          created_count: number
+          error_count: number
+          id: string
+          name: string
+          skipped_count: number
+          status: string
+          updated_count: number
+          uploaded_by: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          created_count?: number
+          error_count?: number
+          id?: string
+          name?: string
+          skipped_count?: number
+          status?: string
+          updated_count?: number
+          uploaded_by?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          created_count?: number
+          error_count?: number
+          id?: string
+          name?: string
+          skipped_count?: number
+          status?: string
+          updated_count?: number
+          uploaded_by?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Plus, Search, Pencil } from "lucide-react";
+import { Plus, Search, Pencil, Upload } from "lucide-react";
 import { PageHeader, StatusBadge, ClientDot, EmptyState } from "@/components/app/ui-bits";
 import { ClientDialog } from "@/components/app/forms";
 import { SortHead } from "@/components/app/SortHead";
@@ -31,7 +31,7 @@ function Clients() {
   const s = useSort<Client>(rows, "retainer");
   return (
     <>
-      <PageHeader title="Clients & Brands" description="Every brand you work with — commercial terms, ownership and contract dates." actions={<Button size="sm" onClick={() => { setEdit(undefined); setOpen(true); }}><Plus className="size-3.5" />Add client</Button>} />
+      <PageHeader title="Clients & Brands" description="Every brand you work with — commercial terms, ownership and contract dates." actions={<><Button size="sm" variant="outline" asChild><Link to="/imports/new"><Upload className="size-3.5" />Import Data</Link></Button><Button size="sm" onClick={() => { setEdit(undefined); setOpen(true); }}><Plus className="size-3.5" />Add client</Button></>} />
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1"><Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by brand, industry or city" className="pl-8" /></div>
         <Select value={status} onValueChange={setStatus}><SelectTrigger className="sm:w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem>{["Active", "Onboarding", "Paused", "Churn risk"].map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select>

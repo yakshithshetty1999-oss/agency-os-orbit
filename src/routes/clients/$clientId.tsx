@@ -13,6 +13,7 @@ import { useDemo } from "@/lib/demo/store";
 import { daily, TODAY } from "@/lib/demo/data";
 import { inr, num, fmtRoas, roas, fmtDate, metrics, pct } from "@/lib/format";
 import { seo } from "@/lib/seo";
+import { ClientImportedDocs } from "@/components/imports/ImportPages";
 
 export const Route = createFileRoute("/clients/$clientId")({
   head: () => seo("Client profile", "Brand profile with contacts, services, performance, projects, payments and notes."),
@@ -102,7 +103,7 @@ function Profile() {
         <TabsContent value="Documents" className="mt-4"><Panel title="Documents & contracts" bodyClass="p-0">
           {docs.map((d) => <div key={d.id} className="flex items-center gap-3 border-b px-4 py-2.5 text-sm last:border-0"><FileText className="size-4 text-muted-foreground" /><span className="flex-1">{d.name}<span className="ml-2 text-xs text-muted-foreground">{d.kind} · {d.size}</span></span>{d.shared ? <Badge variant="secondary">Shared with brand</Badge> : <Badge variant="outline"><Lock className="size-3" />Internal</Badge>}<Button variant="ghost" size="icon" className="size-8" aria-label="Download" onClick={() => toast("Demo file — download simulated", { description: d.name })}><Download className="size-3.5" /></Button></div>)}
           {!docs.length && <div className="p-4"><EmptyState title="No documents" hint="Uploaded contracts and briefs appear here." /></div>}
-        </Panel></TabsContent>
+        </Panel><ClientImportedDocs clientId={c.id} /></TabsContent>
 
         <TabsContent value="Payments" className="mt-4"><Panel title="Invoices" bodyClass="p-0">
           {invs.map((i) => <div key={i.id} className="flex items-center gap-3 border-b px-4 py-2.5 text-sm last:border-0"><span className="font-mono text-xs">{i.number}</span><span className="flex-1 text-muted-foreground">{i.description}</span><span className="tabular-nums">{inr(i.amount)}</span><StatusBadge status={i.status} /></div>)}

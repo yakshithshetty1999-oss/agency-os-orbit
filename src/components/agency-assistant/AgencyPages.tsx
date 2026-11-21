@@ -17,6 +17,27 @@ import { aaid, type AgencyGoal } from "@/lib/agency-assistant/store";
 import { readKnowledgeFile } from "@/components/assistant/knowledge";
 import { useAgencyAI } from "./useAgencyAI";
 import { useStartAgencyChat } from "./AgencyChat";
+import { LANGUAGES, VOICES, useVoiceSettings } from "./voiceSettings";
+
+function VoiceSettingsPanel() {
+  const v = useVoiceSettings();
+  const [perm, setPerm] = useState<string>("unknown");
+  const check = async () => { try { const r = await navigator.permissions.query({ name: "microphone" as PermissionName }); setPerm(r.state); } catch { setPerm("unknown"); } };
+  const request = async () => { try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); setPerm("granted"); toast.success("Microphone access granted"); } catch { setPerm("denied"); toast.error("Microphone access was denied — allow it in your browser's site settings."); } };
+  return (
+    <Panel title="Voice assistant" description="Speech-to-text and spoken responses for the same assistant, permissions and confirmations">
+      <label className="flex items-center justify-between py-1.5 text-sm"><span>Enable voice assistant</span><Switch checked={v.enabled} onCheckedChange={(x) => v.set({ enabled: x })} aria-label="Enable voice assistant" /></label>
+      <label className="flex items-center justify-between py-1.5 text-sm"><span>Enable spoken AI responses</span><Switch checked={v.autoSpeak} disabled={!v.enabled} onCheckedChange={(x) => v.set({ autoSpeak: x })} aria-label="Enable spoken AI responses" /></label>
+      <div className="mt-2 grid gap-3 sm:grid-cols-3">
+        <label className="text-xs">Voice<select className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={v.voice} onChange={(e) => v.set({ voice: e.target.value as typeof v.voice })}>{VOICES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
+        <label className="text-xs">Speech language<select className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={v.language} onChange={(e) => v.set({ language: e.target.value })}>{LANGUAGES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
+        <label className="text-xs">Playback speed<select className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={v.speed} onChange={(e) => v.set({ speed: Number(e.target.value) })}>{[0.75, 1, 1.25, 1.5].map((x) => <option key={x} value={x}>{x}×</option>)}</select></label>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm"><span>Microphone permission: <b>{perm}</b></span><Button size="sm" variant="outline" onClick={() => void check()}>Check</Button><Button size="sm" variant="outline" onClick={() => void request()}>Allow microphone</Button></div>
+      <p className="mt-2 text-xs text-muted-foreground">Voice messages are saved in your conversation history (marked 🎙) and deleted with the conversation; audio recordings are not stored. Voice never authorises sensitive actions on its own — they still need on-screen confirmation.</p>
+    </Panel>
+  );
+}
 
 function Gate({ feature, children }: { feature: keyof AgencyAiFeatures; children: ReactNode }) {
   const a = useAgencyAI();
@@ -393,7 +414,7 @@ export function AgencyAISettingsPage() {
           <label className="mt-3 flex items-start gap-2 text-xs"><Switch checked={s.consent} onCheckedChange={(v) => set({ consent: v })} aria-label="Consent" />I consent to WhatsApp messages and calls once those services are connected. Nothing is sent today.</label>
           <p className="mt-2 text-xs text-muted-foreground">Message log, call log and delivery status: no external notifications sent.</p>
         </Panel>
-        <Panel title="Voice assistant" description="Coming soon"><p className="flex gap-2 text-sm text-muted-foreground"><Mic className="mt-0.5 size-4" />Voice isn't connected yet. It will use the same sign-in, client access and confirmation rules — voice alone never authorises campaign or financial changes.</p></Panel>
+<VoiceSettingsPanel />
         <Panel title="Data isolation"><ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground"><li>The assistant only receives clients the acting team member is assigned to; others are dropped before the request.</li><li>Agency finance, internal notes and knowledge-base content are excluded from client-facing drafts.</li><li>Conversations are saved privately per account; agency knowledge, memory and settings are stored in this browser in the demo.</li><li>Production must re-check membership and client access on the server for every request.</li></ul></Panel>
       </div>
     </div>

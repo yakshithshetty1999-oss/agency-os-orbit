@@ -46,17 +46,19 @@ export function encodeWav(chunks: readonly Float32Array[], sampleRate: number): 
   let o = 44; for (const c of chunks) for (const x of c) { const s = Math.max(-1, Math.min(1, x)); v.setInt16(o, s * (s < 0 ? 32768 : 32767), true); o += 2; }
   return new Blob([bytes], { type: "audio/wav" });
 }
-export async function recordWav(): Promise<{ stop: () => Promise<Blob>; cancel: () => void }> {
+export async function recordWav(): Promise<{ stop: () => Promise<Blob>; cancel: () => void; level: () => number }> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   const ctx = new AudioContext(); await ctx.resume();
   const src = ctx.createMediaStreamSource(stream); const node = ctx.createScriptProcessor(4096, 1, 1);
   const chunks: Float32Array[] = [];
   node.onaudioprocess = (e) => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  const an = ctx.createAnalyser(); an.fftSize = 256; src.connect(an); const buf = new Uint8Array(an.frequencyBinCount);
   src.connect(node); node.connect(ctx.destination);
   const end = async () => { stream.getTracks().forEach((t) => t.stop()); node.disconnect(); src.disconnect(); node.onaudioprocess = null; await ctx.close(); };
   return {
     async stop() { const rate = ctx.sampleRate; await end(); const blob = encodeWav(chunks, rate); if (blob.size < 8000) throw new Error("Recording was too short — please try again."); return blob; },
     cancel() { void end(); },
+    level() { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); return Math.min(1, m / 64); },
   };
 }
 export const blobToB64 = async (b: Blob) => toB64(new File([b], "x"));

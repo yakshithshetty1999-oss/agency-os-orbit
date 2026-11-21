@@ -1,4 +1,4 @@
-import {
+import { UserPlus, Activity, Upload, History,
   LayoutDashboard, Building2, Users, KanbanSquare, LineChart, Megaphone, ClipboardCheck, FileText,
   MessagesSquare, CheckCircle2, CalendarDays, Bell, IndianRupee, Receipt, Sparkles, Workflow,
   Plug, ShieldCheck, Settings, CreditCard, FolderOpen, Bot, MessageSquareText, Gauge, Contact, Palette, BookOpen, ListTodo, Send, Target, Siren, ScrollText, SlidersHorizontal, type LucideIcon,
@@ -8,9 +8,16 @@ export interface NavItem { title: string; to: string; icon: LucideIcon }
 export const agencyNav: { label: string; items: NavItem[] }[] = [
   { label: "Workspace", items: [
     { title: "Overview", to: "/", icon: LayoutDashboard },
-    { title: "Clients & Brands", to: "/clients", icon: Building2 },
     { title: "Team Management", to: "/team", icon: Users },
     { title: "Projects & Tasks", to: "/projects", icon: KanbanSquare },
+  ] },
+  { label: "CRM & Data", items: [
+    { title: "Clients & Brands", to: "/clients", icon: Building2 },
+    { title: "Contacts", to: "/contacts", icon: Contact },
+    { title: "Leads", to: "/leads", icon: UserPlus },
+    { title: "Activities", to: "/activities", icon: Activity },
+    { title: "Import Data", to: "/imports", icon: Upload },
+    { title: "Import History", to: "/imports/history", icon: History },
   ] },
   { label: "Marketing", items: [
     { title: "Performance Dashboard", to: "/performance", icon: LineChart },
