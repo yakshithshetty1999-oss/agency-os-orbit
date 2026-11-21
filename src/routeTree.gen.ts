@@ -56,6 +56,14 @@ import { Route as ClientsIndexRouteImport } from './routes/clients/index'
 import { Route as ClientsClientIdRouteImport } from './routes/clients/$clientId'
 import { Route as BrandAgenciesIndexRouteImport } from './routes/brand/agencies/index'
 import { Route as BrandAgenciesAgencyIdRouteImport } from './routes/brand/agencies/$agencyId'
+import { Route as BrandAiAssistantIndexRouteImport } from './routes/brand/ai-assistant/index'
+import { Route as BrandAiAssistantAlertsRouteImport } from './routes/brand/ai-assistant/alerts'
+import { Route as BrandAiAssistantGoalsRouteImport } from './routes/brand/ai-assistant/goals'
+import { Route as BrandAiAssistantHistoryRouteImport } from './routes/brand/ai-assistant/history'
+import { Route as BrandAiAssistantIntelligenceRouteImport } from './routes/brand/ai-assistant/intelligence'
+import { Route as BrandAiAssistantKnowledgeRouteImport } from './routes/brand/ai-assistant/knowledge'
+import { Route as BrandAiAssistantSettingsRouteImport } from './routes/brand/ai-assistant/settings'
+import { Route as BrandAiAssistantTasksRouteImport } from './routes/brand/ai-assistant/tasks'
 import { Route as BrandAiAlertsRouteImport } from './routes/brand/ai/alerts'
 import { Route as BrandAiAssistantRouteImport } from './routes/brand/ai/assistant'
 import { Route as BrandAiForecastsRouteImport } from './routes/brand/ai/forecasts'
@@ -79,6 +87,8 @@ import { Route as BrandSettingsIntegrationsRouteImport } from './routes/brand/se
 import { Route as BrandSettingsProfileRouteImport } from './routes/brand/settings/profile'
 import { Route as BrandSettingsSubscriptionRouteImport } from './routes/brand/settings/subscription'
 import { Route as BrandSettingsTeamRouteImport } from './routes/brand/settings/team'
+import { Route as BrandAiAssistantChatIndexRouteImport } from './routes/brand/ai-assistant/chat/index'
+import { Route as BrandAiAssistantChatThreadIdRouteImport } from './routes/brand/ai-assistant/chat/$threadId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -315,6 +325,49 @@ const BrandAgenciesAgencyIdRoute = BrandAgenciesAgencyIdRouteImport.update({
   path: '/brand/agencies/$agencyId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrandAiAssistantIndexRoute = BrandAiAssistantIndexRouteImport.update({
+  id: '/brand/ai-assistant/',
+  path: '/brand/ai-assistant/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandAiAssistantAlertsRoute = BrandAiAssistantAlertsRouteImport.update({
+  id: '/brand/ai-assistant/alerts',
+  path: '/brand/ai-assistant/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandAiAssistantGoalsRoute = BrandAiAssistantGoalsRouteImport.update({
+  id: '/brand/ai-assistant/goals',
+  path: '/brand/ai-assistant/goals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandAiAssistantHistoryRoute = BrandAiAssistantHistoryRouteImport.update({
+  id: '/brand/ai-assistant/history',
+  path: '/brand/ai-assistant/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandAiAssistantIntelligenceRoute =
+  BrandAiAssistantIntelligenceRouteImport.update({
+    id: '/brand/ai-assistant/intelligence',
+    path: '/brand/ai-assistant/intelligence',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BrandAiAssistantKnowledgeRoute =
+  BrandAiAssistantKnowledgeRouteImport.update({
+    id: '/brand/ai-assistant/knowledge',
+    path: '/brand/ai-assistant/knowledge',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BrandAiAssistantSettingsRoute =
+  BrandAiAssistantSettingsRouteImport.update({
+    id: '/brand/ai-assistant/settings',
+    path: '/brand/ai-assistant/settings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BrandAiAssistantTasksRoute = BrandAiAssistantTasksRouteImport.update({
+  id: '/brand/ai-assistant/tasks',
+  path: '/brand/ai-assistant/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrandAiAlertsRoute = BrandAiAlertsRouteImport.update({
   id: '/brand/ai/alerts',
   path: '/brand/ai/alerts',
@@ -437,6 +490,18 @@ const BrandSettingsTeamRoute = BrandSettingsTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => BrandSettingsRoute,
 } as any)
+const BrandAiAssistantChatIndexRoute =
+  BrandAiAssistantChatIndexRouteImport.update({
+    id: '/brand/ai-assistant/chat/',
+    path: '/brand/ai-assistant/chat/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BrandAiAssistantChatThreadIdRoute =
+  BrandAiAssistantChatThreadIdRouteImport.update({
+    id: '/brand/ai-assistant/chat/$threadId',
+    path: '/brand/ai-assistant/chat/$threadId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -485,6 +550,13 @@ export interface FileRoutesByFullPath {
   '/brand/': typeof BrandIndexRoute
   '/clients/': typeof ClientsIndexRoute
   '/brand/agencies/$agencyId': typeof BrandAgenciesAgencyIdRoute
+  '/brand/ai-assistant/alerts': typeof BrandAiAssistantAlertsRoute
+  '/brand/ai-assistant/goals': typeof BrandAiAssistantGoalsRoute
+  '/brand/ai-assistant/history': typeof BrandAiAssistantHistoryRoute
+  '/brand/ai-assistant/intelligence': typeof BrandAiAssistantIntelligenceRoute
+  '/brand/ai-assistant/knowledge': typeof BrandAiAssistantKnowledgeRoute
+  '/brand/ai-assistant/settings': typeof BrandAiAssistantSettingsRoute
+  '/brand/ai-assistant/tasks': typeof BrandAiAssistantTasksRoute
   '/brand/ai/alerts': typeof BrandAiAlertsRoute
   '/brand/ai/assistant': typeof BrandAiAssistantRoute
   '/brand/ai/forecasts': typeof BrandAiForecastsRoute
@@ -507,8 +579,11 @@ export interface FileRoutesByFullPath {
   '/brand/settings/subscription': typeof BrandSettingsSubscriptionRoute
   '/brand/settings/team': typeof BrandSettingsTeamRoute
   '/brand/agencies/': typeof BrandAgenciesIndexRoute
+  '/brand/ai-assistant/': typeof BrandAiAssistantIndexRoute
   '/brand/communication/': typeof BrandCommunicationIndexRoute
   '/brand/settings/': typeof BrandSettingsIndexRoute
+  '/brand/ai-assistant/chat/$threadId': typeof BrandAiAssistantChatThreadIdRoute
+  '/brand/ai-assistant/chat/': typeof BrandAiAssistantChatIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -555,6 +630,13 @@ export interface FileRoutesByTo {
   '/brand': typeof BrandIndexRoute
   '/clients': typeof ClientsIndexRoute
   '/brand/agencies/$agencyId': typeof BrandAgenciesAgencyIdRoute
+  '/brand/ai-assistant/alerts': typeof BrandAiAssistantAlertsRoute
+  '/brand/ai-assistant/goals': typeof BrandAiAssistantGoalsRoute
+  '/brand/ai-assistant/history': typeof BrandAiAssistantHistoryRoute
+  '/brand/ai-assistant/intelligence': typeof BrandAiAssistantIntelligenceRoute
+  '/brand/ai-assistant/knowledge': typeof BrandAiAssistantKnowledgeRoute
+  '/brand/ai-assistant/settings': typeof BrandAiAssistantSettingsRoute
+  '/brand/ai-assistant/tasks': typeof BrandAiAssistantTasksRoute
   '/brand/ai/alerts': typeof BrandAiAlertsRoute
   '/brand/ai/assistant': typeof BrandAiAssistantRoute
   '/brand/ai/forecasts': typeof BrandAiForecastsRoute
@@ -577,8 +659,11 @@ export interface FileRoutesByTo {
   '/brand/settings/subscription': typeof BrandSettingsSubscriptionRoute
   '/brand/settings/team': typeof BrandSettingsTeamRoute
   '/brand/agencies': typeof BrandAgenciesIndexRoute
+  '/brand/ai-assistant': typeof BrandAiAssistantIndexRoute
   '/brand/communication': typeof BrandCommunicationIndexRoute
   '/brand/settings': typeof BrandSettingsIndexRoute
+  '/brand/ai-assistant/chat/$threadId': typeof BrandAiAssistantChatThreadIdRoute
+  '/brand/ai-assistant/chat': typeof BrandAiAssistantChatIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -628,6 +713,13 @@ export interface FileRoutesById {
   '/brand/': typeof BrandIndexRoute
   '/clients/': typeof ClientsIndexRoute
   '/brand/agencies/$agencyId': typeof BrandAgenciesAgencyIdRoute
+  '/brand/ai-assistant/alerts': typeof BrandAiAssistantAlertsRoute
+  '/brand/ai-assistant/goals': typeof BrandAiAssistantGoalsRoute
+  '/brand/ai-assistant/history': typeof BrandAiAssistantHistoryRoute
+  '/brand/ai-assistant/intelligence': typeof BrandAiAssistantIntelligenceRoute
+  '/brand/ai-assistant/knowledge': typeof BrandAiAssistantKnowledgeRoute
+  '/brand/ai-assistant/settings': typeof BrandAiAssistantSettingsRoute
+  '/brand/ai-assistant/tasks': typeof BrandAiAssistantTasksRoute
   '/brand/ai/alerts': typeof BrandAiAlertsRoute
   '/brand/ai/assistant': typeof BrandAiAssistantRoute
   '/brand/ai/forecasts': typeof BrandAiForecastsRoute
@@ -650,8 +742,11 @@ export interface FileRoutesById {
   '/brand/settings/subscription': typeof BrandSettingsSubscriptionRoute
   '/brand/settings/team': typeof BrandSettingsTeamRoute
   '/brand/agencies/': typeof BrandAgenciesIndexRoute
+  '/brand/ai-assistant/': typeof BrandAiAssistantIndexRoute
   '/brand/communication/': typeof BrandCommunicationIndexRoute
   '/brand/settings/': typeof BrandSettingsIndexRoute
+  '/brand/ai-assistant/chat/$threadId': typeof BrandAiAssistantChatThreadIdRoute
+  '/brand/ai-assistant/chat/': typeof BrandAiAssistantChatIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -702,6 +797,13 @@ export interface FileRouteTypes {
     | '/brand/'
     | '/clients/'
     | '/brand/agencies/$agencyId'
+    | '/brand/ai-assistant/alerts'
+    | '/brand/ai-assistant/goals'
+    | '/brand/ai-assistant/history'
+    | '/brand/ai-assistant/intelligence'
+    | '/brand/ai-assistant/knowledge'
+    | '/brand/ai-assistant/settings'
+    | '/brand/ai-assistant/tasks'
     | '/brand/ai/alerts'
     | '/brand/ai/assistant'
     | '/brand/ai/forecasts'
@@ -724,8 +826,11 @@ export interface FileRouteTypes {
     | '/brand/settings/subscription'
     | '/brand/settings/team'
     | '/brand/agencies/'
+    | '/brand/ai-assistant/'
     | '/brand/communication/'
     | '/brand/settings/'
+    | '/brand/ai-assistant/chat/$threadId'
+    | '/brand/ai-assistant/chat/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -772,6 +877,13 @@ export interface FileRouteTypes {
     | '/brand'
     | '/clients'
     | '/brand/agencies/$agencyId'
+    | '/brand/ai-assistant/alerts'
+    | '/brand/ai-assistant/goals'
+    | '/brand/ai-assistant/history'
+    | '/brand/ai-assistant/intelligence'
+    | '/brand/ai-assistant/knowledge'
+    | '/brand/ai-assistant/settings'
+    | '/brand/ai-assistant/tasks'
     | '/brand/ai/alerts'
     | '/brand/ai/assistant'
     | '/brand/ai/forecasts'
@@ -794,8 +906,11 @@ export interface FileRouteTypes {
     | '/brand/settings/subscription'
     | '/brand/settings/team'
     | '/brand/agencies'
+    | '/brand/ai-assistant'
     | '/brand/communication'
     | '/brand/settings'
+    | '/brand/ai-assistant/chat/$threadId'
+    | '/brand/ai-assistant/chat'
   id:
     | '__root__'
     | '/'
@@ -844,6 +959,13 @@ export interface FileRouteTypes {
     | '/brand/'
     | '/clients/'
     | '/brand/agencies/$agencyId'
+    | '/brand/ai-assistant/alerts'
+    | '/brand/ai-assistant/goals'
+    | '/brand/ai-assistant/history'
+    | '/brand/ai-assistant/intelligence'
+    | '/brand/ai-assistant/knowledge'
+    | '/brand/ai-assistant/settings'
+    | '/brand/ai-assistant/tasks'
     | '/brand/ai/alerts'
     | '/brand/ai/assistant'
     | '/brand/ai/forecasts'
@@ -866,8 +988,11 @@ export interface FileRouteTypes {
     | '/brand/settings/subscription'
     | '/brand/settings/team'
     | '/brand/agencies/'
+    | '/brand/ai-assistant/'
     | '/brand/communication/'
     | '/brand/settings/'
+    | '/brand/ai-assistant/chat/$threadId'
+    | '/brand/ai-assistant/chat/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -917,6 +1042,13 @@ export interface RootRouteChildren {
   BrandIndexRoute: typeof BrandIndexRoute
   ClientsIndexRoute: typeof ClientsIndexRoute
   BrandAgenciesAgencyIdRoute: typeof BrandAgenciesAgencyIdRoute
+  BrandAiAssistantAlertsRoute: typeof BrandAiAssistantAlertsRoute
+  BrandAiAssistantGoalsRoute: typeof BrandAiAssistantGoalsRoute
+  BrandAiAssistantHistoryRoute: typeof BrandAiAssistantHistoryRoute
+  BrandAiAssistantIntelligenceRoute: typeof BrandAiAssistantIntelligenceRoute
+  BrandAiAssistantKnowledgeRoute: typeof BrandAiAssistantKnowledgeRoute
+  BrandAiAssistantSettingsRoute: typeof BrandAiAssistantSettingsRoute
+  BrandAiAssistantTasksRoute: typeof BrandAiAssistantTasksRoute
   BrandAiAlertsRoute: typeof BrandAiAlertsRoute
   BrandAiAssistantRoute: typeof BrandAiAssistantRoute
   BrandAiForecastsRoute: typeof BrandAiForecastsRoute
@@ -930,6 +1062,9 @@ export interface RootRouteChildren {
   BrandMarketingPerformanceRoute: typeof BrandMarketingPerformanceRoute
   BrandMarketingReportsRoute: typeof BrandMarketingReportsRoute
   BrandAgenciesIndexRoute: typeof BrandAgenciesIndexRoute
+  BrandAiAssistantIndexRoute: typeof BrandAiAssistantIndexRoute
+  BrandAiAssistantChatThreadIdRoute: typeof BrandAiAssistantChatThreadIdRoute
+  BrandAiAssistantChatIndexRoute: typeof BrandAiAssistantChatIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1263,6 +1398,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrandAgenciesAgencyIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/brand/ai-assistant/': {
+      id: '/brand/ai-assistant/'
+      path: '/brand/ai-assistant'
+      fullPath: '/brand/ai-assistant/'
+      preLoaderRoute: typeof BrandAiAssistantIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/ai-assistant/alerts': {
+      id: '/brand/ai-assistant/alerts'
+      path: '/brand/ai-assistant/alerts'
+      fullPath: '/brand/ai-assistant/alerts'
+      preLoaderRoute: typeof BrandAiAssistantAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/ai-assistant/goals': {
+      id: '/brand/ai-assistant/goals'
+      path: '/brand/ai-assistant/goals'
+      fullPath: '/brand/ai-assistant/goals'
+      preLoaderRoute: typeof BrandAiAssistantGoalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/ai-assistant/history': {
+      id: '/brand/ai-assistant/history'
+      path: '/brand/ai-assistant/history'
+      fullPath: '/brand/ai-assistant/history'
+      preLoaderRoute: typeof BrandAiAssistantHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/ai-assistant/intelligence': {
+      id: '/brand/ai-assistant/intelligence'
+      path: '/brand/ai-assistant/intelligence'
+      fullPath: '/brand/ai-assistant/intelligence'
+      preLoaderRoute: typeof BrandAiAssistantIntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/ai-assistant/knowledge': {
+      id: '/brand/ai-assistant/knowledge'
+      path: '/brand/ai-assistant/knowledge'
+      fullPath: '/brand/ai-assistant/knowledge'
+      preLoaderRoute: typeof BrandAiAssistantKnowledgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/ai-assistant/settings': {
+      id: '/brand/ai-assistant/settings'
+      path: '/brand/ai-assistant/settings'
+      fullPath: '/brand/ai-assistant/settings'
+      preLoaderRoute: typeof BrandAiAssistantSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/ai-assistant/tasks': {
+      id: '/brand/ai-assistant/tasks'
+      path: '/brand/ai-assistant/tasks'
+      fullPath: '/brand/ai-assistant/tasks'
+      preLoaderRoute: typeof BrandAiAssistantTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/brand/ai/alerts': {
       id: '/brand/ai/alerts'
       path: '/brand/ai/alerts'
@@ -1424,6 +1615,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrandSettingsTeamRouteImport
       parentRoute: typeof BrandSettingsRoute
     }
+    '/brand/ai-assistant/chat/': {
+      id: '/brand/ai-assistant/chat/'
+      path: '/brand/ai-assistant/chat'
+      fullPath: '/brand/ai-assistant/chat/'
+      preLoaderRoute: typeof BrandAiAssistantChatIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand/ai-assistant/chat/$threadId': {
+      id: '/brand/ai-assistant/chat/$threadId'
+      path: '/brand/ai-assistant/chat/$threadId'
+      fullPath: '/brand/ai-assistant/chat/$threadId'
+      preLoaderRoute: typeof BrandAiAssistantChatThreadIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1515,6 +1720,13 @@ const rootRouteChildren: RootRouteChildren = {
   BrandIndexRoute: BrandIndexRoute,
   ClientsIndexRoute: ClientsIndexRoute,
   BrandAgenciesAgencyIdRoute: BrandAgenciesAgencyIdRoute,
+  BrandAiAssistantAlertsRoute: BrandAiAssistantAlertsRoute,
+  BrandAiAssistantGoalsRoute: BrandAiAssistantGoalsRoute,
+  BrandAiAssistantHistoryRoute: BrandAiAssistantHistoryRoute,
+  BrandAiAssistantIntelligenceRoute: BrandAiAssistantIntelligenceRoute,
+  BrandAiAssistantKnowledgeRoute: BrandAiAssistantKnowledgeRoute,
+  BrandAiAssistantSettingsRoute: BrandAiAssistantSettingsRoute,
+  BrandAiAssistantTasksRoute: BrandAiAssistantTasksRoute,
   BrandAiAlertsRoute: BrandAiAlertsRoute,
   BrandAiAssistantRoute: BrandAiAssistantRoute,
   BrandAiForecastsRoute: BrandAiForecastsRoute,
@@ -1528,6 +1740,9 @@ const rootRouteChildren: RootRouteChildren = {
   BrandMarketingPerformanceRoute: BrandMarketingPerformanceRoute,
   BrandMarketingReportsRoute: BrandMarketingReportsRoute,
   BrandAgenciesIndexRoute: BrandAgenciesIndexRoute,
+  BrandAiAssistantIndexRoute: BrandAiAssistantIndexRoute,
+  BrandAiAssistantChatThreadIdRoute: BrandAiAssistantChatThreadIdRoute,
+  BrandAiAssistantChatIndexRoute: BrandAiAssistantChatIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

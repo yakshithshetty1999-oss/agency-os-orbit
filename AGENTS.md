@@ -44,3 +44,9 @@ use the editor.
 - Brand route wrappers export only Route with unique Brand OS metadata; domain pages and reusable controls live in `src/components/brand/`.
 - Real Brand OS identity and own-user profiles use Cloud Auth and `public.profiles` with signup-trigger creation and own-row policies; workspace/team/billing previews remain isolated local demo state, so no client role grants real privileges.
 - One BrandAccountProvider owns the auth listener and recovery state; account profile queries use the authenticated browser client and RLS, never the privileged client.
+
+## Brand OS AI Assistant (Product C)
+- Assistant logic (plan gates, action risk, goals, alert rules, retrieval, role-scoped context) lives in pure `src/lib/assistant/engine.ts` with tests, so a server service can reuse it unchanged.
+- Model calls run only in `assistant.server.ts` behind the signed-in `askAssistant` server function; the AI proposes actions as structured output and never executes — the UI runs them only after user confirmation and records each outcome.
+- Conversations are stored per user in `assistant_threads`/`assistant_messages` with own-row RLS, scoped by workspace id; tasks, goals, documents, memory, rules and settings stay in the per-workspace local store until Brand OS workspaces move to the backend.
+- Demo context is built client-side from role-scoped workspace data; production must build it server-side after verifying workspace membership.

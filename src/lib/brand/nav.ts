@@ -25,6 +25,15 @@ import {
   Plug,
   ShieldCheck,
   ListChecks,
+  Bot,
+  MessageSquareText,
+  Gauge,
+  BookOpen,
+  ListTodo,
+  Target,
+  Siren,
+  ScrollText,
+  SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "./model";
@@ -173,6 +182,20 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
         icon: TrendingUp,
         permission: "ai",
       },
+    ],
+  },
+  {
+    label: "AI Assistant",
+    items: [
+      { title: "Assistant Home", to: "/brand/ai-assistant", icon: Bot, permission: "ai" },
+      { title: "AI Chat", to: "/brand/ai-assistant/chat", icon: MessageSquareText, permission: "ai" },
+      { title: "Performance Intelligence", to: "/brand/ai-assistant/intelligence", icon: Gauge, permission: "ai" },
+      { title: "Knowledge Base", to: "/brand/ai-assistant/knowledge", icon: BookOpen, permission: "ai" },
+      { title: "Tasks & Workflows", to: "/brand/ai-assistant/tasks", icon: ListTodo, permission: "ai" },
+      { title: "Goals & Milestones", to: "/brand/ai-assistant/goals", icon: Target, permission: "ai" },
+      { title: "Alerts & Monitoring", to: "/brand/ai-assistant/alerts", icon: Siren, permission: "ai" },
+      { title: "Assistant History", to: "/brand/ai-assistant/history", icon: ScrollText, permission: "ai" },
+      { title: "Assistant Settings", to: "/brand/ai-assistant/settings", icon: SlidersHorizontal, permission: "ai" },
     ],
   },
   {

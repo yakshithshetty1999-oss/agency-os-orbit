@@ -1,3 +1,5 @@
+import { useAssistantStore } from "@/lib/assistant/store";
+import { Bot } from "lucide-react";
 import { OsSwitcher } from "@/components/app/OsSwitcher";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -57,6 +59,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
   ].includes(path);
   useEffect(() => {
     void useBrandStore.persist.rehydrate();
+    void useAssistantStore.persist.rehydrate();
     const key = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
@@ -334,6 +337,16 @@ function BrandShellContent({ children }: { children: ReactNode }) {
         <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8" key={b.activeId}>
           {children}
         </main>
+        {can(b.role, "ai") && !path.startsWith("/brand/ai-assistant/chat") && (
+          <Link
+            to="/brand/ai-assistant/chat"
+            aria-label="Open AI assistant"
+            className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg hover:opacity-90"
+          >
+            <Bot className="size-4" />
+            <span className="hidden sm:inline">Ask assistant</span>
+          </Link>
+        )}
       </div>
       <CommandDialog open={search} onOpenChange={setSearch}>
         <CommandInput placeholder="Search Brand OS pages…" />
