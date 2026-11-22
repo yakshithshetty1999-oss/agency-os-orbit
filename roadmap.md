@@ -43,3 +43,4 @@
 - [x] Remove red from Agency OS page headers only
 - [x] Restore visible labelled demo entries in Agency OS All Logs and verify the page
 - [x] Remove the Workspace Brand OS header text and verify the product switcher remains
+- [x] Change red Agency OS sidebar category names to normal light/dark menu text
