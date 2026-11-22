@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Bot, FileUp, Lock, Plus, Trash2, Eye, RefreshCw, CheckCircle2, BellRing, Phone, MessageCircle, Mail, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -86,17 +86,24 @@ export function AssistantHomePage() {
 export function IntelligencePage() {
   const a = useAssistant();
   const start = useStartConversation();
+  const nav = useNavigate();
+  const reportParam = useSearch({ from: "/brand/ai-assistant/intelligence" }).report;
   const w = a.b.workspace, t = totals(w.campaigns), m = metrics(t);
   const [platform, setPlatform] = useState("All platforms");
-  const [liveReportOpen, setLiveReportOpen] = useState(false);
+  const [liveReportOpen, setLiveReportOpen] = useState(reportParam === "live");
   const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
   const [selectedCampaign, setSelectedCampaign] = useState<string | null>(null);
   const liveReportButton = <Button size="sm" variant="destructive" onClick={() => setLiveReportOpen(true)}><RefreshCw />Pull live report</Button>;
+  const closeLiveReport = (open: boolean) => {
+    setLiveReportOpen(open);
+    if (!open && reportParam === "live") void nav({ to: "/brand/ai-assistant/intelligence", search: {}, replace: true });
+  };
+  useEffect(() => { if (reportParam === "live") setLiveReportOpen(true); }, [reportParam]);
   const liveReportDialog = (
-    <Modal open={liveReportOpen} onOpenChange={setLiveReportOpen} title="Pull live report" description="Live reporting is not connected for this workspace.">
+    <Modal open={liveReportOpen} onOpenChange={closeLiveReport} title="Pull live report" description="Live reporting is not connected for this workspace.">
       <p className="text-sm text-muted-foreground">Meta Ads, Google Ads, GA4 and Shopify are not connected. No live report has been pulled; existing reports use sample data.</p>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <Button variant="outline" onClick={() => setLiveReportOpen(false)}>Close</Button>
+        <Button variant="outline" onClick={() => closeLiveReport(false)}>Close</Button>
         <Button asChild><Link to="/brand/settings/integrations">Open Integrations</Link></Button>
       </div>
     </Modal>

@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/command";
 import { ThemeToggle } from "@/components/app/theme";
 import { Avatar, DemoBadge } from "@/components/app/ui-bits";
-import { brandNavigation, brandRoutePermission } from "@/lib/brand/nav";
+import { brandNavigation, brandRoutePermission, brandSearchActions } from "@/lib/brand/nav";
 import { can, BRAND_ROLES, type BrandRole } from "@/lib/brand/model";
 import { useBrandStore } from "@/lib/brand/store";
 import { useBrand } from "./useBrand";
@@ -366,6 +366,23 @@ function BrandShellContent({ children }: { children: ReactNode }) {
         <CommandInput placeholder="Search Brand OS pages…" />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
+          {can(b.role, "ai") && (
+            <CommandGroup heading="Actions">
+              {brandSearchActions.filter((x) => can(b.role, x.permission)).map((x) => (
+                <CommandItem
+                  key={x.title}
+                  value={`${x.title} ${x.keywords}`}
+                  onSelect={() => {
+                    setSearch(false);
+                    void navigate({ to: x.to, search: x.search as never });
+                  }}
+                >
+                  <x.icon />
+                  {x.title}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
           {nav.map((g) => (
             <CommandGroup key={g.label} heading={g.label}>
               {g.items.filter((i) => !i.soon).map((i) => (

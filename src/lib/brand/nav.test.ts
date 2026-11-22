@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { agencyNav } from "@/components/app/nav";
-import { brandNavigation, brandRoutePermission } from "./nav";
+import { brandNavigation, brandRoutePermission, brandSearchActions } from "./nav";
 import { can } from "./model";
 const agencyPaths = agencyNav.flatMap((g) => g.items.map((i) => i.to));
 const brandItems = brandNavigation.flatMap((g) => g.items);
@@ -17,6 +17,19 @@ describe("product navigation separation", () => {
     const labels = brandNavigation.map((g) => g.label);
     expect(labels.indexOf("Communication")).toBe(labels.indexOf("Approvals & Requests") + 1);
   });
+});
+describe("search bar actions", () => {
+  const pull = brandSearchActions.find((x) => x.title === "Pull live report");
+  it("offers Pull live report when that phrase is typed", () => {
+    expect(pull).toBeDefined();
+    const haystack = `${pull?.title ?? ""} ${pull?.keywords ?? ""}`.toLowerCase();
+    expect("pull live report".split(" ").every((w) => haystack.includes(w))).toBe(true);
+  });
+  it("opens the assistant intelligence page with the live-report dialog", () => {
+    expect(pull?.to).toBe("/brand/ai-assistant/intelligence");
+    expect(pull?.search).toEqual({ report: "live" });
+  });
+  it("needs AI access", () => expect(pull?.permission).toBe("ai"));
 });
 describe("direct URL access", () => {
   it("Finance Manager cannot open campaigns by URL", () => expect(can("Finance Manager", brandRoutePermission("/brand/marketing/campaigns")!)).toBe(false));

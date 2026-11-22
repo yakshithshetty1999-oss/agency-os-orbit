@@ -38,6 +38,7 @@ import {
   Palette,
   Contact,
   CalendarRange,
+  RefreshCw,
   type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "./model";
@@ -112,6 +113,26 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
     I("Integrations", "/brand/settings/integrations", Plug, "admin"),
     I("Subscription", "/brand/settings/subscription", ShieldCheck, "admin"),
   ] },
+];
+/** Things the Brand OS search bar can run, not just pages it can open. */
+export interface BrandSearchAction {
+  title: string;
+  /** Extra words that should find this action when typed into search. */
+  keywords: string;
+  to: string;
+  search?: Record<string, string>;
+  permission: Permission;
+  icon: LucideIcon;
+}
+export const brandSearchActions: BrandSearchAction[] = [
+  {
+    title: "Pull live report",
+    keywords: "pull live report live reporting refresh report sync marketing data",
+    to: "/brand/ai-assistant/intelligence",
+    search: { report: "live" },
+    permission: "ai",
+    icon: RefreshCw,
+  },
 ];
 /** Permission required for a Brand OS URL (direct access), including routes not in the menu. */
 export function brandRoutePermission(path: string): Permission | null {
