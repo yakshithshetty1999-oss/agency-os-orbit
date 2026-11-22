@@ -11,11 +11,13 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
   { label: "Dashboard", items: [
     { title: "Agency Dashboard", to: "/", icon: LayoutDashboard },
     { title: "My Workspace", to: "/workspace", icon: UserCircle, isNew: true },
+    { title: "Team Dashboard", to: "/team-dashboard", icon: Gauge, isNew: true },
+  ] },
+  { label: "Team Workspace", items: [
     { title: "My Marketing Workspace", to: "/my-marketing", icon: Briefcase, isNew: true },
     { title: "Marketing Reporting Centre", to: "/my-marketing/reports", icon: FileBarChart2, isNew: true },
     { title: "Insights & Recommendations", to: "/my-marketing/insights", icon: Lightbulb, isNew: true },
     { title: "Report Reviews", to: "/my-marketing/reviews", icon: ClipboardCheck, isNew: true },
-    { title: "Team Dashboard", to: "/team-dashboard", icon: Gauge, isNew: true },
   ] },
   { label: "Clients & Brands", items: [{ title: "All Clients & Brands", to: "/clients", icon: Building2 }] },
   { label: "Client Communication", items: [

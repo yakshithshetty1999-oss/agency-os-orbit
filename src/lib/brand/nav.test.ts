@@ -8,7 +8,15 @@ describe("product navigation separation", () => {
   it("Agency OS menu contains no Brand OS pages", () => expect(agencyPaths.some((p) => p.startsWith("/brand"))).toBe(false));
   it("Brand OS menu contains only Brand OS pages", () => expect(brandItems.filter((i) => !i.soon).every((i) => i.to.startsWith("/brand/"))).toBe(true));
   it("agency knowledge library is never in Brand OS", () => expect(brandItems.some((i) => i.to === "/assistant/knowledge")).toBe(false));
-  it("has the 16 requested sections in each product", () => { expect(agencyNav).toHaveLength(16); expect(brandNavigation).toHaveLength(16); });
+  it("has the requested sections in each product", () => { expect(agencyNav).toHaveLength(17); expect(brandNavigation).toHaveLength(16); });
+  it("places Team Workspace immediately before Clients & Brands", () => {
+    const labels = agencyNav.map((g) => g.label);
+    expect(labels.indexOf("Team Workspace")).toBe(labels.indexOf("Clients & Brands") - 1);
+  });
+  it("keeps the four marketing pages in the Team Workspace section", () => {
+    const section = agencyNav.find((g) => g.label === "Team Workspace");
+    expect(section?.items.map((i) => i.to)).toEqual(["/my-marketing", "/my-marketing/reports", "/my-marketing/insights", "/my-marketing/reviews"]);
+  });
   it("places Client Communication immediately after Clients & Brands", () => {
     const labels = agencyNav.map((g) => g.label);
     expect(labels.indexOf("Client Communication")).toBe(labels.indexOf("Clients & Brands") + 1);
