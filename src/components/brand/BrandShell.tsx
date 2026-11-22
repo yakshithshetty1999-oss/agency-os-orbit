@@ -334,7 +334,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           </div>
         </div>
         <BrandActivityTracker workspaceId={b.activeId} actor={account.profile?.display_name || b.workspace.profile.contact} role={b.role} />
-        <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8" key={b.activeId}>
+        <main className={cn("mx-auto px-4 py-6 sm:px-6 lg:px-8", !path.startsWith("/brand/ai-assistant/chat") && "max-w-[1600px]")} key={b.activeId}>
           {(() => { const need = brandRoutePermission(path); return need && !can(b.role, need) ? (
             <div className="mx-auto mt-16 max-w-md rounded-lg border bg-card p-6 text-center">
               <ShieldAlert className="mx-auto mb-2 size-6 text-muted-foreground" />

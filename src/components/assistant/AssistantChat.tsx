@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { Bot, Mic, Paperclip, Plus, Search, Send, Trash2, BookOpen, Database, Square, Volume2, Loader2, X } from "lucide-react";
+import { Bot, Mic, Paperclip, Plus, Search, Send, Trash2, BookOpen, Database, Square, Volume2, Loader2, X, PanelLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useBrandVoice } from "./useBrandVoice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { ChatTextarea, ScrollToLatest, useChatScroll, useCollapsibleHistory } from "./chatLayout";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { EmptyState } from "@/components/app/ui-bits";
 import { BrandGuard } from "@/components/brand/ui";
@@ -47,7 +49,7 @@ function SignInRequired() {
   );
 }
 
-function ThreadList({ activeId }: { activeId?: string }) {
+function ThreadList({ activeId, onNavigate }: { activeId?: string; onNavigate?: () => void }) {
   const a = useAssistant();
   const start = useStartConversation();
   const navigate = useNavigate();
@@ -59,14 +61,14 @@ function ThreadList({ activeId }: { activeId?: string }) {
   }, [a.account.user, a.b.activeId, activeId]);
   const shown = threads.filter((t) => t.title.toLowerCase().includes(q.toLowerCase()));
   return (
-    <aside className="flex min-h-0 flex-col gap-3 border-b pb-4 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-4">
-      <Button onClick={() => void start()}><Plus />New conversation</Button>
+    <aside className="flex h-full min-h-0 flex-col gap-3">
+      <Button onClick={() => { onNavigate?.(); void start(); }}><Plus />New conversation</Button>
       <div className="relative"><Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" /><Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations" className="pl-8" aria-label="Search conversations" /></div>
-      <div className="max-h-48 space-y-0.5 overflow-y-auto lg:max-h-none lg:flex-1">
+      <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
         {shown.length === 0 && <p className="px-2 py-3 text-xs text-muted-foreground">No conversations yet.</p>}
         {shown.map((t) => (
           <div key={t.id} className={cn("group flex items-center rounded-md text-sm hover:bg-secondary", t.id === activeId && "bg-secondary")}>
-            <Link to="/brand/ai-assistant/chat/$threadId" params={{ threadId: t.id }} className="min-w-0 flex-1 truncate px-2 py-1.5">{t.title}</Link>
+            <Link to="/brand/ai-assistant/chat/$threadId" params={{ threadId: t.id }} onClick={onNavigate} className="min-w-0 flex-1 truncate px-2 py-1.5">{t.title}</Link>
             <button aria-label={`Delete ${t.title}`} className="p-1.5 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100 focus:opacity-100" onClick={async () => { await deleteThread(t.id); setThreads((l) => l.filter((x) => x.id !== t.id)); if (t.id === activeId) void navigate({ to: "/brand/ai-assistant/chat" }); }}><Trash2 className="size-3.5" /></button>
           </div>
         ))}
@@ -80,21 +82,34 @@ export function ChatIndexPage() {
   const a = useAssistant();
   const start = useStartConversation();
   const navigate = useNavigate();
+  const history = useCollapsibleHistory("brand-ai-history-collapsed");
+  const [mobileList, setMobileList] = useState(false);
   useEffect(() => {
     if (!a.account.user) return;
     listThreads(a.b.activeId).then((t) => { if (t[0]) void navigate({ to: "/brand/ai-assistant/chat/$threadId", params: { threadId: t[0].id }, replace: true }); }).catch(() => {});
   }, [a.account.user, a.b.activeId]);
   return (
     <BrandGuard permission="ai">
-      <h1 className="mb-4 text-2xl font-semibold">AI Chat</h1>
-      {a.account.loading ? null : !a.account.user ? <SignInRequired /> : (
-        <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
-          <ThreadList />
-          <div className="rounded-lg border bg-card p-6">
-            <p className="text-sm font-medium">Start with a question</p>
-            <div className="mt-3 flex flex-wrap gap-2">{CHAT_PROMPTS.map((p) => <Button key={p} size="sm" variant="outline" onClick={() => void start(p)}>{p}</Button>)}</div>
-          </div>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">AI Brand Assistant</h1>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" className="hidden lg:inline-flex" onClick={history.toggle}>{history.collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}{history.collapsed ? "Show history" : "Hide history"}</Button>
+          <Button size="sm" variant="outline" className="lg:hidden" onClick={() => setMobileList(true)}><PanelLeft />History</Button>
         </div>
+      </div>
+      {a.account.loading ? null : !a.account.user ? <SignInRequired /> : (
+        <>
+          <Sheet open={mobileList} onOpenChange={setMobileList}><SheetContent side="left" className="brand-scope w-72 p-4"><SheetTitle className="sr-only">Conversations</SheetTitle><ThreadList onNavigate={() => setMobileList(false)} /></SheetContent></Sheet>
+          <div className={cn("grid h-[calc(100dvh-13rem)] min-h-[28rem] gap-4", history.collapsed ? "lg:grid-cols-1" : "lg:grid-cols-[260px_minmax(0,1fr)]")}>
+            {!history.collapsed && <div className="hidden min-h-0 rounded-lg border bg-card p-3 lg:block"><ThreadList /></div>}
+            <div className="flex min-h-0 flex-col justify-center rounded-lg border bg-card p-5 sm:p-8">
+              <Bot className="size-8 text-primary" />
+              <p className="mt-3 text-lg font-medium">What would you like to know about {a.b.workspace.profile.name}?</p>
+              <p className="mt-1 text-sm text-muted-foreground">Ask for analysis, reports, tasks, goals or agency communication.</p>
+              <div className="mt-4 flex flex-wrap gap-1.5">{CHAT_PROMPTS.map((p) => <button key={p} onClick={() => void start(p)} className="rounded-full border bg-background px-2.5 py-1 text-left text-xs hover:border-primary hover:text-primary">{p}</button>)}</div>
+            </div>
+          </div>
+        </>
       )}
     </BrandGuard>
   );
@@ -109,10 +124,11 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const history = useCollapsibleHistory("brand-ai-history-collapsed");
+  const [mobileList, setMobileList] = useState(false);
   const voice = useBrandVoice((t) => { setInput((v) => (v ? v + " " : "") + t); inputRef.current?.focus(); });
   const sentQ = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -120,7 +136,7 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
     sentQ.current = false;
     Promise.all([getThread(threadId), listMessages(threadId)]).then(([t, m]) => { setThread(t); setMessages(m); }).catch(() => setThread(null));
   }, [threadId, a.account.user]);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages.length, busy]);
+  const chatScroll = useChatScroll(messages.length, busy);
   useEffect(() => { if (!busy) inputRef.current?.focus(); }, [busy, threadId]);
   useEffect(() => {
     if (thread && q && !sentQ.current && messages.length === 0) {
@@ -135,6 +151,7 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
     if (!prompt || busy || !thread) return;
     if (a.remaining === 0) { toast.error("Monthly AI message limit reached for your plan."); return; }
     setBusy(true);
+    chatScroll.scrollToLatest("auto");
     setInput("");
     try {
       const userMsg = await addMessage(threadId, "user", prompt, { mode: "Auto" });
@@ -180,23 +197,29 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
   if (!a.account.loading && !a.account.user) return <BrandGuard permission="ai"><SignInRequired /></BrandGuard>;
   return (
     <BrandGuard permission="ai">
-      <div className="grid gap-4 lg:h-[calc(100dvh-9rem)] lg:grid-cols-[260px_1fr]">
-        <ThreadList activeId={threadId} />
-        <section className="flex min-h-[70dvh] min-w-0 flex-col rounded-lg border bg-card lg:min-h-0">
-          <header className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
+      <Sheet open={mobileList} onOpenChange={setMobileList}><SheetContent side="left" className="brand-scope w-72 p-4"><SheetTitle className="sr-only">Conversations</SheetTitle><ThreadList activeId={threadId} onNavigate={() => setMobileList(false)} /></SheetContent></Sheet>
+      <div className={cn("grid h-[calc(100dvh-10rem)] min-h-[32rem] gap-4", history.collapsed ? "lg:grid-cols-1" : "lg:grid-cols-[260px_minmax(0,1fr)]")}>
+        {!history.collapsed && <div className="hidden min-h-0 rounded-lg border bg-card p-3 lg:block"><ThreadList activeId={threadId} /></div>}
+        <section className="flex h-full min-h-0 min-w-0 flex-col rounded-lg border bg-card">
+          <header className="flex flex-wrap items-center gap-2 border-b px-4 py-3 sm:px-6">
+            <Button size="sm" variant="ghost" className="hidden lg:inline-flex" onClick={history.toggle} aria-label={history.collapsed ? "Show conversation history" : "Hide conversation history"}>
+              {history.collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}{history.collapsed ? "Show history" : "Hide history"}
+            </Button>
+            <Button size="sm" variant="ghost" className="lg:hidden" onClick={() => setMobileList(true)}><PanelLeft />History</Button>
             <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{thread?.title ?? "Conversation"}</h1>
           </header>
           <div className="flex items-center gap-2 border-b bg-secondary/40 px-4 py-1.5 text-[11px] text-muted-foreground">
             <Database className="size-3" />Context: {a.b.workspace.profile.name} · {a.b.role} · sample data · last live sync: never
             {a.remaining !== null && <span className="ml-auto">{a.remaining} AI messages left this month</span>}
           </div>
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5">
+          <div className="relative min-h-0 flex-1">
+            <div ref={chatScroll.scrollRef} onScroll={chatScroll.onScroll} className="h-full space-y-5 overflow-y-auto px-4 py-5 sm:px-6 lg:px-8">
             {thread === null && <EmptyState title="Conversation not found" hint="It may have been deleted or belongs to another account." />}
             {thread && messages.length === 0 && !busy && (
               <div className="mx-auto max-w-xl text-center">
                 <Bot className="mx-auto size-8 text-primary" />
                 <p className="mt-2 text-sm font-medium">What would you like to know about {a.b.workspace.profile.name}?</p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">{CHAT_PROMPTS.slice(0, 6).map((p) => <Button key={p} size="sm" variant="outline" onClick={() => void send(p)}>{p}</Button>)}</div>
+                <div className="mt-3 flex flex-wrap justify-center gap-1.5">{CHAT_PROMPTS.slice(0, 6).map((p) => <button key={p} onClick={() => void send(p)} className="rounded-full border bg-background px-2.5 py-1 text-xs hover:border-primary hover:text-primary">{p}</button>)}</div>
               </div>
             )}
             {messages.map((m) => {
@@ -208,7 +231,7 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
                   <div className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background"><Bot className="size-4 text-primary" /></div>
                   <div className="min-w-0 flex-1 space-y-2">
                     {meta.agent && <p className="text-[11px] font-medium text-muted-foreground">{meta.agent} agent</p>}
-                    <div className={cn("assistant-md text-sm", meta.error && "text-destructive")}><ReactMarkdown>{m.content}</ReactMarkdown></div>
+                    <div className={cn("assistant-md text-sm", meta.error && "text-destructive")}><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
                     {!!meta.sources?.length && <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><BookOpen className="size-3" />Sources: {meta.sources.join(", ")}</p>}
                     {meta.dataNote && <p className="text-[11px] text-muted-foreground">{meta.dataNote}</p>}
                     {!meta.error && <Button type="button" variant="ghost" size="sm" className="h-6 px-1.5 text-[11px] text-muted-foreground" aria-label="Read aloud" onClick={() => void voice.speak(m.id, m.content)}>{voice.loadingId === m.id ? <Loader2 className="size-3 animate-spin" /> : voice.playing === m.id ? <Square className="size-3" /> : <Volume2 className="size-3" />}{voice.playing === m.id ? "Stop" : "Listen"}</Button>}
@@ -218,10 +241,12 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
               );
             })}
             {busy && <div className="flex gap-3"><div className="flex size-7 items-center justify-center rounded-md border"><Bot className="size-4 animate-pulse text-primary" /></div><p className="text-sm text-muted-foreground">Reviewing your workspace data…</p></div>}
-            <div ref={endRef} />
+            <div ref={chatScroll.endRef} />
+            </div>
+            <ScrollToLatest show={chatScroll.showLatest} onClick={() => chatScroll.scrollToLatest()} />
           </div>
-          <form className="border-t p-3" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
-            <Textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }} placeholder="Ask about performance, reports, agencies, tasks or goals…" rows={2} className="resize-none border-0 shadow-none focus-visible:ring-0" aria-label="Message the assistant" disabled={!thread} />
+          <form className="shrink-0 border-t bg-card p-3 sm:px-6 lg:px-8" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
+            <ChatTextarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }} placeholder="Ask about performance, reports, agencies, tasks or goals…" aria-label="Message the assistant" disabled={!thread} />
             <div className="flex items-center gap-1">
               <input ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.pdf,.docx" onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }} />
               <Button type="button" variant="ghost" size="icon" aria-label="Attach a file to your knowledge base" onClick={() => fileRef.current?.click()}><Paperclip /></Button>

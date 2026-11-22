@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
-import { Bot, Mic, Paperclip, Plus, Search, Send, Trash2, Copy, Square, X, FileText, Pencil, Check, Volume2, Eraser, PanelLeft, Loader2, RotateCcw, Pause, Play } from "lucide-react";
+import { Bot, Mic, Paperclip, Plus, Search, Send, Trash2, Copy, Square, X, FileText, Pencil, Check, Volume2, Eraser, PanelLeft, PanelLeftClose, PanelLeftOpen, Loader2, RotateCcw, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,6 +18,7 @@ import { ACCEPT, blobToB64, openUpload, prepareFile, recordWav, uploadOriginal, 
 import { cn } from "@/lib/utils";
 import { useVoiceSettings } from "./voiceSettings";
 import { openKnowledgeDoc } from "@/components/knowledge/kb";
+import { ChatTextarea, ScrollToLatest, useChatScroll, useCollapsibleHistory } from "@/components/assistant/chatLayout";
 const MAX_REC = 120;
 
 export const UNIFIED_PROMPTS = ["Analyse all my active clients.", "Generate weekly client reports.", "Identify wasted advertising spend.", "Why is my client's ROAS decreasing?", "Analyse creative performance.", "Review my agency's campaign performance.", "Create tasks for my creative team.", "Prepare a client performance update.", "Show overdue team tasks.", "Apply our creative strategy framework."];
@@ -68,8 +69,9 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
   const speakRef = useRef<((m: MessageRow) => Promise<void>) | null>(null);
   const [rec, setRec] = useState<null | { stop: () => Promise<Blob>; cancel: () => void; level: () => number }>(null), [secs, setSecs] = useState(0), [transcribing, setTranscribing] = useState(false);
   const [mobileList, setMobileList] = useState(false), [refreshKey, setRefreshKey] = useState(0);
+  const history = useCollapsibleHistory("agency-ai-history-collapsed");
   const messagesRef = useRef<MessageRow[]>([]), abortRef = useRef<AbortController | null>(null), audioRef = useRef<HTMLAudioElement | null>(null), sentQ = useRef(false);
-  const inputRef = useRef<HTMLTextAreaElement>(null), endRef = useRef<HTMLDivElement>(null), fileRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null), fileRef = useRef<HTMLInputElement>(null);
   const pageClients = clients ? clients.split(",").filter(Boolean) : [];
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
     if (!threadId) { setThread(null); setMessages([]); return; }
     Promise.all([getThread(threadId), listMessages(threadId)]).then(([t, m]) => { setThread(t); setMessages(m); }).catch(() => toast.error("Could not load the conversation."));
   }, [threadId, a.session.user]);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages.length, busy]);
+  const chatScroll = useChatScroll(messages.length, busy);
   useEffect(() => { if (!busy && !rec) inputRef.current?.focus(); }, [busy, rec, threadId]);
   useEffect(() => { if (!rec) return; setSecs(0); const t = setInterval(() => setSecs((s) => s + 1), 1000); return () => clearInterval(t); }, [rec]);
   useEffect(() => { if (q && a.session.user && !sentQ.current) { sentQ.current = true; void send(q); } }, [q, a.session.user]);
@@ -101,7 +103,7 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
     const scope = det.clientIds.length ? det.clientIds : det.agencyWide ? [] : pageClients;
     const agencyWide = det.agencyWide && !det.clientIds.length && !pageClients.length;
     if (!a.features.multiClient && scope.length !== 1) { toast.error("Your plan analyses one client at a time — name one client in your message."); return; }
-    setBusy(true); if (!opts?.regen) setInput("");
+    setBusy(true); chatScroll.scrollToLatest("auto"); if (!opts?.regen) setInput("");
     const pending = opts?.regen ? [] : files; if (!opts?.regen) setFiles([]);
     const ctrl = new AbortController(); abortRef.current = ctrl;
     let created: string | undefined;
@@ -184,20 +186,24 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
   if (!a.session.loading && !a.session.user)
     return <><Header /><EmptyState title="Sign in to chat with your assistant" hint="Conversations are saved to your account so they follow you across devices." action={<Button asChild><Link to="/brand/login">Sign in</Link></Button>} /></>;
   return (
-    <div className="flex flex-col lg:h-[calc(100dvh-7.5rem)]">
+    <div className="flex h-[calc(100dvh-7.5rem)] min-h-[34rem] flex-col">
       <Header actions={<>
+        <Button size="sm" variant="outline" className="hidden lg:inline-flex" onClick={history.toggle} aria-label={history.collapsed ? "Show conversation history" : "Hide conversation history"}>
+          {history.collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}{history.collapsed ? "Show history" : "Hide history"}
+        </Button>
         <Button size="sm" variant="outline" className="lg:hidden" onClick={() => setMobileList(true)}><PanelLeft />History</Button>
         <Button size="sm" variant="ghost" onClick={() => void clear()} disabled={!threadId || !messages.length}><Eraser />Clear chat</Button>
       </>} />
       <Sheet open={mobileList} onOpenChange={setMobileList}><SheetContent side="left" className="w-72 p-4"><SheetTitle className="sr-only">Conversations</SheetTitle><ThreadPanel active={threadId} onPick={pick} refreshKey={refreshKey} /></SheetContent></Sheet>
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[250px_1fr]">
-        <aside className="hidden min-h-0 lg:block"><ThreadPanel active={threadId} onPick={pick} refreshKey={refreshKey} /></aside>
-        <section className="flex min-h-[75dvh] min-w-0 flex-col rounded-lg border bg-card lg:min-h-0">
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5">
-            <div className="flex gap-3"><div className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background"><Bot className="size-4 text-primary" /></div>
+      <div className={cn("grid min-h-0 flex-1 gap-4", history.collapsed ? "lg:grid-cols-1" : "lg:grid-cols-[250px_minmax(0,1fr)]")}>
+        {!history.collapsed && <aside className="hidden min-h-0 rounded-lg border bg-card p-3 lg:block"><ThreadPanel active={threadId} onPick={pick} refreshKey={refreshKey} /></aside>}
+        <section className="flex h-full min-h-0 min-w-0 flex-col rounded-lg border bg-card">
+          <div className="relative min-h-0 flex-1">
+            <div ref={chatScroll.scrollRef} onScroll={chatScroll.onScroll} className="h-full space-y-5 overflow-y-auto px-4 py-5 sm:px-6 lg:px-8">
+            {messages.length === 0 && !busy && <div className="flex gap-3"><div className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background"><Bot className="size-4 text-primary" /></div>
               <div className="min-w-0 flex-1"><p className="text-sm">{WELCOME}</p>
-                {messages.length === 0 && <div className="mt-3 flex flex-wrap gap-1.5">{UNIFIED_PROMPTS.map((p) => <button key={p} onClick={() => void send(p)} disabled={busy} className="rounded-full border bg-background px-2.5 py-1 text-xs hover:border-primary hover:text-primary disabled:opacity-50">{p}</button>)}</div>}
-              </div></div>
+                <div className="mt-3 flex flex-wrap gap-1.5">{UNIFIED_PROMPTS.map((p) => <button key={p} onClick={() => void send(p)} disabled={busy} className="rounded-full border bg-background px-2.5 py-1 text-xs hover:border-primary hover:text-primary disabled:opacity-50">{p}</button>)}</div>
+              </div></div>}
             {thread?.title && messages.length > 0 && <p className="text-center text-[11px] text-muted-foreground">{thread.title}</p>}
             {messages.map((m) => { const meta = m.meta as Meta; return m.role === "user" ? (
               <div key={m.id} className="flex flex-col items-end gap-1">
@@ -228,9 +234,11 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
                 </div>
               </div>); })}
             {busy && <div className="flex gap-3"><div className="flex size-7 items-center justify-center rounded-md border"><Loader2 className="size-4 animate-spin text-primary" /></div><p className="text-sm text-muted-foreground">Working on it — reviewing authorised client data{files.length ? " and your files" : ""}…</p></div>}
-            <div ref={endRef} />
+            <div ref={chatScroll.endRef} />
+            </div>
+            <ScrollToLatest show={chatScroll.showLatest} onClick={() => chatScroll.scrollToLatest()} />
           </div>
-          <div className="border-t p-3">
+          <div className="shrink-0 border-t bg-card p-3 sm:px-6 lg:px-8">
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] text-muted-foreground">Scope is read from your message — name a client for a focused answer, or say “all clients” / “agency” for the whole picture.</span>
               <span className="ml-auto text-[10px] text-muted-foreground">Sample data · no ad accounts connected{a.remaining !== null ? ` · ${a.remaining} messages left` : ""}</span>
@@ -257,7 +265,7 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
             ) : stage === "error" ? (
               <div className="flex items-center gap-2 rounded-md border border-destructive/40 px-3 py-2.5 text-sm text-destructive">{voiceErr || "Voice failed."}<Button size="sm" variant="ghost" className="ml-auto" onClick={() => setStage("idle")}>Dismiss</Button><Button size="sm" variant="outline" onClick={() => void startRec()}>Try again</Button></div>
             ) : (
-              <Textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }} placeholder="Ask your AI assistant anything..." rows={2} className="resize-none border-0 px-1 shadow-none focus-visible:ring-0" aria-label="Ask anything" />
+              <ChatTextarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }} placeholder="Ask your AI assistant anything..." aria-label="Ask anything" />
             )}
             <div className="flex items-center gap-1">
               <input ref={fileRef} type="file" multiple hidden accept={ACCEPT} onChange={(e) => { void addFiles(e.target.files); e.target.value = ""; }} />
