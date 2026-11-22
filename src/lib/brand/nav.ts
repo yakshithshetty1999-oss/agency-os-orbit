@@ -108,6 +108,7 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
   { label: "Brand Settings", items: [
     I("Brand Profile", "/brand/settings/profile", Settings, "overview"),
     I("Team & Permissions", "/brand/settings/team", Users, "admin"),
+    I("All Logs", "/brand/settings/logs", History, "admin"),
     I("Integrations", "/brand/settings/integrations", Plug, "admin"),
     I("Subscription", "/brand/settings/subscription", ShieldCheck, "admin"),
   ] },
@@ -121,7 +122,7 @@ export function brandRoutePermission(path: string): Permission | null {
   if (path.startsWith("/brand/business")) return "finance";
   if (path.startsWith("/brand/marketing")) return "marketing";
   if (path.startsWith("/brand/communication")) return "collaboration";
-  if (/^\/brand\/settings\/(team|integrations|subscription)/.test(path)) return "admin";
+  if (/^\/brand\/settings\/(team|logs|integrations|subscription)/.test(path)) return "admin";
   return null;
 }
 export const brandSeo = (title: string, description: string) => ({

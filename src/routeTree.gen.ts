@@ -109,6 +109,7 @@ import { Route as BrandMarketingPerformanceRouteImport } from './routes/brand/ma
 import { Route as BrandMarketingReportsRouteImport } from './routes/brand/marketing/reports'
 import { Route as BrandSettingsIndexRouteImport } from './routes/brand/settings/index'
 import { Route as BrandSettingsIntegrationsRouteImport } from './routes/brand/settings/integrations'
+import { Route as BrandSettingsLogsRouteImport } from './routes/brand/settings/logs'
 import { Route as BrandSettingsProfileRouteImport } from './routes/brand/settings/profile'
 import { Route as BrandSettingsSubscriptionRouteImport } from './routes/brand/settings/subscription'
 import { Route as BrandSettingsTeamRouteImport } from './routes/brand/settings/team'
@@ -626,6 +627,11 @@ const BrandSettingsIntegrationsRoute =
     path: '/integrations',
     getParentRoute: () => BrandSettingsRoute,
   } as any)
+const BrandSettingsLogsRoute = BrandSettingsLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => BrandSettingsRoute,
+} as any)
 const BrandSettingsProfileRoute = BrandSettingsProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -761,6 +767,7 @@ export interface FileRoutesByFullPath {
   '/brand/marketing/performance': typeof BrandMarketingPerformanceRoute
   '/brand/marketing/reports': typeof BrandMarketingReportsRoute
   '/brand/settings/integrations': typeof BrandSettingsIntegrationsRoute
+  '/brand/settings/logs': typeof BrandSettingsLogsRoute
   '/brand/settings/profile': typeof BrandSettingsProfileRoute
   '/brand/settings/subscription': typeof BrandSettingsSubscriptionRoute
   '/brand/settings/team': typeof BrandSettingsTeamRoute
@@ -868,6 +875,7 @@ export interface FileRoutesByTo {
   '/brand/marketing/performance': typeof BrandMarketingPerformanceRoute
   '/brand/marketing/reports': typeof BrandMarketingReportsRoute
   '/brand/settings/integrations': typeof BrandSettingsIntegrationsRoute
+  '/brand/settings/logs': typeof BrandSettingsLogsRoute
   '/brand/settings/profile': typeof BrandSettingsProfileRoute
   '/brand/settings/subscription': typeof BrandSettingsSubscriptionRoute
   '/brand/settings/team': typeof BrandSettingsTeamRoute
@@ -978,6 +986,7 @@ export interface FileRoutesById {
   '/brand/marketing/performance': typeof BrandMarketingPerformanceRoute
   '/brand/marketing/reports': typeof BrandMarketingReportsRoute
   '/brand/settings/integrations': typeof BrandSettingsIntegrationsRoute
+  '/brand/settings/logs': typeof BrandSettingsLogsRoute
   '/brand/settings/profile': typeof BrandSettingsProfileRoute
   '/brand/settings/subscription': typeof BrandSettingsSubscriptionRoute
   '/brand/settings/team': typeof BrandSettingsTeamRoute
@@ -1089,6 +1098,7 @@ export interface FileRouteTypes {
     | '/brand/marketing/performance'
     | '/brand/marketing/reports'
     | '/brand/settings/integrations'
+    | '/brand/settings/logs'
     | '/brand/settings/profile'
     | '/brand/settings/subscription'
     | '/brand/settings/team'
@@ -1196,6 +1206,7 @@ export interface FileRouteTypes {
     | '/brand/marketing/performance'
     | '/brand/marketing/reports'
     | '/brand/settings/integrations'
+    | '/brand/settings/logs'
     | '/brand/settings/profile'
     | '/brand/settings/subscription'
     | '/brand/settings/team'
@@ -1305,6 +1316,7 @@ export interface FileRouteTypes {
     | '/brand/marketing/performance'
     | '/brand/marketing/reports'
     | '/brand/settings/integrations'
+    | '/brand/settings/logs'
     | '/brand/settings/profile'
     | '/brand/settings/subscription'
     | '/brand/settings/team'
@@ -2120,6 +2132,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrandSettingsIntegrationsRouteImport
       parentRoute: typeof BrandSettingsRoute
     }
+    '/brand/settings/logs': {
+      id: '/brand/settings/logs'
+      path: '/logs'
+      fullPath: '/brand/settings/logs'
+      preLoaderRoute: typeof BrandSettingsLogsRouteImport
+      parentRoute: typeof BrandSettingsRoute
+    }
     '/brand/settings/profile': {
       id: '/brand/settings/profile'
       path: '/profile'
@@ -2195,6 +2214,7 @@ const BrandCommunicationRouteWithChildren =
 
 interface BrandSettingsRouteChildren {
   BrandSettingsIntegrationsRoute: typeof BrandSettingsIntegrationsRoute
+  BrandSettingsLogsRoute: typeof BrandSettingsLogsRoute
   BrandSettingsProfileRoute: typeof BrandSettingsProfileRoute
   BrandSettingsSubscriptionRoute: typeof BrandSettingsSubscriptionRoute
   BrandSettingsTeamRoute: typeof BrandSettingsTeamRoute
@@ -2203,6 +2223,7 @@ interface BrandSettingsRouteChildren {
 
 const BrandSettingsRouteChildren: BrandSettingsRouteChildren = {
   BrandSettingsIntegrationsRoute: BrandSettingsIntegrationsRoute,
+  BrandSettingsLogsRoute: BrandSettingsLogsRoute,
   BrandSettingsProfileRoute: BrandSettingsProfileRoute,
   BrandSettingsSubscriptionRoute: BrandSettingsSubscriptionRoute,
   BrandSettingsTeamRoute: BrandSettingsTeamRoute,

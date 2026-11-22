@@ -37,6 +37,7 @@ import { brandNavigation, brandRoutePermission } from "@/lib/brand/nav";
 import { can, BRAND_ROLES, type BrandRole } from "@/lib/brand/model";
 import { useBrandStore } from "@/lib/brand/store";
 import { useBrand } from "./useBrand";
+import { BrandActivityTracker } from "./BrandActivityTracker";
 import { useBrandAccount, BrandAccountProvider } from "./account";
 import { Modal, NativeSelect } from "./ui";
 import { supabase } from "@/integrations/supabase/client";
@@ -349,6 +350,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             />
           </div>
         </div>
+        <BrandActivityTracker workspaceId={b.activeId} actor={account.profile?.display_name || b.workspace.profile.contact} role={b.role} />
         <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8" key={b.activeId}>
           {(() => { const need = brandRoutePermission(path); return need && !can(b.role, need) ? (
             <div className="mx-auto mt-16 max-w-md rounded-lg border bg-card p-6 text-center">
