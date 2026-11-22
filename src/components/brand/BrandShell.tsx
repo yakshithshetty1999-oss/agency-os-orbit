@@ -218,7 +218,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
         </SheetContent>
       </Sheet>
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-card px-3 sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-1 border-b bg-card px-3 sm:gap-2 sm:px-6">
           <Button
             variant="ghost"
             size="icon"
@@ -253,6 +253,11 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             <span className="sr-only xl:not-sr-only xl:ml-auto xl:text-[10px]">⌘K</span>
           </Button>
           <OsSwitcher />
+          {can(b.role, "ai") && !path.startsWith("/brand/ai-assistant/chat") && (
+            <Button variant="default" size="icon" className="size-8 shrink-0" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
+              <Link to="/brand/ai-assistant/chat"><Bot className="size-4" /></Link>
+            </Button>
+          )}
           <ThemeToggle />
           <Button
             variant="ghost"
@@ -350,16 +355,6 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             </div>
           ) : children; })()}
         </main>
-        {can(b.role, "ai") && !path.startsWith("/brand/ai-assistant/chat") && (
-          <Link
-            to="/brand/ai-assistant/chat"
-            aria-label="Open AI assistant"
-            className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg hover:opacity-90"
-          >
-            <Bot className="size-4" />
-            <span className="hidden sm:inline">Ask assistant</span>
-          </Link>
-        )}
       </div>
       <CommandDialog open={search} onOpenChange={setSearch}>
         <CommandInput placeholder="Search Brand OS pages…" />

@@ -19,3 +19,7 @@
 # Roadmap — Import Data consolidation
 - [x] Move Import History inside Import Data and remove its separate navigation entry
 - [x] Verify the combined page and existing history access
+
+# Roadmap — Assistant entry-point cleanup
+- [x] Move both floating assistant buttons into the product headers
+- [x] Verify assistant access and unobstructed dashboard controls on desktop and mobile
