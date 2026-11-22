@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextStatuses, isOverdue, todaysPriorities, workload, personalStats, parseMentions, type Task } from "./model";
+import { nextStatuses, isOverdue, todaysPriorities, workload, personalStats, parseMentions, tasksForView, type Task } from "./model";
 const t = (o: Partial<Task>): Task => ({ id: Math.random().toString(), status: "To Do", approval_status: "Not submitted", assignee_id: "a", reviewer_id: "r", created_by: "m", deadline: null, start_date: null, completed_at: null, priority: "Medium", estimate_hours: 0, project_id: null, version: 0, ...o });
 describe("task workflow", () => {
   it("assignee can't approve their own work", () => expect(nextStatuses(t({ status: "Review" }), { isAssignee: true, isReviewer: false, isManager: false })).not.toContain("Approved"));
@@ -14,4 +14,18 @@ describe("metrics", () => {
   it("no on-time rate without data", () => expect(personalStats([], "a", "2026-11-16").onTimeRate).toBeNull());
   it("on-time rate from real completions", () => expect(personalStats([t({ status: "Completed", completed_at: "2026-11-18T10:00:00Z", deadline: "2026-11-19" }), t({ status: "Completed", completed_at: "2026-11-21T10:00:00Z", deadline: "2026-11-19" })], "a", "2026-11-16").onTimeRate).toBe(50));
   it("mentions by @name", () => expect(parseMentions("hey @Priya Nair check", [{ user_id: "p", display_name: "Priya Nair" }])).toEqual(["p"]));
+  it("open drill-down excludes completed, cancelled and approved tasks", () => {
+    const rows = tasksForView([t({ id: "open" }), t({ id: "done", status: "Completed" }), t({ id: "cancelled", status: "Cancelled" }), t({ id: "approved", status: "Approved" })], "open", "2026-11-22", "2026-11-16");
+    expect(rows.map((x) => x.id)).toEqual(["open"]);
+  });
+  it("review and overdue drill-downs match their dashboard definitions", () => {
+    const rows = [t({ id: "review", status: "Review", deadline: "2026-11-20" }), t({ id: "done", status: "Completed", deadline: "2026-11-20" })];
+    expect(tasksForView(rows, "review", "2026-11-22", "2026-11-16").map((x) => x.id)).toEqual(["review"]);
+    expect(tasksForView(rows, "overdue", "2026-11-22", "2026-11-16").map((x) => x.id)).toEqual(["review"]);
+  });
+  it("completed-this-week and on-time drill-downs use completion dates", () => {
+    const rows = [t({ id: "week", status: "Completed", completed_at: "2026-11-18T10:00:00Z", deadline: "2026-11-19" }), t({ id: "old", status: "Completed", completed_at: "2026-11-10T10:00:00Z", deadline: "2026-11-10" }), t({ id: "late", status: "Completed", completed_at: "2026-11-21T10:00:00Z", deadline: "2026-11-19" })];
+    expect(tasksForView(rows, "completed-week", "2026-11-22", "2026-11-16").map((x) => x.id)).toEqual(["week", "late"]);
+    expect(tasksForView(rows, "on-time", "2026-11-22", "2026-11-16").map((x) => x.id)).toEqual(["week", "old"]);
+  });
 });

@@ -47,26 +47,26 @@ function Overview() {
         <Button size="sm" variant="outline" onClick={() => setTask("task")}><ListPlus className="size-3.5" />Create task</Button>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Active clients" value={String(active.length)} hint={`${s.clients.filter((c) => c.status === "Onboarding").length} onboarding`} />
-        <Kpi label="Ad spend managed (MTD)" value={inr(spend, { compact: true })} delta={8.4} hint="vs Oct" tag="Platform" />
-        <Kpi label="Agency revenue (retainers)" value={inr(retainers, { compact: true })} delta={4.1} hint="monthly" />
-        <Kpi label="Average ROAS" value={fmtRoas(roas(rev, spend))} delta={-6.2} hint="blended" tag="Calculated" />
-        <Kpi label="Pending approvals" value={String(pending)} hint="awaiting clients" />
-        <Kpi label="Active projects" value={String(projects)} />
-        <Kpi label="Overdue tasks" value={String(overdue.length)} hint="need attention" />
-        <Kpi label="Outstanding payments" value={inr(outstanding, { compact: true })} hint={`${s.invoices.filter((i) => i.status === "Overdue").length} overdue`} />
+        <Kpi label="Active clients" value={String(active.length)} hint={`${s.clients.filter((c) => c.status === "Onboarding").length} onboarding`} to="/clients" search={{ status: "active" }} />
+        <Kpi label="Ad spend managed (MTD)" value={inr(spend, { compact: true })} delta={8.4} hint="vs Oct" tag="Platform" to="/performance" />
+        <Kpi label="Agency revenue (retainers)" value={inr(retainers, { compact: true })} delta={4.1} hint="monthly" to="/revenue" />
+        <Kpi label="Average ROAS" value={fmtRoas(roas(rev, spend))} delta={-6.2} hint="blended" tag="Calculated" to="/performance" />
+        <Kpi label="Pending approvals" value={String(pending)} hint="awaiting clients" to="/approvals" search={{ status: "Pending" }} />
+        <Kpi label="Active projects" value={String(projects)} to="/projects" search={{ view: "active-projects", tab: "list" }} />
+        <Kpi label="Overdue tasks" value={String(overdue.length)} hint="need attention" to="/projects" search={{ view: "overdue", tab: "list" }} />
+        <Kpi label="Outstanding payments" value={inr(outstanding, { compact: true })} hint={`${s.invoices.filter((i) => i.status === "Overdue").length} overdue`} to="/invoices" search={{ status: "Outstanding" }} />
       </div>
 
       <div className="mt-6 grid gap-4 xl:grid-cols-3">
         <Panel className="xl:col-span-2" title="Revenue trend" description="Monthly agency revenue vs operating expenses (₹)">
-          <MultiChart data={revenueTrend} x="month" money series={[{ key: "revenue", label: "Revenue", type: "area" }, { key: "expenses", label: "Expenses", type: "line" }]} />
+          <Link to="/revenue" aria-label="Open revenue trend details" className="block rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><MultiChart data={revenueTrend} x="month" money series={[{ key: "revenue", label: "Revenue", type: "area" }, { key: "expenses", label: "Expenses", type: "line" }]} /></Link>
         </Panel>
         <Panel title="Important alerts" action={<Link to="/alerts" className="text-xs text-primary">View all</Link>} bodyClass="p-0">
           {s.alerts.filter((a) => !a.resolved).slice(0, 5).map((a) => (
-            <div key={a.id} className="flex gap-2.5 border-b px-4 py-3 last:border-0">
+            <Link key={a.id} to="/alerts" search={{ alert: a.id }} className="flex gap-2.5 border-b px-4 py-3 transition last:border-0 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <AlertTriangle className={a.severity === "critical" ? "mt-0.5 size-4 shrink-0 text-destructive" : a.severity === "warning" ? "mt-0.5 size-4 shrink-0 text-warning" : "mt-0.5 size-4 shrink-0 text-info"} />
               <div className="min-w-0"><p className="text-xs font-medium">{a.title}</p><p className="truncate text-[11px] text-muted-foreground">{a.detail}</p></div>
-            </div>
+            </Link>
           ))}
         </Panel>
       </div>
@@ -75,8 +75,8 @@ function Overview() {
         <table className="w-full text-sm">
           <thead className="text-xs text-muted-foreground"><tr className="border-b">{["Client", "Status", "Spend", "Revenue", "ROAS", "Retainer", "Manager"].map((h) => <th key={h} className="px-4 py-2 text-left font-medium">{h}</th>)}</tr></thead>
           <tbody>{s.clients.map((c) => (
-            <tr key={c.id} className="border-b last:border-0 hover:bg-secondary/50">
-              <td className="px-4 py-2.5"><Link to="/clients/$clientId" params={{ clientId: c.id }} className="flex items-center gap-2 font-medium hover:underline"><ClientDot color={c.color} name={c.name} />{c.name}</Link></td>
+            <tr key={c.id} className="relative border-b transition last:border-0 hover:bg-secondary/50">
+              <td className="px-4 py-2.5"><Link to="/clients/$clientId" params={{ clientId: c.id }} className="flex items-center gap-2 font-medium after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none"><ClientDot color={c.color} name={c.name} />{c.name}</Link></td>
               <td className="px-4"><StatusBadge status={c.status} /></td>
               <td className="px-4 tabular-nums">{inr(c.spend)}</td><td className="px-4 tabular-nums">{inr(c.revenue)}</td>
               <td className="px-4 font-medium tabular-nums">{fmtRoas(roas(c.revenue, c.spend))}</td>
@@ -87,32 +87,28 @@ function Overview() {
       </Panel>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Panel title="Pending tasks" action={<Link to="/projects" className="text-xs text-primary">Board</Link>} bodyClass="p-0">
+        <Panel title="Pending tasks" action={<Link to="/projects" search={{ view: "pending", tab: "list" }} className="text-xs text-primary">Board</Link>} bodyClass="p-0">
           {s.tasks.filter((t) => t.status !== "Completed").sort((a, b) => a.due.localeCompare(b.due)).slice(0, 6).map((t) => (
-            <div key={t.id} className="flex items-center gap-2 border-b px-4 py-2.5 last:border-0">
+            <Link key={t.id} to="/projects" search={{ task: t.id }} className="flex items-center gap-2 border-b px-4 py-2.5 transition last:border-0 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{t.title}</p><p className="text-[11px] text-muted-foreground">{cn(t.clientId)} · {t.assignee}</p></div>
               <span className={t.due < TODAY ? "text-[11px] font-medium text-destructive" : "text-[11px] text-muted-foreground"}>{fmtDate(t.due).slice(0, 6)}</span>
-            </div>
+            </Link>
           ))}
         </Panel>
         <Panel title="Upcoming meetings" action={<Link to="/meetings" className="text-xs text-primary">Calendar</Link>} bodyClass="p-0">
           {s.meetings.filter((m) => m.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5).map((m) => (
-            <div key={m.id} className="flex items-center gap-3 border-b px-4 py-2.5 last:border-0">
+            <Link key={m.id} to="/meetings" search={{ meeting: m.id }} className="flex items-center gap-3 border-b px-4 py-2.5 transition last:border-0 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="w-10 text-center"><p className="text-[10px] uppercase text-muted-foreground">{new Date(m.date).toLocaleDateString("en-IN", { month: "short" })}</p><p className="text-sm font-semibold">{new Date(m.date).getDate()}</p></div>
               <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{m.title}</p><p className="flex items-center gap-1 text-[11px] text-muted-foreground"><Clock className="size-3" />{m.time} · {m.type}</p></div>
-            </div>
+            </Link>
           ))}
         </Panel>
         <Panel title="Recent activity" bodyClass="p-0">
-          {[
-            ["Zoya Khan", "submitted 6 creatives for Evolving Apes approval", "2h"],
-            ["Kabir Sethi", "approved the October report (ROZ Health)", "1d"],
-            ["Neha Kulkarni", "moved “Campaign launch — Black Friday” to Review", "3h"],
-            ["Karthik Iyer", "marked INV-2026-0152 as paid", "6d"],
-            ["Arjun Rao", "logged a WhatsApp call with The Gut Odos", "2d"],
-          ].map(([who, what, when]) => (
-            <div key={what} className="flex gap-2.5 border-b px-4 py-2.5 last:border-0"><Avatar name={who!} /><p className="text-xs"><span className="font-medium">{who}</span> <span className="text-muted-foreground">{what}</span> <span className="text-muted-foreground/70">· {when}</span></p></div>
-          ))}
+          <Link to="/approvals" search={{ status: "Pending", type: "Creative", client: "evolving-apes" }} className="flex gap-2.5 border-b px-4 py-2.5 transition hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Avatar name="Zoya Khan" /><p className="text-xs"><span className="font-medium">Zoya Khan</span> <span className="text-muted-foreground">submitted 6 creatives for Evolving Apes approval</span> <span className="text-muted-foreground/70">· 2h</span></p></Link>
+          <Link to="/approvals" search={{ status: "Approved", type: "Report", client: "roz-health" }} className="flex gap-2.5 border-b px-4 py-2.5 transition hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Avatar name="Kabir Sethi" /><p className="text-xs"><span className="font-medium">Kabir Sethi</span> <span className="text-muted-foreground">approved the October report (ROZ Health)</span> <span className="text-muted-foreground/70">· 1d</span></p></Link>
+          <Link to="/projects" search={{ task: "t3" }} className="flex gap-2.5 border-b px-4 py-2.5 transition hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Avatar name="Neha Kulkarni" /><p className="text-xs"><span className="font-medium">Neha Kulkarni</span> <span className="text-muted-foreground">moved “Campaign launch — Black Friday” to Review</span> <span className="text-muted-foreground/70">· 3h</span></p></Link>
+          <Link to="/invoices" search={{ status: "Paid", q: "INV-2026-0152" }} className="flex gap-2.5 border-b px-4 py-2.5 transition hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Avatar name="Karthik Iyer" /><p className="text-xs"><span className="font-medium">Karthik Iyer</span> <span className="text-muted-foreground">marked INV-2026-0152 as paid</span> <span className="text-muted-foreground/70">· 6d</span></p></Link>
+          <Link to="/clients/$clientId" params={{ clientId: "gut-odos" }} className="flex gap-2.5 px-4 py-2.5 transition hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Avatar name="Arjun Rao" /><p className="text-xs"><span className="font-medium">Arjun Rao</span> <span className="text-muted-foreground">logged a WhatsApp call with The Gut Odos</span> <span className="text-muted-foreground/70">· 2d</span></p></Link>
         </Panel>
       </div>
       <p className="mt-6 flex items-center gap-2 text-[11px] text-muted-foreground"><MetricTag tag="Platform" /> figures are sample values shaped like ad-platform data, not live Meta Ads data.</p>

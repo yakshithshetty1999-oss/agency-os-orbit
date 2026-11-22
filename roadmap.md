@@ -29,7 +29,7 @@
 - [x] Verify sidebar and main-page scrolling on desktop and mobile
 
 # Roadmap — Interactive Agency dashboards
-- [ ] Confirm the two target dashboards and inventory every actionable widget
-- [ ] Map each widget to an existing route and matching filter
-- [ ] Add accessible click behavior without changing dashboard design
-- [ ] Verify counts, filters, browser navigation, and desktop/mobile interactions
+- [x] Inventory every actionable widget on Agency Dashboard, My Workspace, and Team Dashboard
+- [x] Map each widget to an existing route and matching filter
+- [x] Add accessible click behavior without changing dashboard design
+- [x] Verify counts, filters, browser navigation, and desktop/mobile interactions

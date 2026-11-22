@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { z } from "zod";
 import { toast } from "sonner";
 import { Plus, Search, MoreHorizontal } from "lucide-react";
 import { PageHeader, Kpi, StatusBadge, EmptyState } from "@/components/app/ui-bits";
@@ -16,23 +17,28 @@ import { useDemo, uid } from "@/lib/demo/store";
 import { TODAY, type Invoice, type InvoiceStatus } from "@/lib/demo/data";
 import { inr, fmtDate } from "@/lib/format";
 import { seo } from "@/lib/seo";
+import { matchesInvoiceStatus } from "@/lib/demo/dashboardFilters";
 
 export const Route = createFileRoute("/invoices")({
+  validateSearch: z.object({ status: z.string().optional(), q: z.string().optional() }),
   head: () => seo("Invoices & Payments", "Create, send and track client invoices in INR with payment statuses."),
   component: Invoices,
 });
 
 function Invoices() {
   const s = useDemo();
-  const [q, setQ] = useState("");
-  const [st, setSt] = useState("all");
+  const nav = useNavigate();
+  const search = Route.useSearch();
+  const q = search.q ?? "", st = search.status ?? "all";
+  const setQ = (q: string) => void nav({ to: "/invoices", search: (prev) => ({ ...prev, q }), replace: true });
+  const setSt = (status: string) => void nav({ to: "/invoices", search: (prev) => ({ ...prev, status }), replace: true });
   const [edit, setEdit] = useState<Invoice | null>(null);
   const [open, setOpen] = useState(false);
   const blank = (): Invoice => ({ id: "", number: `INV-2026-0${156 + s.invoices.length}`, clientId: s.clients[0]?.id ?? "", amount: 0, issued: TODAY, due: "2026-12-06", status: "Draft", description: "" });
   const [f, setF] = useState<Invoice>(blank());
   const [err, setErr] = useState<Record<string, string>>({});
   const cn = (id: string) => s.clients.find((c) => c.id === id)?.name ?? "";
-  const rows = s.invoices.filter((i) => (st === "all" || i.status === st) && (i.number + cn(i.clientId)).toLowerCase().includes(q.toLowerCase()));
+  const rows = s.invoices.filter((i) => matchesInvoiceStatus(i.status, st) && (i.number + cn(i.clientId)).toLowerCase().includes(q.toLowerCase()));
   const sort = useSort(rows, "issued");
   const setStatus = (id: string, status: InvoiceStatus) => { s.update("invoices", (l) => l.map((i) => (i.id === id ? { ...i, status } : i))); toast.success(status === "Paid" ? "Demo payment recorded — marked as paid" : `Invoice marked ${status}`); };
   const openForm = (inv?: Invoice) => { setEdit(inv ?? null); setF(inv ?? blank()); setErr({}); setOpen(true); };
@@ -53,7 +59,7 @@ function Invoices() {
         <Kpi label="Collected (Nov)" value={inr(sum(["Paid"]))} /><Kpi label="Awaiting payment" value={inr(sum(["Sent"]))} /><Kpi label="Overdue" value={inr(sum(["Overdue"]))} /><Kpi label="Drafts" value={inr(sum(["Draft"]))} />
       </div>
       <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
-        <Tabs value={st} onValueChange={setSt}><TabsList>{["all", "Draft", "Sent", "Paid", "Overdue", "Cancelled"].map((x) => <TabsTrigger key={x} value={x} className="text-xs">{x === "all" ? "All" : x}</TabsTrigger>)}</TabsList></Tabs>
+        <Tabs value={st} onValueChange={setSt}><TabsList>{["all", "Outstanding", "Draft", "Sent", "Paid", "Overdue", "Cancelled"].map((x) => <TabsTrigger key={x} value={x} className="text-xs">{x === "all" ? "All" : x}</TabsTrigger>)}</TabsList></Tabs>
         <div className="relative md:ml-auto md:w-64"><Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" /><Input className="pl-8" placeholder="Search invoice or client" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       </div>
       {rows.length ? <div className="overflow-x-auto rounded-lg border bg-card"><Table><TableHeader><TableRow>

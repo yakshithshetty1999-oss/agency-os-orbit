@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Plus, Send } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -74,15 +75,18 @@ function ProjectDetail({ team, p }: { team: ReturnType<typeof useTeam>; p: TProj
 }
 
 export function TeamProjectsPage() {
-  const team = useTeam(); const d = team.data; const [sel, setSel] = useState<string | null>(null); const clients = useDemo((s) => s.clients);
-  const p = d?.projects.find((x) => x.id === sel) ?? d?.projects[0];
+  const team = useTeam(); const d = team.data; const clients = useDemo((s) => s.clients);
+  const nav = useNavigate(); const search = useSearch({ from: "/team-projects" });
+  const projects = (d?.projects ?? []).filter((p) => search.status === "active" ? ["Active", "Planning"].includes(p.status) : search.status === "open" ? !["Delivered", "Cancelled"].includes(p.status) : true);
+  const p = projects.find((x) => x.id === search.project) ?? projects[0];
+  const setSel = (project: string) => void nav({ to: "/team-projects", search: (prev) => ({ ...prev, project }), replace: true });
   return (
     <TeamGate team={team} title="Team Projects">
       {d && <>
         <NewHeader title="Team Projects" description="Projects with an owner, deadline, deliverables, milestones, tasks and discussion." actions={team.can("projects.manage") && <ProjectForm team={team} />} />
-        {!d.projects.length ? <p className="text-sm text-muted-foreground">No projects you can see yet.{team.can("projects.manage") ? " Create the first one." : " A manager will add you to projects."}</p> : (
+        {!d.projects.length ? <p className="text-sm text-muted-foreground">No projects you can see yet.{team.can("projects.manage") ? " Create the first one." : " A manager will add you to projects."}</p> : !projects.length ? <p className="text-sm text-muted-foreground">No projects match this filter.</p> : (
           <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-            <div className="space-y-2">{d.projects.map((x) => <button key={x.id} onClick={() => setSel(x.id)} className={`w-full rounded-md border p-3 text-left text-sm ${p?.id === x.id ? "border-new bg-new/5" : "bg-card"}`}><p className="font-medium">{x.name}</p><p className="text-xs text-muted-foreground">{clients.find((c) => c.id === x.client_id)?.name ?? "Internal"} · due {x.deadline ?? "—"}</p><div className="mt-1 flex items-center gap-2"><StatusBadge status={x.status} /><span className="text-xs">{projectProgress(d.tasks, x.id)}%</span></div></button>)}</div>
+            <div className="space-y-2">{projects.map((x) => <button key={x.id} onClick={() => setSel(x.id)} className={`w-full rounded-md border p-3 text-left text-sm ${p?.id === x.id ? "border-new bg-new/5" : "bg-card"}`}><p className="font-medium">{x.name}</p><p className="text-xs text-muted-foreground">{clients.find((c) => c.id === x.client_id)?.name ?? "Internal"} · due {x.deadline ?? "—"}</p><div className="mt-1 flex items-center gap-2"><StatusBadge status={x.status} /><span className="text-xs">{projectProgress(d.tasks, x.id)}%</span></div></button>)}</div>
             {p && <Panel title={p.name} description={p.description}><ProjectDetail team={team} p={p} /></Panel>}
           </div>)}
       </>}

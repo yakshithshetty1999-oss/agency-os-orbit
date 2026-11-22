@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { z } from "zod";
 import { toast } from "sonner";
 import { Plus, Repeat, ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader, StatusBadge, Avatar, Panel, Kpi, EmptyState } from "@/components/app/ui-bits";
@@ -15,25 +16,39 @@ import { TASK_STATUSES, TODAY, type Task, type TaskStatus } from "@/lib/demo/dat
 import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { seo } from "@/lib/seo";
+import { activeDemoProjectNames, filterDemoTasks } from "@/lib/demo/dashboardFilters";
 
 export const Route = createFileRoute("/projects")({
+  validateSearch: z.object({ view: z.string().optional(), project: z.string().optional(), task: z.string().optional(), client: z.string().optional(), tab: z.string().optional() }),
   head: () => seo("Projects & Tasks", "Kanban, list and calendar views for agency projects and recurring tasks."),
   component: Projects,
 });
 
 function Projects() {
   const s = useDemo();
-  const [client, setClient] = useState("all");
+  const nav = useNavigate();
+  const search = Route.useSearch();
+  const client = search.client ?? "all", project = search.project ?? "", tab = search.tab ?? "kanban";
   const [open, setOpen] = useState(false);
   const [edit, setEdit] = useState<Task | undefined>();
   const [drag, setDrag] = useState<string | null>(null);
   const [month, setMonth] = useState(10);
-  const tasks = useMemo(() => s.tasks.filter((t) => client === "all" || t.clientId === client), [s.tasks, client]);
+  const base = useMemo(() => s.tasks.filter((t) => client === "all" || t.clientId === client), [s.tasks, client]);
+  const tasks = useMemo(() => filterDemoTasks(base, search.view, TODAY).filter((t) => !project || t.project === project), [base, search.view, project]);
   const sort = useSort<Task>(tasks, "due", "asc");
   const cn2 = (id: string) => s.clients.find((c) => c.id === id)?.name ?? "";
   const move = (id: string, status: TaskStatus) => { s.update("tasks", (l) => l.map((t) => (t.id === id ? { ...t, status } : t))); toast(`Moved to ${status}`); };
-  const projects = Array.from(new Set(s.tasks.map((t) => t.project)));
+  const projects = search.view === "active-projects" ? activeDemoProjectNames(base) : Array.from(new Set(base.map((t) => t.project))).filter((p) => !project || p === project);
   const openEdit = (t: Task) => { setEdit(t); setOpen(true); };
+  const changeOpen = (o: boolean) => {
+    setOpen(o);
+    if (!o && search.task) void nav({ to: "/projects", search: (prev) => { const next = { ...prev }; delete next.task; return next; }, replace: true });
+  };
+  useEffect(() => {
+    if (!search.task) return;
+    const selected = s.tasks.find((t) => t.id === search.task);
+    if (selected) { setEdit(selected); setOpen(true); }
+  }, [search.task, s.tasks]);
 
   const Card = ({ t }: { t: Task }) => (
     <div draggable onDragStart={() => setDrag(t.id)} onClick={() => openEdit(t)} className="cursor-pointer rounded-md border bg-card p-3 shadow-xs transition hover:border-primary/40">
@@ -55,17 +70,17 @@ function Projects() {
   return (
     <>
       <PageHeader title="Projects & Tasks" description="Plan and track client work. Drag cards between columns to update status." actions={<>
-        <Select value={client} onValueChange={setClient}><SelectTrigger className="h-8 w-44 text-xs"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All clients</SelectItem>{s.clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
+        <Select value={client} onValueChange={(client) => void nav({ to: "/projects", search: (prev) => ({ ...prev, client }), replace: true })}><SelectTrigger className="h-8 w-44 text-xs"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All clients</SelectItem>{s.clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
         <Button size="sm" onClick={() => { setEdit(undefined); setOpen(true); }}><Plus className="size-3.5" />New task</Button></>} />
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         {TASK_STATUSES.map((st) => <Kpi key={st} label={st} value={String(tasks.filter((t) => t.status === st).length)} />)}
       </div>
       <Panel title="Project overview" className="mb-4" bodyClass="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {projects.slice(0, 8).map((p) => { const pt = s.tasks.filter((t) => t.project === p); const done = pt.filter((t) => t.status === "Completed").length; return (
-          <div key={p} className="rounded-md border p-3"><p className="truncate text-sm font-medium">{p}</p><p className="text-xs text-muted-foreground">{done}/{pt.length} tasks done</p><div className="mt-2 h-1.5 rounded-full bg-secondary"><div className="h-full rounded-full bg-primary" style={{ width: `${(done / pt.length) * 100}%` }} /></div></div>
+          <Link key={p} to="/projects" search={{ project: p }} aria-label={`Open project ${p}`} className="block rounded-md border p-3 transition hover:border-primary/40 hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><p className="truncate text-sm font-medium">{p}</p><p className="text-xs text-muted-foreground">{done}/{pt.length} tasks done</p><div className="mt-2 h-1.5 rounded-full bg-secondary"><div className="h-full rounded-full bg-primary" style={{ width: `${(done / pt.length) * 100}%` }} /></div></Link>
         ); })}
       </Panel>
-      <Tabs defaultValue="kanban">
+      <Tabs value={tab} onValueChange={(tab) => void nav({ to: "/projects", search: (prev) => ({ ...prev, tab }), replace: true })}>
         <TabsList><TabsTrigger value="kanban">Kanban</TabsTrigger><TabsTrigger value="list">List</TabsTrigger><TabsTrigger value="calendar">Calendar</TabsTrigger></TabsList>
         <TabsContent value="kanban" className="mt-4">
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -94,7 +109,7 @@ function Projects() {
           </Panel>
         </TabsContent>
       </Tabs>
-      <TaskDialog open={open} onOpenChange={setOpen} {...(edit ? { task: edit } : {})} />
+      <TaskDialog open={open} onOpenChange={changeOpen} {...(edit ? { task: edit } : {})} />
     </>
   );
 }

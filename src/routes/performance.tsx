@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { z } from "zod";
 import { PageHeader, Kpi, Panel, MetricTag, StatusBadge } from "@/components/app/ui-bits";
 import { MultiChart } from "@/components/app/charts";
 import { FilterSelect, RANGES } from "@/components/app/filters";
@@ -15,6 +16,7 @@ import { inr, num, pct, fmtRoas, metrics, compact } from "@/lib/format";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/performance")({
+  validateSearch: z.object({ client: z.string().optional() }),
   head: () => seo("Performance Dashboard", "Marketing analytics across clients: spend, ROAS, CPA, CTR, funnel and creative performance."),
   component: Performance,
 });
@@ -35,8 +37,10 @@ function PerfTable({ rows }: { rows: Row[] }) {
 
 function Performance() {
   const { campaigns, clients } = useDemo();
+  const nav = useNavigate();
+  const search = Route.useSearch();
   const [range, setRange] = useState("30");
-  const [client, setClient] = useState("all");
+  const client = search.client ?? "all";
   const [account, setAccount] = useState("all");
   const [camp, setCamp] = useState("all");
   const [platform, setPlatform] = useState("all");
@@ -64,7 +68,7 @@ function Performance() {
       <PageHeader title="Performance Dashboard" description="Cross-client marketing analytics. Sample values modelled on Meta & Google Ads exports — not live platform data." />
       <div className="mb-4 flex flex-col flex-wrap gap-2 rounded-lg border bg-card p-3 sm:flex-row sm:items-center">
         <FilterSelect label="Date range" value={range} onChange={setRange} all="Last 30 days" options={RANGES} />
-        <FilterSelect label="Client" value={client} onChange={(v) => { setClient(v); setCamp("all"); setAccount("all"); }} all="All clients" options={clients.map((c) => ({ value: c.id, label: c.name }))} />
+        <FilterSelect label="Client" value={client} onChange={(v) => { setCamp("all"); setAccount("all"); void nav({ to: "/performance", search: { client: v }, replace: true }); }} all="All clients" options={clients.map((c) => ({ value: c.id, label: c.name }))} />
         <FilterSelect label="Ad account" value={account} onChange={setAccount} all="All ad accounts" options={accounts.filter((a) => client === "all" || a.value.startsWith(client))} className="h-8 w-full text-xs sm:w-52" />
         <FilterSelect label="Campaign" value={camp} onChange={setCamp} all="All campaigns" options={campaigns.filter((c) => client === "all" || c.clientId === client).map((c) => ({ value: c.id, label: c.name }))} className="h-8 w-full text-xs sm:w-56" />
         <FilterSelect label="Platform" value={platform} onChange={setPlatform} all="All platforms" options={[{ value: "Meta", label: "Meta Ads" }, { value: "Google", label: "Google Ads" }]} />

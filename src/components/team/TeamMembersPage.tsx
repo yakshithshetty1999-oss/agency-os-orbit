@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,18 +24,19 @@ function RoleEditor({ team, role, onDone }: { team: ReturnType<typeof useTeam>; 
 }
 
 export function TeamMembersPage() {
-  const team = useTeam(); const d = team.data; const clients = useDemo((s) => s.clients);
+  const team = useTeam(); const d = team.data; const clients = useDemo((s) => s.clients); const search = useSearch({ from: "/team-members" });
   const [inv, setInv] = useState({ email: "", role_id: "", department: "General" }), [editing, setEditing] = useState<string | null>(null);
   if (!d) return <TeamGate team={team} title="Members & Roles">{null}</TeamGate>;
+  const members = d.members.filter((m) => (!search.department || m.department === search.department) && (!search.member || m.user_id === search.member));
   const manage = team.can("team.manage");
   const upd = async (id: string, p: { role_id?: string; department?: string; capacity_hours?: number; client_ids?: string[] }) => { const { error } = await supabase.from("agency_members").update(p).eq("id", id); if (error) toast.error(error.message); else void team.reload(); };
   const sel = "h-8 rounded-md border bg-background px-2 text-xs";
   return (
     <TeamGate team={team} title="Members & Roles">
       <NewHeader title="Members & Roles" description="Invite teammates, set roles, departments, weekly capacity and client access. Custom roles have granular permissions." />
-      <Panel title={`Team (${d.members.length})`} bodyClass="p-0">
+      <Panel title={`Team (${members.length})`} bodyClass="p-0">
         <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="border-b text-left text-xs text-muted-foreground"><tr><th className="p-3">Name</th><th>Role</th><th>Department</th><th>Capacity (h/wk)</th><th>Clients</th><th /></tr></thead><tbody>
-          {d.members.map((m) => <tr key={m.id} className="border-b last:border-0"><td className="p-3"><p className="font-medium">{m.display_name}{m.user_id === d.me.user_id && " (you)"}</p><p className="text-xs text-muted-foreground">{m.email}</p></td>
+          {members.map((m) => <tr key={m.id} className="border-b last:border-0"><td className="p-3"><p className="font-medium">{m.display_name}{m.user_id === d.me.user_id && " (you)"}</p><p className="text-xs text-muted-foreground">{m.email}</p></td>
             <td><select aria-label={`Role for ${m.display_name}`} disabled={!manage || m.user_id === d.me.user_id} className={sel} value={m.role_id} onChange={(e) => void upd(m.id, { role_id: e.target.value })}>{d.roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></td>
             <td><input disabled={!manage} className={`${sel} w-28`} defaultValue={m.department} onBlur={(e) => e.target.value !== m.department && void upd(m.id, { department: e.target.value })} /></td>
             <td><input type="number" min={0} max={80} disabled={!manage} className={`${sel} w-20`} defaultValue={m.capacity_hours} onBlur={(e) => Number(e.target.value) !== m.capacity_hours && void upd(m.id, { capacity_hours: Number(e.target.value) })} /></td>

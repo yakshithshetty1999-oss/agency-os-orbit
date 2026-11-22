@@ -64,6 +64,19 @@ export function personalStats(tasks: Task[], userId: string, weekStart: string) 
     open: mine.filter((t) => OPEN(t.status)).length,
   };
 }
+export type TeamTaskView = "all" | "open" | "overdue" | "review" | "completed-week" | "on-time" | "upcoming";
+
+/** URL-driven task drill-downs use the same definitions as the dashboard metrics. */
+export function tasksForView<T extends Task>(tasks: T[], view: string | undefined, day: string, monday: string): T[] {
+  if (view === "open") return tasks.filter((t) => OPEN(t.status));
+  if (view === "overdue") return tasks.filter((t) => isOverdue(t, day));
+  if (view === "review") return tasks.filter((t) => t.status === "Review");
+  if (view === "completed-week") return tasks.filter((t) => t.status === "Completed" && !!t.completed_at && t.completed_at.slice(0, 10) >= monday);
+  if (view === "on-time") return tasks.filter((t) => t.status === "Completed" && !!t.completed_at && !!t.deadline && t.completed_at.slice(0, 10) <= t.deadline);
+  if (view === "upcoming") return tasks.filter((t) => t.deadline && t.deadline >= day && !["Completed", "Cancelled"].includes(t.status));
+  return tasks;
+}
+
 export function projectProgress(tasks: Task[], projectId: string) {
   const p = tasks.filter((t) => t.project_id === projectId && t.status !== "Cancelled");
   return p.length ? Math.round((p.filter((t) => t.status === "Completed" || t.status === "Approved").length / p.length) * 100) : 0;

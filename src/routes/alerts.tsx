@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { z } from "zod";
 import { toast } from "sonner";
 import { CheckCheck, AlertTriangle, Info, AlertCircle, Check, Undo2 } from "lucide-react";
 import { PageHeader, EmptyState } from "@/components/app/ui-bits";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/alerts")({
+  validateSearch: z.object({ category: z.string().optional(), view: z.string().optional(), alert: z.string().optional() }),
   head: () => seo("Reminders & Alerts", "Notification centre for performance, campaign, payment, approval, task and contract alerts."),
   component: Alerts,
 });
@@ -18,16 +19,18 @@ const CATS = ["Performance", "Campaign", "Client", "Payment", "Approval", "Task"
 
 function Alerts() {
   const { alerts, update } = useDemo();
-  const [cat, setCat] = useState("all");
-  const [view, setView] = useState("open");
-  const list = alerts.filter((a) => (cat === "all" || a.category === cat) && (view === "open" ? !a.resolved : view === "unread" ? !a.read && !a.resolved : a.resolved));
+  const nav = useNavigate();
+  const search = Route.useSearch();
+  const cat = search.category ?? "all", view = search.view ?? "open";
+  const setFilter = (patch: { category?: string; view?: string }) => void nav({ to: "/alerts", search: { category: patch.category ?? cat, view: patch.view ?? view }, replace: true });
+  const list = alerts.filter((a) => search.alert ? a.id === search.alert : (cat === "all" || a.category === cat) && (view === "open" ? !a.resolved : view === "unread" ? !a.read && !a.resolved : a.resolved));
   const set = (id: string, patch: { read?: boolean; resolved?: boolean }) => update("alerts", (l) => l.map((a) => (a.id === id ? { ...a, ...patch } : a)));
   return (
     <>
       <PageHeader title="Reminders & Alerts" description="Everything that needs your attention, grouped by type." actions={<Button size="sm" variant="outline" onClick={() => { update("alerts", (l) => l.map((a) => ({ ...a, read: true }))); toast.success("All notifications marked as read"); }}><CheckCheck className="size-3.5" />Mark all read</Button>} />
       <div className="mb-4 flex flex-col gap-2 md:flex-row">
-        <Tabs value={view} onValueChange={setView}><TabsList><TabsTrigger value="open">Open</TabsTrigger><TabsTrigger value="unread">Unread ({alerts.filter((a) => !a.read && !a.resolved).length})</TabsTrigger><TabsTrigger value="resolved">Resolved</TabsTrigger></TabsList></Tabs>
-        <div className="flex flex-wrap gap-1 md:ml-auto">{["all", ...CATS].map((c) => <Button key={c} size="sm" variant={cat === c ? "default" : "outline"} className="h-7 text-xs" onClick={() => setCat(c)}>{c === "all" ? "All" : c}</Button>)}</div>
+        <Tabs value={view} onValueChange={(view) => setFilter({ view })}><TabsList><TabsTrigger value="open">Open</TabsTrigger><TabsTrigger value="unread">Unread ({alerts.filter((a) => !a.read && !a.resolved).length})</TabsTrigger><TabsTrigger value="resolved">Resolved</TabsTrigger></TabsList></Tabs>
+        <div className="flex flex-wrap gap-1 md:ml-auto">{["all", ...CATS].map((c) => <Button key={c} size="sm" variant={cat === c ? "default" : "outline"} className="h-7 text-xs" onClick={() => setFilter({ category: c })}>{c === "all" ? "All" : c}</Button>)}</div>
       </div>
       <div className="space-y-2">
         {list.map((a) => { const I = a.severity === "critical" ? AlertCircle : a.severity === "warning" ? AlertTriangle : Info; return (

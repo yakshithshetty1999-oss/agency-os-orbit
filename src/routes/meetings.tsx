@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { z } from "zod";
 import { toast } from "sonner";
 import { Plus, ChevronLeft, ChevronRight, Clock, Users, Bell } from "lucide-react";
 import { PageHeader, Panel, Avatar, EmptyState } from "@/components/app/ui-bits";
@@ -16,22 +17,27 @@ import { fmtDate } from "@/lib/format";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/meetings")({
+  validateSearch: z.object({ meeting: z.string().optional() }),
   head: () => seo("Meetings & Calendar", "Client and internal meetings, notes, participants, reminders and follow-up tasks."),
   component: Meetings,
 });
 
 function Meetings() {
   const s = useDemo();
+  const nav = useNavigate();
+  const search = Route.useSearch();
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(10);
   const [filter, setFilter] = useState("all");
-  const [sel, setSel] = useState<string | null>("m1");
+  const sel = search.meeting ?? "m1";
+  const setSel = (meeting: string) => void nav({ to: "/meetings", search: { meeting }, replace: true });
   const [fu, setFu] = useState("");
   const list = s.meetings.filter((m) => filter === "all" || m.type === filter).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const m = s.meetings.find((x) => x.id === sel);
   const first = new Date(2026, month, 1); const start = (first.getDay() + 6) % 7; const days = new Date(2026, month + 1, 0).getDate();
   const cn2 = (id?: string) => s.clients.find((c) => c.id === id)?.name;
   const upd = (patch: Partial<NonNullable<typeof m>>) => m && s.update("meetings", (l) => l.map((x) => (x.id === m.id ? { ...x, ...patch } : x)));
+  useEffect(() => { if (m) setMonth(new Date(m.date).getMonth()); }, [m?.date]);
 
   return (
     <>

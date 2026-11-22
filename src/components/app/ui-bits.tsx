@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, Inbox } from "lucide-react";
+import { Link, type LinkProps } from "@tanstack/react-router";
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
@@ -43,26 +44,28 @@ export function Panel({ title, description, action, children, className, bodyCla
   );
 }
 
-export function Kpi({ label, value, delta, hint, tag, invert }: { label: string; value: string; delta?: number; hint?: string; tag?: "Platform" | "Store" | "Calculated" | "Estimated"; invert?: boolean }) {
+type KpiProps = { label: string; value: string; delta?: number; hint?: string; tag?: "Platform" | "Store" | "Calculated" | "Estimated"; invert?: boolean; to?: LinkProps["to"]; search?: LinkProps["search"] };
+
+export function Kpi({ label, value, delta, hint, tag, invert, to, search }: KpiProps) {
   const good = delta === undefined ? null : invert ? delta < 0 : delta >= 0;
-  return (
-    <div className="rounded-lg border bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
-        {tag && <MetricTag tag={tag} />}
-      </div>
-      <p className="mt-2 text-xl font-semibold tracking-tight tabular-nums">{value}</p>
-      <div className="mt-1 flex items-center gap-1.5 text-xs">
-        {delta !== undefined && (
-          <span className={cn("inline-flex items-center font-medium", good ? "text-success" : "text-destructive")}>
-            {delta >= 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
-            {Math.abs(delta).toFixed(1)}%
-          </span>
-        )}
-        {hint && <span className="truncate text-muted-foreground">{hint}</span>}
-      </div>
+  const content = <>
+    <div className="flex items-center justify-between gap-2">
+      <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+      <span className="flex shrink-0 items-center gap-1">{tag && <MetricTag tag={tag} />}{to && <ChevronRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />}</span>
     </div>
-  );
+    <p className="mt-2 text-xl font-semibold tracking-tight tabular-nums">{value}</p>
+    <div className="mt-1 flex items-center gap-1.5 text-xs">
+      {delta !== undefined && (
+        <span className={cn("inline-flex items-center font-medium", good ? "text-success" : "text-destructive")}>
+          {delta >= 0 ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
+          {Math.abs(delta).toFixed(1)}%
+        </span>
+      )}
+      {hint && <span className="truncate text-muted-foreground">{hint}</span>}
+    </div>
+  </>;
+  if (to) return <Link to={to} {...(search !== undefined ? { search } : {})} aria-label={`Open ${label}`} className="group block cursor-pointer rounded-lg border bg-card p-4 transition hover:border-primary/40 hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{content}</Link>;
+  return <div className="rounded-lg border bg-card p-4">{content}</div>;
 }
 
 const tagStyle = { Platform: "bg-info/10 text-info", Store: "bg-success/10 text-success", Calculated: "bg-secondary text-muted-foreground", Estimated: "bg-warning/15 text-foreground/70" };
