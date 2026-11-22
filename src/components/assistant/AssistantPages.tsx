@@ -88,6 +88,17 @@ export function IntelligencePage() {
   const start = useStartConversation();
   const w = a.b.workspace, t = totals(w.campaigns), m = metrics(t);
   const [platform, setPlatform] = useState("All platforms");
+  const [liveReportOpen, setLiveReportOpen] = useState(false);
+  const liveReportButton = <Button size="sm" variant="destructive" onClick={() => setLiveReportOpen(true)}><RefreshCw />Pull live report</Button>;
+  const liveReportDialog = (
+    <Modal open={liveReportOpen} onOpenChange={setLiveReportOpen} title="Pull live report" description="Live reporting is not connected for this workspace.">
+      <p className="text-sm text-muted-foreground">Meta Ads, Google Ads, GA4 and Shopify are not connected. No live report has been pulled; existing reports use sample data.</p>
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <Button variant="outline" onClick={() => setLiveReportOpen(false)}>Close</Button>
+        <Button asChild><Link to="/brand/settings/integrations">Open Integrations</Link></Button>
+      </div>
+    </Modal>
+  );
   const platforms = ["All platforms", ...new Set(w.campaigns.map((c) => c.platform))];
   const rows = w.campaigns.filter((c) => platform === "All platforms" || c.platform === platform);
   const kpis: [string, string, string][] = [
@@ -115,10 +126,11 @@ export function IntelligencePage() {
     exportCsv(`${w.profile.name}-${p}-report-sample`, list.map((c) => { const cm = metrics(c); return { campaign: c.name, platform: c.platform, spend: c.spend, revenue: c.revenue, roas: cm.roas.toFixed(2), purchases: c.purchases, cpa: Math.round(cm.cpa), ctr: cm.ctr.toFixed(2), data: "sample", period: PERIOD.label }; }));
     a.log("Report generated", "Low", "Succeeded", `${p} report (sample data) downloaded`);
   };
-  if (!w.campaigns.length) return <BrandGuard permission="ai"><Heading title="Performance Intelligence" description="Reporting and Marketing Analyst agents." /><EmptyState title="No marketing data source connected" hint="Connect Meta Ads, Google Ads, GA4 or Shopify to analyse performance. Nothing is invented without data." action={<Button asChild><Link to="/brand/settings/integrations">Open Integrations</Link></Button>} /></BrandGuard>;
+  if (!w.campaigns.length) return <BrandGuard permission="ai"><Heading title="Performance Intelligence" description="Reporting and Marketing Analyst agents." actions={liveReportButton} /><EmptyState title="No marketing data source connected" hint="Connect Meta Ads, Google Ads, GA4 or Shopify to analyse performance. Nothing is invented without data." action={<Button asChild><Link to="/brand/settings/integrations">Open Integrations</Link></Button>} />{liveReportDialog}</BrandGuard>;
   return (
     <BrandGuard permission="ai">
-      <Heading eyebrow="AI Assistant" title="Performance Intelligence" description={`Reporting and Marketing Analyst agents · ${PERIOD.label} · last live sync: never`} actions={<>{SAMPLE}<Button size="sm" variant="outline" onClick={() => report("Meta")}>Meta Ads report</Button><Button size="sm" variant="outline" onClick={() => report("Google")}>Google Ads report</Button><Button size="sm" onClick={() => report("All")}>Full report (CSV)</Button></>} />
+      <Heading eyebrow="AI Assistant" title="Performance Intelligence" description={`Reporting and Marketing Analyst agents · ${PERIOD.label} · last live sync: never`} actions={<>{liveReportButton}{SAMPLE}<Button size="sm" variant="outline" onClick={() => report("Meta")}>Meta Ads report</Button><Button size="sm" variant="outline" onClick={() => report("Google")}>Google Ads report</Button><Button size="sm" onClick={() => report("All")}>Full report (CSV)</Button></>} />
+      {liveReportDialog}
       <div className="mb-4 rounded-lg border border-dashed bg-card p-3 text-xs text-muted-foreground">Meta Ads, Google Ads, GA4 and Shopify are not connected. Figures below are illustrative sample data; revenue is platform-attributed, not store revenue. <Link to="/brand/settings/integrations" className="text-primary underline">Manage integrations</Link></div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {kpis.map(([k, v, d]) => <div key={k} className="rounded-lg border bg-card p-3" title={d}><p className="text-xs text-muted-foreground">{k}</p><p className="mt-1 text-lg font-semibold tabular-nums">{v}</p><p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground">{d}</p></div>)}
