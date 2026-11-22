@@ -1,4 +1,4 @@
-import { UserPlus, UserCircle, UserCog, FolderKanban, Activity, Upload, History,
+import { UserPlus, UserCircle, UserCog, FolderKanban, Activity, Upload,
   LayoutDashboard, Building2, Users, KanbanSquare, LineChart, Megaphone, ClipboardCheck, FileText,
   MessagesSquare, CheckCircle2, CalendarDays, Bell, IndianRupee, Receipt, Sparkles, Workflow,
   Plug, ShieldCheck, Settings, CreditCard, FolderOpen, Bot, MessageSquareText, Gauge, Contact, Palette, BookOpen, ListTodo, Send, Target, Siren, ScrollText, SlidersHorizontal, type LucideIcon,
@@ -14,7 +14,6 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
     { title: "Contacts", to: "/contacts", icon: Contact },
     { title: "Activities", to: "/activities", icon: Activity },
     { title: "Import Data", to: "/imports", icon: Upload },
-    { title: "Import History", to: "/imports/history", icon: History },
   ] },
   { label: "Campaign Management", items: [{ title: "Campaigns", to: "/campaigns", icon: Megaphone }] },
   { label: "Marketing Analytics", items: [

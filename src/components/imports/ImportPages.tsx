@@ -6,6 +6,7 @@ import { PageHeader, Kpi, Panel, StatusBadge, EmptyState } from "@/components/ap
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useDemo } from "@/lib/demo/store";
 import { useSessionUser } from "@/components/agency-assistant/useAgencyAI";
@@ -19,7 +20,7 @@ const SIGNIN = <EmptyState title="Sign in to import data" hint="Imports and thei
 const Sel = ({ value, onChange, children, label, className }: { value: string; onChange: (v: string) => void; children: React.ReactNode; label: string; className?: string }) => <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={cn("h-8 rounded-md border bg-background px-2 text-xs", className)}>{children}</select>;
 
 // ---------------- Dashboard ----------------
-export function ImportDashboard() {
+export function ImportDashboard({ initialTab = "overview" }: { initialTab?: "overview" | "history" }) {
   const { user, loading } = useSessionUser();
   const [files, setFiles] = useState<FileRow[] | null>(null), [sessions, setSessions] = useState<SessionRow[]>([]);
   useEffect(() => { if (!user) return; Promise.all([supabase.from("import_files").select("*").order("created_at", { ascending: false }), supabase.from("import_sessions").select("*").order("created_at", { ascending: false })]).then(([f, s]) => { setFiles((f.data ?? []) as unknown as FileRow[]); setSessions((s.data ?? []) as SessionRow[]); }); }, [user]);
@@ -27,7 +28,10 @@ export function ImportDashboard() {
   const review = (files ?? []).filter((f) => f.status === "ready" || f.status === "in review").length;
   return (
     <>
-      <PageHeader title="Import Data" description="Bring historical clients, contacts, leads, notes, tasks and reports into Agency OS — once or continuously." demo={false} actions={<><Button variant="outline" asChild><Link to="/imports/history"><History />Import history</Link></Button><Button asChild><Link to="/imports/new"><Plus />Import New Data</Link></Button></>} />
+      <PageHeader title="Import Data" description="Bring historical clients, contacts, leads, notes, tasks and reports into Agency OS — once or continuously." demo={false} actions={<Button asChild><Link to="/imports/new"><Plus />Import New Data</Link></Button>} />
+      <Tabs defaultValue={initialTab}>
+        <TabsList className="mb-4"><TabsTrigger value="overview"><Upload className="size-3.5" />Overview</TabsTrigger><TabsTrigger value="history"><History className="size-3.5" />Import History</TabsTrigger></TabsList>
+        <TabsContent value="overview">
       {!loading && !user ? SIGNIN : (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -42,6 +46,9 @@ export function ImportDashboard() {
                 <tbody>{(files ?? []).slice(0, 10).map((f) => <tr key={f.id} className="border-b last:border-0"><td className="p-3 font-medium">{f.file_name}</td><td>{f.format.toUpperCase()}</td><td>{f.records_found}</td><td className="text-xs">{when(f.created_at)}</td><td><FileStatus s={f.status} /></td><td className="pr-3 text-right"><Button size="sm" variant="ghost" asChild><Link to="/imports/history/$sessionId" params={{ sessionId: f.session_id }}>Open</Link></Button></td></tr>)}</tbody></table></div>)}
           </Panel>
         </>)}
+        </TabsContent>
+        <TabsContent value="history"><ImportHistory embedded /></TabsContent>
+      </Tabs>
     </>
   );
 }
@@ -214,7 +221,7 @@ export function NewImport({ sessionId: existingSession, clientId }: { sessionId?
 }
 
 // ---------------- History ----------------
-export function ImportHistory() {
+export function ImportHistory({ embedded = false }: { embedded?: boolean }) {
   const { user, loading } = useSessionUser();
   const [files, setFiles] = useState<FileRow[]>([]), [sessions, setSessions] = useState<SessionRow[]>([]);
   const [from, setFrom] = useState(""), [to, setTo] = useState(""), [fmt, setFmt] = useState(""), [st, setSt] = useState(""), [by, setBy] = useState(""), [ses, setSes] = useState("");
@@ -223,7 +230,7 @@ export function ImportHistory() {
   const rows = files.filter((f) => (!from || f.created_at >= from) && (!to || f.created_at.slice(0, 10) <= to) && (!fmt || f.format === fmt) && (!st || f.status === st) && (!by || sMap[f.session_id]?.uploaded_by === by) && (!ses || f.session_id.startsWith(ses)));
   return (
     <>
-      <PageHeader title="Import History" description="Every upload and import session, kept permanently with its source file and results." demo={false} actions={<Button asChild><Link to="/imports/new"><Plus />Import New Data</Link></Button>} />
+      {!embedded && <PageHeader title="Import History" description="Every upload and import session, kept permanently with its source file and results." demo={false} actions={<Button asChild><Link to="/imports/new"><Plus />Import New Data</Link></Button>} />}
       {!loading && !user ? SIGNIN : (
         <Panel title={`${rows.length} files`} bodyClass="p-0">
           <div className="flex flex-wrap gap-2 border-b p-3 text-xs">

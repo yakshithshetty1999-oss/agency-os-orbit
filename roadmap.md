@@ -15,3 +15,7 @@
 # Roadmap — Brand OS naming cleanup
 - [x] Remove the redundant Brand Portal header button and unify visible labels under Brand OS
 - [x] Verify product switching and desktop/mobile headers
+
+# Roadmap — Import Data consolidation
+- [x] Move Import History inside Import Data and remove its separate navigation entry
+- [x] Verify the combined page and existing history access

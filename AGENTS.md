@@ -34,6 +34,7 @@ use the editor.
 - Brand Portal pages under `/brand/*` must read data only via `useBrand()` (`src/components/app/brand.ts`), which scopes to one client and strips internal notes, costs and drafts.
 - Money/metric formulas (ROAS, contribution, margin) live in `src/lib/format.ts` with tests; never inline them in pages.
 - Shared UI building blocks are in `src/components/app/`; route files export only `Route`.
+- Import Data owns overview and history tabs; the existing history URL opens that combined page on history, preserving bookmarked and session-return links.
 
 ## Brand OS architecture
 - Product B uses an isolated persisted Zustand store and typed demo API in `src/lib/brand/`; never change Product A records to satisfy Product B, because its existing data and workflows must remain intact.
