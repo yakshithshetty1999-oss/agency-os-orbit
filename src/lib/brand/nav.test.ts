@@ -13,6 +13,10 @@ describe("product navigation separation", () => {
     const labels = agencyNav.map((g) => g.label);
     expect(labels.indexOf("Client Communication")).toBe(labels.indexOf("Clients & Brands") + 1);
   });
+  it("places Brand OS Communication immediately after Approvals & Requests", () => {
+    const labels = brandNavigation.map((g) => g.label);
+    expect(labels.indexOf("Communication")).toBe(labels.indexOf("Approvals & Requests") + 1);
+  });
 });
 describe("direct URL access", () => {
   it("Finance Manager cannot open campaigns by URL", () => expect(can("Finance Manager", brandRoutePermission("/brand/marketing/campaigns")!)).toBe(false));

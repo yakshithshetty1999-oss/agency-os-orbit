@@ -80,6 +80,12 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
     I("Decision Log", "/brand/decisions", ListChecks, "collaboration"),
   ] },
   { label: "Approvals & Requests", items: [I("Approvals", "/brand/approvals", CheckCircle2, "collaboration")] },
+  { label: "Communication", items: [
+    I("Messages", "/brand/communication/messages", MessagesSquare, "collaboration"),
+    I("Email", "/brand/communication/email", Mail, "collaboration"),
+    I("WhatsApp", "/brand/communication/whatsapp", MessagesSquare, "collaboration"),
+    I("Activity Timeline", "/brand/communication/activity", History, "collaboration"),
+  ] },
   { label: "Goals & Growth Plans", items: [
     I("Goals & Milestones", "/brand/ai-assistant/goals", Target, "ai"),
     I("Growth Recommendations", "/brand/ai/recommendations", Lightbulb, "ai"),
@@ -88,12 +94,6 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
   { label: "Brand Documents", items: [
     I("Documents", "/brand/communication/documents", FolderOpen, "collaboration"),
     I("Brand Knowledge", "/brand/ai-assistant/knowledge", BookOpen, "ai"),
-  ] },
-  { label: "Communication", items: [
-    I("Messages", "/brand/communication/messages", MessagesSquare, "collaboration"),
-    I("Email", "/brand/communication/email", Mail, "collaboration"),
-    I("WhatsApp", "/brand/communication/whatsapp", MessagesSquare, "collaboration"),
-    I("Activity Timeline", "/brand/communication/activity", History, "collaboration"),
   ] },
   { label: "AI Intelligence", items: [
     I("AI Brand Assistant", "/brand/ai-assistant/chat", MessageSquareText, "ai"),
