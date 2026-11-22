@@ -65,7 +65,7 @@ export function TaskDrawer({ team, task, onClose }: { team: Team; task: TTask | 
     if (!(await patch({ shared_with_brand: true }))) return;
     // Only the approved deliverable title/summary goes to the client portal — never internal comments or files.
     updateDemo("approvals", (a) => [{ id: uid("ap"), clientId: task.client_id!, type: "Creative", title: task.title, requestedBy: team.nameOf(task.assignee_id), submitted: new Date().toISOString().slice(0, 10), deadline: task.deadline ?? new Date().toISOString().slice(0, 10), description: `Approved deliverable v${task.version}, shared for your review.`, attachment: "", status: "Pending", comments: [] }, ...a] as typeof a);
-    toast.success("Shared with the client for review in the Brand Portal");
+    toast.success("Shared with the client for review in Brand OS");
   };
   const next = nextStatuses(task, { isAssignee, isReviewer, isManager }).filter((s) => !(task.status === "Review" && (s === "Approved" || s === "Revision Required")));
   const sel = "h-8 rounded-md border bg-background px-2 text-xs";

@@ -11,3 +11,7 @@
 - [x] Agency AI chat with client selector, saved per account
 - [x] AI Home, Marketing/Client/Creative intelligence, Knowledge, Tasks, Communication, Goals, Alerts, History, Settings
 - [x] Nav + floating button; verify signed in
+
+# Roadmap — Brand OS naming cleanup
+- [x] Remove the redundant Brand Portal header button and unify visible labels under Brand OS
+- [x] Verify product switching and desktop/mobile headers

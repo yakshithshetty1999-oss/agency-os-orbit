@@ -64,7 +64,7 @@ export function AgencyActionCard({ action, onChange }: { action: AgencyActionSta
     if (!client) return finish(false, "Choose a client for this message.");
     demo.update("messages", (m) => [{ id: uid("msg"), clientId: client.id, channel, from: a.actor.name, text: body, at: new Date().toISOString().slice(0, 16), status: "Awaiting reply" }, ...m]);
     a.ai.set((s) => ({ drafts: [{ id: aaid("d"), clientId: client.id, title: action.title, body, at: new Date().toISOString(), status: "Posted" }, ...s.drafts] }));
-    finish(true, `Posted to ${client.name}'s Brand Portal messages.`, "Client message posted");
+    finish(true, `Posted to ${client.name}'s Brand OS messages.`, "Client message posted");
   };
   return (
     <div className="rounded-lg border bg-background p-3 text-sm">
@@ -86,7 +86,7 @@ export function AgencyActionCard({ action, onChange }: { action: AgencyActionSta
           <div className="mt-2 space-y-2">
             <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={6} aria-label="Edit client message" />
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" disabled={!body.trim() || !a.features.communication} onClick={() => post("Portal")}><Check />Post to Brand Portal</Button>
+              <Button size="sm" disabled={!body.trim() || !a.features.communication} onClick={() => post("Portal")}><Check />Post to Brand OS</Button>
               <Button size="sm" variant="outline" disabled>Email · connection required</Button>
               <Button size="sm" variant="outline" disabled>WhatsApp · connection required</Button>
               <Button size="sm" variant="ghost" onClick={() => { a.ai.set((s) => ({ drafts: [{ id: aaid("d"), clientId: action.clientId ?? "", title: action.title, body, at: new Date().toISOString(), status: "Draft" }, ...s.drafts] })); toast.success("Saved to Client Communication drafts"); }}>Save draft</Button>

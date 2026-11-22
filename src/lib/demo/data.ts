@@ -215,7 +215,7 @@ export const daily = Array.from({ length: 30 }, (_, i) => {
 
 export const plans = [
   { id: "starter", name: "Starter", price: 1499, clients: 5, team: 3, ai: 200, features: ["Client CRM", "Projects & tasks", "Basic reports", "Meta Ads (1 account)"] },
-  { id: "growth", name: "Growth", price: 3999, clients: 20, team: 10, ai: 1500, features: ["Everything in Starter", "Brand Portal", "Approvals", "Automation (10 workflows)", "Profitability"] },
+  { id: "growth", name: "Growth", price: 3999, clients: 20, team: 10, ai: 1500, features: ["Everything in Starter", "Brand OS", "Approvals", "Automation (10 workflows)", "Profitability"] },
   { id: "ai-pro", name: "AI Pro", price: 9999, clients: 75, team: 30, ai: 10000, features: ["Everything in Growth", "AI Marketing Assistant (5 modes)", "Unlimited automations", "White-label portal", "Priority support"] },
 ];
 

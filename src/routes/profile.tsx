@@ -41,8 +41,8 @@ function Profile() {
         <Panel title="Region & branding"><div className="grid gap-3 sm:grid-cols-2">
           <Field label="Currency"><Pick value={f.currency} onChange={(v) => setF({ ...f, currency: v })} options={["INR", "USD", "AED", "GBP"]} /></Field>
           <Field label="Time zone"><Pick value={f.timezone} onChange={(v) => setF({ ...f, timezone: v })} options={["Asia/Kolkata (IST)", "Asia/Dubai (GST)", "Europe/London (GMT)", "America/New_York (EST)"]} /></Field>
-          <Field label="Portal brand colour"><Pick value={f.brandColor} onChange={(v) => setF({ ...f, brandColor: v })} options={["Teal", "Charcoal", "Indigo", "Amber"]} /></Field>
-          <p className="self-end text-xs text-muted-foreground">Used in the Brand Portal header and shared reports.</p>
+          <Field label="Brand OS colour"><Pick value={f.brandColor} onChange={(v) => setF({ ...f, brandColor: v })} options={["Teal", "Charcoal", "Indigo", "Amber"]} /></Field>
+          <p className="self-end text-xs text-muted-foreground">Used in the Brand OS header and shared reports.</p>
         </div></Panel>
         <Panel title="Notification preferences"><div className="space-y-2">{t("notifyEmail", "Email alerts", "Critical performance and payment alerts")}{t("notifyWhatsapp", "WhatsApp alerts", "Requires WhatsApp Business (not connected)")}{t("notifyDigest", "Daily digest", "8:00 AM summary of tasks and approvals")}</div></Panel>
         <Panel title="Security"><div className="space-y-2">{t("twoFactor", "Two-factor authentication", "Required for all agency users")}{t("sso", "Google Workspace SSO", "Sign in with your company Google account")}

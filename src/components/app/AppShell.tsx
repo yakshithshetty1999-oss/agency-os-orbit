@@ -2,7 +2,7 @@ import { useAgencyAssistant } from "@/lib/agency-assistant/store";
 import { OsSwitcher } from "./OsSwitcher";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, Menu, RotateCcw, Search, ArrowLeftRight, Hexagon } from "lucide-react";
+import { Bell, Menu, RotateCcw, Search, Hexagon } from "lucide-react";
 import { Bot as BotIcon } from "lucide-react";
 import { toast } from "sonner";
 import { agencyNav, brandNav } from "./nav";
@@ -27,8 +27,8 @@ function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => 
       <div className="flex h-14 items-center gap-2 border-b px-4">
         <span className="flex size-7 items-center justify-center rounded-md bg-foreground text-background"><Hexagon className="size-4" /></span>
         <div className="min-w-0 leading-tight">
-          <p className="text-sm font-semibold">Agency OS</p>
-          <p className="truncate text-[11px] text-muted-foreground">{brand ? `${client?.name ?? "Brand"} · Brand Portal` : agency}</p>
+          <p className="text-sm font-semibold">{brand ? "Brand OS" : "Agency OS"}</p>
+          <p className="truncate text-[11px] text-muted-foreground">{brand ? client?.name ?? "Brand" : agency}</p>
         </div>
       </div>
       <nav className="flex-1 space-y-5 overflow-y-auto px-2 py-4">
@@ -87,9 +87,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
               </Select>
             )}
-            <Button variant="outline" size="sm" className="h-8" onClick={() => navigate({ to: brand ? "/" : "/brand" })}>
-              <ArrowLeftRight className="size-3.5" /><span className="hidden sm:inline">{brand ? "Agency view" : "Brand Portal"}</span>
-            </Button>
             {!brand && (
               <Popover>
                 <PopoverTrigger asChild>

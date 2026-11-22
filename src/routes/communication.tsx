@@ -29,13 +29,13 @@ function Comms() {
   const send = () => {
     if (!text.trim()) return;
     s.update("messages", (l) => [...l.map((m) => (m.clientId === client && m.status === "Awaiting reply" ? { ...m, status: "Replied" as const } : m)), { id: uid("ms"), clientId: client, channel, from: "Yakshith Shetty", text: text.trim(), at: new Date().toISOString().slice(0, 16), status: "Closed" }]);
-    setText(""); toast.success(channel === "Portal" ? "Message posted to the brand portal" : `Logged as ${channel} (demo — not actually sent)`);
+    setText(""); toast.success(channel === "Portal" ? "Message posted to Brand OS" : `Logged as ${channel} (demo — not actually sent)`);
   };
   return (
     <>
       <PageHeader title="Communication Hub" description="One timeline for every client conversation." />
       <div className="mb-4 flex flex-wrap gap-2 rounded-lg border border-dashed bg-card p-3 text-xs text-muted-foreground"><span className="font-medium text-foreground">Channel status:</span>
-        <span className="flex items-center gap-1"><Mail className="size-3" />Gmail <StatusBadge status="Not connected" /></span><span className="flex items-center gap-1"><MessageCircle className="size-3" />WhatsApp Business <StatusBadge status="Not connected" /></span><span className="flex items-center gap-1"><Globe className="size-3" />Brand Portal <StatusBadge status="Connected (demo)" /></span>
+        <span className="flex items-center gap-1"><Mail className="size-3" />Gmail <StatusBadge status="Not connected" /></span><span className="flex items-center gap-1"><MessageCircle className="size-3" />WhatsApp Business <StatusBadge status="Not connected" /></span><span className="flex items-center gap-1"><Globe className="size-3" />Brand OS <StatusBadge status="Connected (demo)" /></span>
         <span>· Email & WhatsApp entries below are sample logs.</span></div>
       <div className="grid gap-4 lg:grid-cols-[240px_1fr_280px]">
         <Panel title="Conversations" bodyClass="p-0">{s.clients.map((c) => { const last = s.messages.filter((m) => m.clientId === c.id).sort((a, b) => b.at.localeCompare(a.at))[0]; const waiting = s.messages.some((m) => m.clientId === c.id && m.status === "Awaiting reply"); return (

@@ -110,7 +110,7 @@ function Profile() {
           {!invs.length && <div className="p-4"><EmptyState title="No invoices" hint="Create an invoice from Invoices & Payments." /></div>}
         </Panel></TabsContent>
 
-        <TabsContent value="Notes" className="mt-4"><Panel title={<span className="flex items-center gap-1.5"><Lock className="size-3.5" />Internal notes</span>} description="Visible to agency team only — never shown in the Brand Portal.">
+        <TabsContent value="Notes" className="mt-4"><Panel title={<span className="flex items-center gap-1.5"><Lock className="size-3.5" />Internal notes</span>} description="Visible to agency team only — never shown in Brand OS.">
           <ul className="space-y-2">{c.notes.map((n, i) => <li key={i} className="rounded-md bg-secondary px-3 py-2 text-sm">{n}</li>)}</ul>
           <div className="mt-3 flex flex-col gap-2"><Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add an internal note…" />
             <Button size="sm" className="self-end" disabled={!note.trim()} onClick={() => { s.update("clients", (l) => l.map((x) => (x.id === c.id ? { ...x, notes: [...x.notes, `${note.trim()} — ${fmtDate(TODAY)}`] } : x))); setNote(""); toast.success("Note added"); }}>Add note</Button></div>
