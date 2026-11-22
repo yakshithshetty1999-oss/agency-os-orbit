@@ -178,10 +178,10 @@ function BrandShellContent({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <div className="shrink-0 border-t p-3">
-        <div className={cn("flex items-center gap-2", mini && "justify-center")}>
+        <div className={cn("flex items-center gap-2", mini && "flex-col justify-center")}>
           <Avatar name={account.profile?.display_name || b.workspace.profile.contact} />
           {!mini && (
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold">
                 {account.profile?.display_name || b.workspace.profile.contact}
               </p>
@@ -190,6 +190,15 @@ function BrandShellContent({ children }: { children: ReactNode }) {
               </p>
             </div>
           )}
+          <button
+            type="button"
+            className="hidden shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground lg:inline-flex"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            {collapsed ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}
+          </button>
         </div>
       </div>
     </div>
@@ -227,15 +236,6 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             onClick={() => setMobile(true)}
           >
             <Menu />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden lg:inline-flex"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            onClick={() => setCollapsed(!collapsed)}
-          >
-            {collapsed ? <ChevronsRight /> : <ChevronsLeft />}
           </Button>
           <Button variant="ghost" size="sm" className="h-8 shrink-0 gap-1.5 px-2" aria-label="Home" title="Home" asChild>
             <Link to="/brand/dashboard"><Home className="size-4" /><span className="hidden sm:inline">Home</span></Link>
