@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
-import { Bot, Mic, Paperclip, Plus, Search, Send, Trash2, BookOpen, Database } from "lucide-react";
+import { Bot, Mic, Paperclip, Plus, Search, Send, Trash2, BookOpen, Database, Square, Volume2, Loader2, X } from "lucide-react";
+import { useBrandVoice } from "./useBrandVoice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -108,6 +109,7 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const voice = useBrandVoice((t) => { setInput((v) => (v ? v + " " : "") + t); inputRef.current?.focus(); });
   const sentQ = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -209,6 +211,7 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
                     <div className={cn("assistant-md text-sm", meta.error && "text-destructive")}><ReactMarkdown>{m.content}</ReactMarkdown></div>
                     {!!meta.sources?.length && <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><BookOpen className="size-3" />Sources: {meta.sources.join(", ")}</p>}
                     {meta.dataNote && <p className="text-[11px] text-muted-foreground">{meta.dataNote}</p>}
+                    {!meta.error && <Button type="button" variant="ghost" size="sm" className="h-6 px-1.5 text-[11px] text-muted-foreground" aria-label="Read aloud" onClick={() => void voice.speak(m.id, m.content)}>{voice.loadingId === m.id ? <Loader2 className="size-3 animate-spin" /> : voice.playing === m.id ? <Square className="size-3" /> : <Volume2 className="size-3" />}{voice.playing === m.id ? "Stop" : "Listen"}</Button>}
                     {meta.actions?.map((x, i) => <ActionCard key={i} action={x} onChange={(n) => void setAction(m, i, n)} />)}
                   </div>
                 </div>
@@ -222,7 +225,9 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
             <div className="flex items-center gap-1">
               <input ref={fileRef} type="file" hidden accept=".txt,.md,.csv,.json,.pdf,.docx" onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }} />
               <Button type="button" variant="ghost" size="icon" aria-label="Attach a file to your knowledge base" onClick={() => fileRef.current?.click()}><Paperclip /></Button>
-              <Tooltip><TooltipTrigger asChild><span><Button type="button" variant="ghost" size="icon" disabled aria-label="Voice input (coming soon)"><Mic /></Button></span></TooltipTrigger><TooltipContent>Voice input — coming soon</TooltipContent></Tooltip>
+              {voice.stage === "recording" ? <><Button type="button" variant="destructive" size="sm" aria-label="Stop recording" onClick={() => void voice.stop()}><Square />Stop {Math.floor(voice.secs / 60)}:{String(voice.secs % 60).padStart(2, "0")}</Button><Button type="button" variant="ghost" size="icon" aria-label="Cancel recording" onClick={voice.cancel}><X /></Button></>
+                : voice.stage === "processing" ? <span className="flex items-center gap-1 px-2 text-xs text-muted-foreground"><Loader2 className="size-3 animate-spin" />Transcribing…</span>
+                : <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label="Voice input" disabled={busy || !thread} onClick={() => void voice.start()}><Mic /></Button></TooltipTrigger><TooltipContent>Speak your message — you can edit it before sending</TooltipContent></Tooltip>}
               <Button type="submit" size="sm" className="ml-auto" disabled={busy || !input.trim() || !thread}><Send />Send</Button>
             </div>
           </form>

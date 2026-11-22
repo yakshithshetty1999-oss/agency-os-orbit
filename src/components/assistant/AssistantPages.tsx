@@ -398,8 +398,8 @@ export function AssistantSettingsPage() {
           <label className="mt-3 flex items-start gap-2 text-xs"><Switch checked={st.consent} onCheckedChange={(v) => set({ consent: v })} aria-label="Consent to external notifications" />I agree to receive WhatsApp messages and calls about this workspace once those services are connected. No messages are sent today.</label>
           <p className="mt-3 text-xs text-muted-foreground">Delivery history: no external notifications have been sent. <Link to="/brand/settings/integrations" className="text-primary underline">Connect services</Link></p>
         </Block>
-        <Block title="Voice assistant" subtitle="Coming soon">
-          <div className="flex items-start gap-3 text-sm"><Mic className="mt-0.5 size-4 text-muted-foreground" /><p className="text-muted-foreground">Voice commands and spoken answers aren't connected yet. When enabled, voice uses the same sign-in, permissions and confirmation rules as text — voice alone will never authorise financial or campaign changes.</p></div>
+        <Block title="Voice assistant" subtitle="Available in chat">
+          <div className="flex items-start gap-3 text-sm"><Mic className="mt-0.5 size-4 text-muted-foreground" /><p className="text-muted-foreground">Tap the microphone in the chat to speak your message — it's transcribed so you can check it before sending. Tap Listen under any answer to hear it read aloud. Voice uses the same sign-in, permissions and confirmation rules as text — voice alone never authorises financial or campaign changes.</p></div>
         </Block>
         <Block title="Privacy & isolation">
           <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground"><li>Conversations are saved to your account and only you can read them.</li><li>The assistant only receives data your role can see in this workspace; finance data is excluded for roles without finance access.</li><li>Agencies never see your knowledge base, memory or assistant conversations.</li><li>Tasks, goals, documents and settings in this demo are stored in this browser per workspace.</li></ul>
