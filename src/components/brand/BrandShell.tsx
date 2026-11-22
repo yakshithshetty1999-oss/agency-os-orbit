@@ -11,6 +11,7 @@ import {
   ChevronsRight,
   CircleHelp,
   Hexagon,
+  Home,
   Menu,
   Search,
   ArrowLeftRight,
@@ -236,6 +237,9 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             onClick={() => setCollapsed(!collapsed)}
           >
             {collapsed ? <ChevronsRight /> : <ChevronsLeft />}
+          </Button>
+          <Button variant="ghost" size="sm" className="h-8 shrink-0 gap-1.5 px-2" aria-label="Home" title="Home" asChild>
+            <Link to="/brand/dashboard"><Home className="size-4" /><span className="hidden sm:inline">Home</span></Link>
           </Button>
           <div className="hidden min-w-0 items-center gap-2 text-xs text-muted-foreground md:flex">
             <span>Workspace</span>

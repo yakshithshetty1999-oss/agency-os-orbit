@@ -3,7 +3,7 @@ import { OsSwitcher } from "./OsSwitcher";
 import { ActivityTracker } from "@/components/team/ActivityTracker";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, Menu, RotateCcw, Search, Hexagon } from "lucide-react";
+import { Bell, Home, Menu, RotateCcw, Search, Hexagon } from "lucide-react";
 import { Bot as BotIcon } from "lucide-react";
 import { toast } from "sonner";
 import { agencyNav, brandNav } from "./nav";
@@ -78,6 +78,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur md:px-6">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobile(true)} aria-label="Open navigation"><Menu className="size-4" /></Button>
+          <Button variant="ghost" size="sm" className="h-8 shrink-0 gap-1.5 px-2" aria-label="Home" title="Home" asChild>
+            <Link to="/"><Home className="size-4" /><span className="hidden sm:inline">Home</span></Link>
+          </Button>
           <button onClick={() => setCmd(true)} className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border bg-card px-2.5 text-sm text-muted-foreground hover:bg-secondary md:max-w-sm">
             <Search className="size-3.5 shrink-0" /><span className="truncate">Search pages & clients…</span><kbd className="ml-auto hidden font-mono text-[10px] sm:inline">⌘K</kbd>
           </button>
