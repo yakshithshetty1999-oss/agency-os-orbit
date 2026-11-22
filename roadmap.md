@@ -44,6 +44,8 @@
 - [x] Restore visible labelled demo entries in Agency OS All Logs and verify the page
 - [x] Remove the Workspace Brand OS header text and verify the product switcher remains
 - [x] Change red Agency OS sidebar category names to normal light/dark menu text
+- [x] Include Communication Hub messages in Agency OS and Brand OS All Logs with a Message filter
+- [x] Auto-refresh Agency OS All Logs so new announcements appear without manual refresh
 
 # Roadmap — My Marketing Workspace
 - [x] Build role-based workspace, reporting centre, insights and review screens under /my-marketing

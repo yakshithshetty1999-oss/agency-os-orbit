@@ -34,9 +34,9 @@ export function AllLogsPage() {
   const agencyId = team.data?.agency.id;
   const manager = team.can("team.manage");
 
-  const load = async () => {
+  const load = async (silent = false) => {
     if (!agencyId) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setLoadError(null);
     const [activity, messages] = await Promise.all([
       supabase.from("agency_activity_log").select("*").eq("agency_id", agencyId).order("created_at", { ascending: false }).limit(500),
@@ -46,9 +46,18 @@ export function AllLogsPage() {
     setTeamMessages(messages.data ?? []);
     setLoadError(activity.error?.message ?? messages.error?.message ?? null);
     setLoadedAgency(agencyId);
-    setLoading(false);
+    if (!silent) setLoading(false);
   };
-  useEffect(() => { void load(); }, [agencyId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    void load();
+    const refresh = () => { if (document.visibilityState === "visible") void load(true); };
+    const interval = window.setInterval(refresh, 10_000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [agencyId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loaded = loadedAgency === agencyId;
   const usingDemo = loaded && !loadError && logs.length === 0;
@@ -82,7 +91,7 @@ export function AllLogsPage() {
   return (
     <div className="space-y-4">
       <PageHeader demo={usingDemo || communication.length > 0} title="All Logs" description={manager ? "Views, clicks, changes, team messages and client communication across your agency." : "Your activity, accessible team conversations and client communication."}
-        actions={<Button size="sm" variant="outline" onClick={() => void load()}>{loading ? "Refreshing…" : "Refresh"}</Button>} />
+        actions={<div className="flex flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">Updates every 10 sec</span><Button size="sm" variant="outline" onClick={() => void load()}>{loading ? "Refreshing…" : "Refresh"}</Button></div>} />
       {usingDemo && <p className="rounded-md border border-dashed border-warning/60 bg-warning/10 px-3 py-2 text-xs text-muted-foreground">Sample activity is shown because this agency has no saved activity logs yet. Your real views and clicks will replace those samples automatically.</p>}
       {communication.length > 0 && <p className="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">Communication Hub entries are demo messages. Email and WhatsApp are not connected; nothing was sent externally.</p>}
       <div className="flex flex-wrap gap-2">
