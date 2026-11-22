@@ -69,7 +69,6 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
   ] },
   { label: "Advertising Performance", items: [
     I("Performance Dashboard", "/brand/marketing/performance", Gauge, "marketing"),
-    I("Performance Intelligence", "/brand/ai-assistant/intelligence", Sparkles, "ai"),
     I("Marketing Forecasts", "/brand/ai/forecasts", TrendingUp, "ai"),
   ] },
   { label: "Creative & Content Studio", items: [SOON("Creative & Content Studio", Palette, "marketing")] },
@@ -96,13 +95,9 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
     I("WhatsApp", "/brand/communication/whatsapp", MessagesSquare, "collaboration"),
     I("Activity Timeline", "/brand/communication/activity", History, "collaboration"),
   ] },
-  { label: "AI Assistant", items: [
+  { label: "AI Intelligence", items: [
     I("AI Brand Assistant", "/brand/ai-assistant/chat", MessageSquareText, "ai"),
-    I("Assistant Home", "/brand/ai-assistant", Bot, "ai"),
-    I("Tasks & Workflows", "/brand/ai-assistant/tasks", ListTodo, "ai"),
-    I("Alerts & Monitoring", "/brand/ai-assistant/alerts", Siren, "ai"),
-    I("Assistant History", "/brand/ai-assistant/history", ScrollText, "ai"),
-    I("Assistant Settings", "/brand/ai-assistant/settings", SlidersHorizontal, "ai"),
+    I("AI Assistant Intelligence", "/brand/ai-assistant/intelligence", Sparkles, "ai"),
   ] },
   { label: "Budget & Expenses", items: [
     I("Marketing Budget", "/brand/marketing/budget", Wallet, "finance"),
