@@ -9,6 +9,10 @@ describe("product navigation separation", () => {
   it("Brand OS menu contains only Brand OS pages", () => expect(brandItems.filter((i) => !i.soon).every((i) => i.to.startsWith("/brand/"))).toBe(true));
   it("agency knowledge library is never in Brand OS", () => expect(brandItems.some((i) => i.to === "/assistant/knowledge")).toBe(false));
   it("has the 16 requested sections in each product", () => { expect(agencyNav).toHaveLength(16); expect(brandNavigation).toHaveLength(16); });
+  it("places Client Communication immediately after Clients & Brands", () => {
+    const labels = agencyNav.map((g) => g.label);
+    expect(labels.indexOf("Client Communication")).toBe(labels.indexOf("Clients & Brands") + 1);
+  });
 });
 describe("direct URL access", () => {
   it("Finance Manager cannot open campaigns by URL", () => expect(can("Finance Manager", brandRoutePermission("/brand/marketing/campaigns")!)).toBe(false));

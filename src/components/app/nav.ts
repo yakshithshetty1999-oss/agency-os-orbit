@@ -9,6 +9,11 @@ export interface NavItem { title: string; to: string; icon: LucideIcon; soon?: b
 export const agencyNav: { label: string; items: NavItem[] }[] = [
   { label: "Dashboard", items: [{ title: "Agency Dashboard", to: "/", icon: LayoutDashboard }, { title: "My Workspace", to: "/workspace", icon: UserCircle, isNew: true }, { title: "Team Dashboard", to: "/team-dashboard", icon: Gauge, isNew: true }] },
   { label: "Clients & Brands", items: [{ title: "All Clients & Brands", to: "/clients", icon: Building2 }] },
+  { label: "Client Communication", items: [
+    { title: "Communication Hub", to: "/communication", icon: MessagesSquare },
+    { title: "Client Approvals", to: "/approvals", icon: CheckCircle2 },
+    { title: "Message Drafts", to: "/assistant/communication", icon: Send },
+  ] },
   { label: "CRM & Leads", items: [
     { title: "Leads", to: "/leads", icon: UserPlus },
     { title: "Contacts", to: "/contacts", icon: Contact },
@@ -33,11 +38,6 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
     { title: "Meetings & Calendar", to: "/meetings", icon: CalendarDays },
     { title: "Reminders & Alerts", to: "/alerts", icon: Bell },
     { title: "Goals & Milestones", to: "/assistant/goals", icon: Target },
-  ] },
-  { label: "Client Communication", items: [
-    { title: "Communication Hub", to: "/communication", icon: MessagesSquare },
-    { title: "Client Approvals", to: "/approvals", icon: CheckCircle2 },
-    { title: "Message Drafts", to: "/assistant/communication", icon: Send },
   ] },
   { label: "Documents & Reports", items: [{ title: "Client Reports", to: "/reports", icon: FileText }] },
   { label: "Agency Knowledge Base", items: [{ title: "Knowledge Library", to: "/assistant/knowledge", icon: BookOpen }] },
