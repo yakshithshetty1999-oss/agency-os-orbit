@@ -1,7 +1,10 @@
 import type { Tables } from "@/integrations/supabase/types";
+import type { Client, Message } from "@/lib/demo/data";
 
 export type ActivityLog = Tables<"agency_activity_log">;
+export type AllLogEntry = ActivityLog & { actorName?: string; demo?: boolean };
 type Member = Pick<Tables<"agency_members">, "user_id">;
+type NamedMember = Pick<Tables<"agency_members">, "user_id" | "display_name">;
 type SampleEntry = Pick<ActivityLog, "action" | "target" | "detail" | "path">;
 
 const SAMPLE_ACTIVITY: SampleEntry[] = [
@@ -48,4 +51,59 @@ export function makeDemoActivityLogs(
 
 export function activitySource(realLogs: ActivityLog[], sampleLogs: ActivityLog[], allowSamples: boolean): ActivityLog[] {
   return allowSamples && realLogs.length === 0 ? sampleLogs : realLogs;
+}
+
+/** RLS already limits these messages to tasks, projects and announcements the member may access. */
+export function makeTeamMessageLogs(
+  messages: Tables<"team_messages">[],
+  tasks: Pick<Tables<"team_tasks">, "id" | "title">[],
+  projects: Pick<Tables<"team_projects">, "id" | "name">[],
+): AllLogEntry[] {
+  return messages.map((message) => {
+    const task = message.task_id ? tasks.find((item) => item.id === message.task_id) : undefined;
+    const project = message.project_id ? projects.find((item) => item.id === message.project_id) : undefined;
+    const target = message.kind === "announcement"
+      ? `Team announcement${message.title ? `: ${message.title}` : ""}`
+      : message.task_id
+        ? `Task message · ${task?.title ?? "Linked task"}`
+        : message.project_id
+          ? `Project message · ${project?.name ?? "Linked project"}`
+          : `Team message${message.title ? ` · ${message.title}` : ""}`;
+    const path = message.task_id ? "/team-tasks" : message.project_id ? "/team-projects" : "/workspace";
+    return {
+      id: `team-message-${message.id}`,
+      agency_id: message.agency_id,
+      actor_id: message.author_id,
+      action: "message",
+      target,
+      detail: message.body,
+      path,
+      created_at: message.created_at,
+    };
+  });
+}
+
+/** Communication Hub remains local demo data, including messages added by the user. */
+export function makeCommunicationLogs(
+  agencyId: string,
+  messages: Message[],
+  clients: Pick<Client, "id" | "name">[],
+  members: NamedMember[],
+): AllLogEntry[] {
+  return messages.map((message) => {
+    const client = clients.find((item) => item.id === message.clientId);
+    const actor = members.find((member) => member.display_name === message.from);
+    return {
+      id: `communication-${message.id}`,
+      agency_id: agencyId,
+      actor_id: actor?.user_id ?? null,
+      actorName: message.from,
+      action: "message",
+      target: `${message.channel} · ${client?.name ?? "Client communication"}`,
+      detail: `${message.text} · Status: ${message.status}`,
+      path: "/communication",
+      created_at: message.at,
+      demo: true,
+    };
+  });
 }

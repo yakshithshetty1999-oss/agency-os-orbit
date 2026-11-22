@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { Agency, Message } from "./model";
 
-export type BrandLogAction = "viewed" | "clicked" | "changed" | "created" | "deleted";
+export type BrandLogAction = "viewed" | "clicked" | "changed" | "created" | "deleted" | "message";
 export interface BrandLog {
   id: string;
   workspaceId: string;
@@ -32,6 +33,28 @@ const seed = (workspaceId: string): BrandLog[] =>
   ] as const).map(([m, actor, role, action, detail, path], i) => ({
     id: `seed-${workspaceId}-${i}`, workspaceId, at: ago(m), actor, role, action, detail, path, demo: true,
   }));
+
+/** Adds the actual active-workspace conversation history without exposing another workspace. */
+export function makeBrandMessageLogs(
+  workspaceId: string,
+  messages: Message[],
+  agencies: Pick<Agency, "id" | "name">[],
+): BrandLog[] {
+  return messages.map((message) => {
+    const agency = agencies.find((item) => item.id === message.agencyId);
+    return {
+      id: `message-${workspaceId}-${message.id}`,
+      workspaceId,
+      at: message.at,
+      actor: message.author,
+      role: "Conversation",
+      action: "message",
+      detail: `${agency?.name ?? "Agency conversation"} · ${message.text}`,
+      path: "/brand/communication/messages",
+      demo: true,
+    };
+  });
+}
 
 interface LogStore {
   logs: BrandLog[];
