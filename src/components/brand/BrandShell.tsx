@@ -6,7 +6,6 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
   ChevronDown,
-  ChevronRight,
   ChevronsLeft,
   ChevronsRight,
   CircleHelp,
@@ -74,7 +73,6 @@ function BrandShellContent({ children }: { children: ReactNode }) {
   const nav = brandNavigation
     .map((g) => ({ ...g, items: g.items.filter((i) => can(b.role, i.permission)) }))
     .filter((g) => g.items.length);
-  const current = brandNavigation.flatMap((g) => g.items).find((i) => i.to === path);
   const sidebar = (mini: boolean) => (
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center gap-2.5 border-b px-4">
@@ -242,11 +240,6 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           <Button variant="ghost" size="sm" className="h-8 shrink-0 gap-1.5 px-2" aria-label="Home" title="Home" asChild>
             <Link to="/brand/dashboard"><Home className="size-4" /><span className="hidden sm:inline">Home</span></Link>
           </Button>
-          <div className="hidden min-w-0 items-center gap-2 text-xs text-muted-foreground md:flex">
-            <span>Workspace</span>
-            <ChevronRight className="size-3" />
-            <span className="truncate text-foreground">{current?.title ?? "Brand OS"}</span>
-          </div>
           <Button
             variant="outline"
             size="sm"

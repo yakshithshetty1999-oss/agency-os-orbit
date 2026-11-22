@@ -8,14 +8,14 @@ import { EmptyState } from "@/components/app/ui-bits";
 import { supabase } from "@/integrations/supabase/client";
 import type { Team } from "./useTeam";
 
-/** Red "NEW" marker so the user can find everything added in this update. */
+/** Neutral "NEW" marker for page and task headers. */
 export function NewMark({ className = "" }: { className?: string }) {
-  return <span className={`rounded border border-new px-1 text-[9px] font-semibold uppercase tracking-wider text-new ${className}`}>New</span>;
+  return <span className={`rounded border px-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground ${className}`}>New</span>;
 }
 export function NewHeader({ title, description, actions }: { title: string; description: string; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-l-4 border-new pl-3">
-      <div><h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-new">{title}<NewMark /></h1><p className="mt-1 max-w-3xl text-sm text-muted-foreground">{description}</p></div>
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-l-4 pl-3">
+      <div><h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">{title}<NewMark /></h1><p className="mt-1 max-w-3xl text-sm text-muted-foreground">{description}</p></div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );

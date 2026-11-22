@@ -38,3 +38,8 @@
 - [x] Audit dashboard and category controls for inactive or missing data destinations
 - [x] Connect cards and record options to scoped data views without changing permissions
 - [x] Verify Brand OS interactions on desktop and mobile
+
+# Roadmap — Current fixes
+- [x] Remove red from Agency OS page headers only
+- [x] Restore visible labelled demo entries in Agency OS All Logs and verify the page
+- [x] Remove the Workspace Brand OS header text and verify the product switcher remains
