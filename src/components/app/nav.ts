@@ -1,13 +1,22 @@
 import { UserPlus, UserCircle, UserCog, FolderKanban, Activity, Upload,
   LayoutDashboard, Building2, Users, KanbanSquare, LineChart, Megaphone, ClipboardCheck, FileText,
   MessagesSquare, CheckCircle2, CalendarDays, Bell, IndianRupee, Receipt, Sparkles, Workflow,
-  Plug, ShieldCheck, Settings, CreditCard, FolderOpen, Bot, MessageSquareText, Gauge, Contact, Palette, BookOpen, ListTodo, Send, Target, Siren, ScrollText, SlidersHorizontal, type LucideIcon,
+  Plug, ShieldCheck, Settings, CreditCard, FolderOpen, Bot, MessageSquareText, Gauge, Contact, Palette, BookOpen, ListTodo, Send, Target, Siren, ScrollText, SlidersHorizontal,
+  Briefcase, FileBarChart2, Lightbulb, type LucideIcon,
 } from "lucide-react";
 
 export interface NavItem { title: string; to: string; icon: LucideIcon; soon?: boolean; isNew?: boolean }
 /** Agency OS navigation only — never rendered inside Brand OS (see src/lib/brand/nav.ts). */
 export const agencyNav: { label: string; items: NavItem[] }[] = [
-  { label: "Dashboard", items: [{ title: "Agency Dashboard", to: "/", icon: LayoutDashboard }, { title: "My Workspace", to: "/workspace", icon: UserCircle, isNew: true }, { title: "Team Dashboard", to: "/team-dashboard", icon: Gauge, isNew: true }] },
+  { label: "Dashboard", items: [
+    { title: "Agency Dashboard", to: "/", icon: LayoutDashboard },
+    { title: "My Workspace", to: "/workspace", icon: UserCircle, isNew: true },
+    { title: "My Marketing Workspace", to: "/my-marketing", icon: Briefcase, isNew: true },
+    { title: "Marketing Reporting Centre", to: "/my-marketing/reports", icon: FileBarChart2, isNew: true },
+    { title: "Insights & Recommendations", to: "/my-marketing/insights", icon: Lightbulb, isNew: true },
+    { title: "Report Reviews", to: "/my-marketing/reviews", icon: ClipboardCheck, isNew: true },
+    { title: "Team Dashboard", to: "/team-dashboard", icon: Gauge, isNew: true },
+  ] },
   { label: "Clients & Brands", items: [{ title: "All Clients & Brands", to: "/clients", icon: Building2 }] },
   { label: "Client Communication", items: [
     { title: "Communication Hub", to: "/communication", icon: MessagesSquare },

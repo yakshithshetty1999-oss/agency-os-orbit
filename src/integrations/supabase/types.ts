@@ -764,6 +764,168 @@ export type Database = {
         }
         Relationships: []
       }
+      marketing_insights: {
+        Row: {
+          agency_id: string
+          attachment: string
+          campaign: string
+          channel: string
+          client_id: string
+          created_at: string
+          created_by: string
+          evidence: string
+          expected_outcome: string
+          feedback: string
+          id: string
+          kpi_affected: string
+          observation: string
+          priority: string
+          recommendation: string
+          reviewer_id: string | null
+          status: string
+          task_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          agency_id: string
+          attachment?: string
+          campaign?: string
+          channel?: string
+          client_id: string
+          created_at?: string
+          created_by: string
+          evidence?: string
+          expected_outcome?: string
+          feedback?: string
+          id?: string
+          kpi_affected?: string
+          observation: string
+          priority?: string
+          recommendation: string
+          reviewer_id?: string | null
+          status?: string
+          task_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agency_id?: string
+          attachment?: string
+          campaign?: string
+          channel?: string
+          client_id?: string
+          created_at?: string
+          created_by?: string
+          evidence?: string
+          expected_outcome?: string
+          feedback?: string
+          id?: string
+          kpi_affected?: string
+          observation?: string
+          priority?: string
+          recommendation?: string
+          reviewer_id?: string | null
+          status?: string
+          task_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_insights_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_insights_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "team_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_report_submissions: {
+        Row: {
+          agency_id: string
+          client_id: string
+          created_at: string
+          created_by: string
+          feedback: string
+          id: string
+          metrics: Json
+          period_from: string | null
+          period_to: string | null
+          platform: string
+          reviewer_id: string | null
+          shared_at: string | null
+          shared_by: string | null
+          shared_with_brand: boolean
+          status: string
+          summary: string
+          task_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          agency_id: string
+          client_id: string
+          created_at?: string
+          created_by: string
+          feedback?: string
+          id?: string
+          metrics?: Json
+          period_from?: string | null
+          period_to?: string | null
+          platform?: string
+          reviewer_id?: string | null
+          shared_at?: string | null
+          shared_by?: string | null
+          shared_with_brand?: boolean
+          status?: string
+          summary?: string
+          task_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          agency_id?: string
+          client_id?: string
+          created_at?: string
+          created_by?: string
+          feedback?: string
+          id?: string
+          metrics?: Json
+          period_from?: string | null
+          period_to?: string | null
+          platform?: string
+          reviewer_id?: string | null
+          shared_at?: string | null
+          shared_by?: string | null
+          shared_with_brand?: boolean
+          status?: string
+          summary?: string
+          task_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_report_submissions_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketing_report_submissions_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "team_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string
@@ -1202,6 +1364,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      marketing_can_review: { Args: { _agency: string }; Returns: boolean }
+      marketing_can_see_client: {
+        Args: { _agency: string; _client: string }
+        Returns: boolean
+      }
+      marketing_can_share: { Args: { _agency: string }; Returns: boolean }
       match_kb_chunks: {
         Args: {
           match_count?: number

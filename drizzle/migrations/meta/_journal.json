@@ -85,6 +85,20 @@
       "when": 1795381123740,
       "tag": "0011_agency_activity_log",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795387895557,
+      "tag": "0012_0012_my_marketing_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795388289201,
+      "tag": "0013_harden_marketing_workflow",
+      "breakpoints": true
     }
   ]
 }

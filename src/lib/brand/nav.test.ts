@@ -13,6 +13,12 @@ describe("product navigation separation", () => {
     const labels = agencyNav.map((g) => g.label);
     expect(labels.indexOf("Client Communication")).toBe(labels.indexOf("Clients & Brands") + 1);
   });
+  it("links every My Marketing Workspace page from the Agency menu", () => {
+    for (const p of ["/my-marketing", "/my-marketing/reports", "/my-marketing/insights", "/my-marketing/reviews"]) {
+      expect(agencyPaths).toContain(p);
+    }
+    expect(agencyNav.flatMap((g) => g.items).filter((i) => i.to.startsWith("/my-marketing")).every((i) => i.isNew)).toBe(true);
+  });
   it("places Brand OS Communication immediately after Approvals & Requests", () => {
     const labels = brandNavigation.map((g) => g.label);
     expect(labels.indexOf("Communication")).toBe(labels.indexOf("Approvals & Requests") + 1);

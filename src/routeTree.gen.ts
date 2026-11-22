@@ -77,6 +77,10 @@ import { Route as ClientsIndexRouteImport } from './routes/clients/index'
 import { Route as ClientsClientIdRouteImport } from './routes/clients/$clientId'
 import { Route as ImportsIndexRouteImport } from './routes/imports/index'
 import { Route as ImportsNewRouteImport } from './routes/imports/new'
+import { Route as MyMarketingIndexRouteImport } from './routes/my-marketing/index'
+import { Route as MyMarketingInsightsRouteImport } from './routes/my-marketing/insights'
+import { Route as MyMarketingReportsRouteImport } from './routes/my-marketing/reports'
+import { Route as MyMarketingReviewsRouteImport } from './routes/my-marketing/reviews'
 import { Route as AssistantChatIndexRouteImport } from './routes/assistant/chat/index'
 import { Route as AssistantChatThreadIdRouteImport } from './routes/assistant/chat/$threadId'
 import { Route as BrandAgenciesIndexRouteImport } from './routes/brand/agencies/index'
@@ -458,6 +462,26 @@ const ImportsNewRoute = ImportsNewRouteImport.update({
   path: '/imports/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyMarketingIndexRoute = MyMarketingIndexRouteImport.update({
+  id: '/my-marketing/',
+  path: '/my-marketing/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyMarketingInsightsRoute = MyMarketingInsightsRouteImport.update({
+  id: '/my-marketing/insights',
+  path: '/my-marketing/insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyMarketingReportsRoute = MyMarketingReportsRouteImport.update({
+  id: '/my-marketing/reports',
+  path: '/my-marketing/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyMarketingReviewsRoute = MyMarketingReviewsRouteImport.update({
+  id: '/my-marketing/reviews',
+  path: '/my-marketing/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AssistantChatIndexRoute = AssistantChatIndexRouteImport.update({
   id: '/assistant/chat/',
   path: '/assistant/chat/',
@@ -736,10 +760,14 @@ export interface FileRoutesByFullPath {
   '/brand/settings': typeof BrandSettingsRouteWithChildren
   '/clients/$clientId': typeof ClientsClientIdRoute
   '/imports/new': typeof ImportsNewRoute
+  '/my-marketing/insights': typeof MyMarketingInsightsRoute
+  '/my-marketing/reports': typeof MyMarketingReportsRoute
+  '/my-marketing/reviews': typeof MyMarketingReviewsRoute
   '/assistant/': typeof AssistantIndexRoute
   '/brand/': typeof BrandIndexRoute
   '/clients/': typeof ClientsIndexRoute
   '/imports/': typeof ImportsIndexRoute
+  '/my-marketing/': typeof MyMarketingIndexRoute
   '/assistant/chat/$threadId': typeof AssistantChatThreadIdRoute
   '/brand/agencies/$agencyId': typeof BrandAgenciesAgencyIdRoute
   '/brand/ai-assistant/alerts': typeof BrandAiAssistantAlertsRoute
@@ -844,10 +872,14 @@ export interface FileRoutesByTo {
   '/brand/reset-password': typeof BrandResetPasswordRoute
   '/clients/$clientId': typeof ClientsClientIdRoute
   '/imports/new': typeof ImportsNewRoute
+  '/my-marketing/insights': typeof MyMarketingInsightsRoute
+  '/my-marketing/reports': typeof MyMarketingReportsRoute
+  '/my-marketing/reviews': typeof MyMarketingReviewsRoute
   '/assistant': typeof AssistantIndexRoute
   '/brand': typeof BrandIndexRoute
   '/clients': typeof ClientsIndexRoute
   '/imports': typeof ImportsIndexRoute
+  '/my-marketing': typeof MyMarketingIndexRoute
   '/assistant/chat/$threadId': typeof AssistantChatThreadIdRoute
   '/brand/agencies/$agencyId': typeof BrandAgenciesAgencyIdRoute
   '/brand/ai-assistant/alerts': typeof BrandAiAssistantAlertsRoute
@@ -955,10 +987,14 @@ export interface FileRoutesById {
   '/brand/settings': typeof BrandSettingsRouteWithChildren
   '/clients/$clientId': typeof ClientsClientIdRoute
   '/imports/new': typeof ImportsNewRoute
+  '/my-marketing/insights': typeof MyMarketingInsightsRoute
+  '/my-marketing/reports': typeof MyMarketingReportsRoute
+  '/my-marketing/reviews': typeof MyMarketingReviewsRoute
   '/assistant/': typeof AssistantIndexRoute
   '/brand/': typeof BrandIndexRoute
   '/clients/': typeof ClientsIndexRoute
   '/imports/': typeof ImportsIndexRoute
+  '/my-marketing/': typeof MyMarketingIndexRoute
   '/assistant/chat/$threadId': typeof AssistantChatThreadIdRoute
   '/brand/agencies/$agencyId': typeof BrandAgenciesAgencyIdRoute
   '/brand/ai-assistant/alerts': typeof BrandAiAssistantAlertsRoute
@@ -1067,10 +1103,14 @@ export interface FileRouteTypes {
     | '/brand/settings'
     | '/clients/$clientId'
     | '/imports/new'
+    | '/my-marketing/insights'
+    | '/my-marketing/reports'
+    | '/my-marketing/reviews'
     | '/assistant/'
     | '/brand/'
     | '/clients/'
     | '/imports/'
+    | '/my-marketing/'
     | '/assistant/chat/$threadId'
     | '/brand/agencies/$agencyId'
     | '/brand/ai-assistant/alerts'
@@ -1175,10 +1215,14 @@ export interface FileRouteTypes {
     | '/brand/reset-password'
     | '/clients/$clientId'
     | '/imports/new'
+    | '/my-marketing/insights'
+    | '/my-marketing/reports'
+    | '/my-marketing/reviews'
     | '/assistant'
     | '/brand'
     | '/clients'
     | '/imports'
+    | '/my-marketing'
     | '/assistant/chat/$threadId'
     | '/brand/agencies/$agencyId'
     | '/brand/ai-assistant/alerts'
@@ -1285,10 +1329,14 @@ export interface FileRouteTypes {
     | '/brand/settings'
     | '/clients/$clientId'
     | '/imports/new'
+    | '/my-marketing/insights'
+    | '/my-marketing/reports'
+    | '/my-marketing/reviews'
     | '/assistant/'
     | '/brand/'
     | '/clients/'
     | '/imports/'
+    | '/my-marketing/'
     | '/assistant/chat/$threadId'
     | '/brand/agencies/$agencyId'
     | '/brand/ai-assistant/alerts'
@@ -1396,10 +1444,14 @@ export interface RootRouteChildren {
   BrandSettingsRoute: typeof BrandSettingsRouteWithChildren
   ClientsClientIdRoute: typeof ClientsClientIdRoute
   ImportsNewRoute: typeof ImportsNewRoute
+  MyMarketingInsightsRoute: typeof MyMarketingInsightsRoute
+  MyMarketingReportsRoute: typeof MyMarketingReportsRoute
+  MyMarketingReviewsRoute: typeof MyMarketingReviewsRoute
   AssistantIndexRoute: typeof AssistantIndexRoute
   BrandIndexRoute: typeof BrandIndexRoute
   ClientsIndexRoute: typeof ClientsIndexRoute
   ImportsIndexRoute: typeof ImportsIndexRoute
+  MyMarketingIndexRoute: typeof MyMarketingIndexRoute
   AssistantChatThreadIdRoute: typeof AssistantChatThreadIdRoute
   BrandAgenciesAgencyIdRoute: typeof BrandAgenciesAgencyIdRoute
   BrandAiAssistantAlertsRoute: typeof BrandAiAssistantAlertsRoute
@@ -1908,6 +1960,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImportsNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-marketing/': {
+      id: '/my-marketing/'
+      path: '/my-marketing'
+      fullPath: '/my-marketing/'
+      preLoaderRoute: typeof MyMarketingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-marketing/insights': {
+      id: '/my-marketing/insights'
+      path: '/my-marketing/insights'
+      fullPath: '/my-marketing/insights'
+      preLoaderRoute: typeof MyMarketingInsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-marketing/reports': {
+      id: '/my-marketing/reports'
+      path: '/my-marketing/reports'
+      fullPath: '/my-marketing/reports'
+      preLoaderRoute: typeof MyMarketingReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-marketing/reviews': {
+      id: '/my-marketing/reviews'
+      path: '/my-marketing/reviews'
+      fullPath: '/my-marketing/reviews'
+      preLoaderRoute: typeof MyMarketingReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/assistant/chat/': {
       id: '/assistant/chat/'
       path: '/assistant/chat'
@@ -2299,10 +2379,14 @@ const rootRouteChildren: RootRouteChildren = {
   BrandSettingsRoute: BrandSettingsRouteWithChildren,
   ClientsClientIdRoute: ClientsClientIdRoute,
   ImportsNewRoute: ImportsNewRoute,
+  MyMarketingInsightsRoute: MyMarketingInsightsRoute,
+  MyMarketingReportsRoute: MyMarketingReportsRoute,
+  MyMarketingReviewsRoute: MyMarketingReviewsRoute,
   AssistantIndexRoute: AssistantIndexRoute,
   BrandIndexRoute: BrandIndexRoute,
   ClientsIndexRoute: ClientsIndexRoute,
   ImportsIndexRoute: ImportsIndexRoute,
+  MyMarketingIndexRoute: MyMarketingIndexRoute,
   AssistantChatThreadIdRoute: AssistantChatThreadIdRoute,
   BrandAgenciesAgencyIdRoute: BrandAgenciesAgencyIdRoute,
   BrandAiAssistantAlertsRoute: BrandAiAssistantAlertsRoute,

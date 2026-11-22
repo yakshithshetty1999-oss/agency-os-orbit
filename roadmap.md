@@ -44,3 +44,10 @@
 - [x] Restore visible labelled demo entries in Agency OS All Logs and verify the page
 - [x] Remove the Workspace Brand OS header text and verify the product switcher remains
 - [x] Change red Agency OS sidebar category names to normal light/dark menu text
+
+# Roadmap — My Marketing Workspace
+- [x] Build role-based workspace, reporting centre, insights and review screens under /my-marketing
+- [x] Store insights and report submissions in the backend with per-client access rules
+- [x] Enforce review workflow in the database: no self-approval, submitted work locked, approved-only sharing
+- [x] Mark every new screen, menu entry and control in red so the changes are easy to spot
+- [x] Verify submit, approve, share and the no-self-approval guard in the preview
