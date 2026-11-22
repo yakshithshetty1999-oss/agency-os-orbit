@@ -35,6 +35,8 @@ export function nextStatuses(t: Pick<Task, "status" | "reviewer_id" | "approval_
 }
 const OPEN = (s: string) => !["Completed", "Cancelled", "Approved"].includes(s);
 export const isOverdue = (t: Pick<Task, "status" | "deadline">, today: string) => !!t.deadline && t.deadline < today && OPEN(t.status);
+/** Completion metrics use the agency's Indian workday, not the UTC date of the timestamp. */
+const completionDate = (value: string) => new Date(value).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
 /** Today's priorities: overdue first, then due today, then urgency, then deadline. */
 export function todaysPriorities<T extends Task>(tasks: T[], today: string, limit = 5): T[] {
@@ -56,9 +58,9 @@ export function personalStats(tasks: Task[], userId: string, weekStart: string) 
   const mine = tasks.filter((t) => t.assignee_id === userId);
   const done = mine.filter((t) => t.status === "Completed" && t.completed_at);
   const withDeadline = done.filter((t) => t.deadline);
-  const onTime = withDeadline.filter((t) => t.completed_at!.slice(0, 10) <= t.deadline!);
+  const onTime = withDeadline.filter((t) => completionDate(t.completed_at!) <= t.deadline!);
   return {
-    completedThisWeek: done.filter((t) => t.completed_at!.slice(0, 10) >= weekStart).length,
+    completedThisWeek: done.filter((t) => completionDate(t.completed_at!) >= weekStart).length,
     completedTotal: done.length,
     onTimeRate: withDeadline.length ? Math.round((onTime.length / withDeadline.length) * 100) : null,
     open: mine.filter((t) => OPEN(t.status)).length,
@@ -71,8 +73,8 @@ export function tasksForView<T extends Task>(tasks: T[], view: string | undefine
   if (view === "open") return tasks.filter((t) => OPEN(t.status));
   if (view === "overdue") return tasks.filter((t) => isOverdue(t, day));
   if (view === "review") return tasks.filter((t) => t.status === "Review");
-  if (view === "completed-week") return tasks.filter((t) => t.status === "Completed" && !!t.completed_at && t.completed_at.slice(0, 10) >= monday);
-  if (view === "on-time") return tasks.filter((t) => t.status === "Completed" && !!t.completed_at && !!t.deadline && t.completed_at.slice(0, 10) <= t.deadline);
+  if (view === "completed-week") return tasks.filter((t) => t.status === "Completed" && !!t.completed_at && completionDate(t.completed_at) >= monday);
+  if (view === "on-time") return tasks.filter((t) => t.status === "Completed" && !!t.completed_at && !!t.deadline && completionDate(t.completed_at) <= t.deadline);
   if (view === "upcoming") return tasks.filter((t) => t.deadline && t.deadline >= day && !["Completed", "Cancelled"].includes(t.status));
   return tasks;
 }

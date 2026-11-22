@@ -13,6 +13,11 @@ describe("metrics", () => {
   it("workload uses task estimates vs capacity", () => expect(workload([t({ estimate_hours: 30 }), t({ estimate_hours: 30 })], [{ user_id: "a", capacity_hours: 40 }])[0]?.utilisation).toBe(150));
   it("no on-time rate without data", () => expect(personalStats([], "a", "2026-11-16").onTimeRate).toBeNull());
   it("on-time rate from real completions", () => expect(personalStats([t({ status: "Completed", completed_at: "2026-11-18T10:00:00Z", deadline: "2026-11-19" }), t({ status: "Completed", completed_at: "2026-11-21T10:00:00Z", deadline: "2026-11-19" })], "a", "2026-11-16").onTimeRate).toBe(50));
+  it("counts a Monday completion in India even when its UTC date is Sunday", () => {
+    const rows = [t({ id: "monday", status: "Completed", completed_at: "2026-11-22T20:30:00Z", deadline: "2026-11-23" })];
+    expect(personalStats(rows, "a", "2026-11-23").completedThisWeek).toBe(1);
+    expect(tasksForView(rows, "completed-week", "2026-11-23", "2026-11-23").map((x) => x.id)).toEqual(["monday"]);
+  });
   it("mentions by @name", () => expect(parseMentions("hey @Priya Nair check", [{ user_id: "p", display_name: "Priya Nair" }])).toEqual(["p"]));
   it("open drill-down excludes completed, cancelled and approved tasks", () => {
     const rows = tasksForView([t({ id: "open" }), t({ id: "done", status: "Completed" }), t({ id: "cancelled", status: "Cancelled" }), t({ id: "approved", status: "Approved" })], "open", "2026-11-22", "2026-11-16");

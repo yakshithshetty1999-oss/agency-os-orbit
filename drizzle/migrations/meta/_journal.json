@@ -50,6 +50,34 @@
       "when": 1795307239920,
       "tag": "0006_team_reviewer_not_assignee",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795380464822,
+      "tag": "0007_seed_team_demo_people_projects",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795380494735,
+      "tag": "0008_seed_team_demo_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795380516513,
+      "tag": "0009_seed_team_demo_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795380573359,
+      "tag": "0010_polish_team_demo_metrics",
+      "breakpoints": true
     }
   ]
 }

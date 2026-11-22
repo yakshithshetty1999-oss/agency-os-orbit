@@ -1,0 +1,4 @@
+UPDATE public.team_tasks SET completed_at = now() WHERE id = 'bbbbbbbb-bbbb-4bbb-8bbb-000000000004' AND agency_id = 'a9eabb51-571b-488c-926a-bcb3ad0684e3';
+UPDATE public.team_tasks SET completed_at = now() - interval '1 hour' WHERE id = 'bbbbbbbb-bbbb-4bbb-8bbb-000000000011' AND agency_id = 'a9eabb51-571b-488c-926a-bcb3ad0684e3';
+UPDATE public.agency_members SET display_name = 'Yakshith Shetty' WHERE agency_id = 'a9eabb51-571b-488c-926a-bcb3ad0684e3' AND user_id = '6da354c7-2551-46f0-b773-8c0869b91239';
+UPDATE public.team_notifications SET read = true WHERE agency_id = 'a9eabb51-571b-488c-926a-bcb3ad0684e3' AND user_id = '6da354c7-2551-46f0-b773-8c0869b91239' AND title = 'New task assigned' AND body LIKE 'Demo ·%';
