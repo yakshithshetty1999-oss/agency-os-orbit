@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Check,
   Download,
@@ -35,6 +35,7 @@ import { downloadPdf } from "@/lib/brand/download";
 import { inr, fmtDate, fmtRoas, roas } from "@/lib/format";
 import { recordInvoicePayment } from "@/lib/brand/transactions";
 import { totals } from "@/lib/brand/analytics";
+import { readBrandDrilldownSearch, recordsForDrilldown } from "@/lib/brand/drilldown";
 const collectionConfig: Record<
   Collection,
   {
@@ -81,7 +82,7 @@ const collectionConfig: Record<
     title: "Approvals",
     description: "Every marketing decision starts with your review.",
     permission: "collaboration",
-    categories: ["Creative", "Campaign", "Budget", "Strategy"],
+    categories: ["All approvals", "Creative", "Campaign", "Budget", "Strategy"],
     statuses: ["Pending", "Approved", "Rejected", "Changes requested"],
   },
   meetings: {
@@ -124,9 +125,11 @@ export function RecordPage({ collection }: { collection: Collection }) {
   const b = useBrand(),
     w = b.workspace,
     config = collectionConfig[collection];
-  const [category, setCategory] = useState(config.categories[0] ?? ""),
-    [selectedId, setSelectedId] = useState(""),
-    [creating, setCreating] = useState(false),
+  const navigate = useNavigate();
+  const search = readBrandDrilldownSearch(useRouterState({ select: (s) => s.location.search }));
+  const category = search.category || config.categories[0] || "";
+  const updateSearch = (patch: Partial<typeof search>) => void navigate({ to: ".", search: (previous) => ({ ...previous, ...patch }) });
+  const [creating, setCreating] = useState(false),
     [comment, setComment] = useState(""),
     [share, setShare] = useState(false),
     [recipient, setRecipient] = useState(""),
@@ -135,8 +138,8 @@ export function RecordPage({ collection }: { collection: Collection }) {
     [decisionStatus, setDecisionStatus] = useState<
       "Approved" | "Rejected" | "Changes requested" | null
     >(null);
-  const selected = w[collection].find((r) => r.id === selectedId);
-  const rows = w[collection].filter((r) => category.startsWith("All") || r.category === category);
+  const selected = w[collection].find((r) => r.id === search.record && (!search.agency || r.agencyId === search.agency));
+  const rows = recordsForDrilldown(w[collection], category, search.status, search.agency);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const admin = can(b.role, "admin"),
     canApprove = can(b.role, "approve"),
@@ -214,17 +217,17 @@ export function RecordPage({ collection }: { collection: Collection }) {
       />
       {finance && (
         <div className="mb-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg border bg-card p-4">
+          <Button variant="ghost" className="h-auto flex-col items-start rounded-lg border bg-card p-4 text-left" onClick={() => updateSearch({ status: "", category: "", record: "" })}>
             <p className="text-xs text-muted-foreground">Total recorded</p>
             <p className="mt-2 text-2xl font-semibold">
               {inr(w[collection].reduce((n, r) => n + r.amount, 0))}
             </p>
-          </div>
-          <div className="rounded-lg border bg-card p-4">
+          </Button>
+          <Button variant="ghost" className="h-auto flex-col items-start rounded-lg border bg-card p-4 text-left" onClick={() => updateSearch({ status: "", category: "", record: "" })}>
             <p className="text-xs text-muted-foreground">Records</p>
             <p className="mt-2 text-2xl font-semibold">{w[collection].length}</p>
-          </div>
-          <div className="rounded-lg border bg-card p-4">
+          </Button>
+          <Button variant="ghost" className="h-auto flex-col items-start rounded-lg border bg-card p-4 text-left" onClick={() => updateSearch({ status: "Outstanding", category: "", record: "" })}>
             <p className="text-xs text-muted-foreground">Outstanding</p>
             <p className="mt-2 text-2xl font-semibold">
               {inr(
@@ -233,11 +236,11 @@ export function RecordPage({ collection }: { collection: Collection }) {
                   .reduce((n, r) => n + r.amount, 0),
               )}
             </p>
-          </div>
+          </Button>
         </div>
       )}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Tabs value={category} onValueChange={setCategory}>
+        <Tabs value={category} onValueChange={(category) => updateSearch({ category, record: "" })}>
           <TabsList className="h-auto flex-wrap">
             {config.categories.map((c) => (
               <TabsTrigger key={c} value={c}>
@@ -255,7 +258,9 @@ export function RecordPage({ collection }: { collection: Collection }) {
       </div>
       <DataTable
         rows={rows}
-        statuses={config.statuses}
+        statuses={[...config.statuses, ...(search.status && !config.statuses.includes(search.status) ? [search.status] : [])]}
+        statusFilter={search.status || "All statuses"}
+        onStatusChange={(status) => updateSearch({ status, record: "" })}
         columns={[
           {
             key: "title",
@@ -296,16 +301,18 @@ export function RecordPage({ collection }: { collection: Collection }) {
           },
         ]}
         onOpen={(r) => {
-          setSelectedId(r.id);
+          updateSearch({ record: r.id });
           setComment("");
           setShare(false);
           setComparison(false);
           setDecisionStatus(null);
         }}
       />
+      {search.agency && <Button variant="outline" className="mt-3" onClick={() => updateSearch({ agency: "", record: "" })}>Show all agencies</Button>}
+      {search.record && !selected && <EmptyState title="Record unavailable" hint="This record is not available in the selected workspace." />}
       <Modal
         open={!!selected}
-        onOpenChange={() => setSelectedId("")}
+        onOpenChange={(open) => { if (!open) updateSearch({ record: "" }); }}
         title={selected?.title ?? "Record"}
         description={
           selected

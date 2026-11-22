@@ -10,11 +10,19 @@ import { Heading, Metric, Block, BrandGuard, Modal, FormField, Export, DataTable
 import { useBrand } from "./useBrand";
 import { brandFinance, totals, dailySeries } from "@/lib/brand/analytics";
 import { inr, pct, fmtRoas, roas } from "@/lib/format";
+import type { RecordItem } from "@/lib/brand/model";
+import { campaignColumns } from "./AnalyticsPages";
+function financeRecords(rows: RecordItem[]) {
+  return <DataTable rows={rows} columns={[{ key: "title", label: "Record", value: (r) => r.title }, { key: "amount", label: "Amount", value: (r) => r.amount, render: (r) => inr(r.amount) }, { key: "status", label: "Status", value: (r) => r.status }, { key: "description", label: "Description", value: (r) => r.description }]} />;
+}
 export function BudgetPage() {
   const b = useBrand(),
     w = b.workspace,
     f = brandFinance(w);
   const [editing, setEditing] = useState(false);
+  const allocations = <DataTable rows={w.profile.allocations.map((a) => ({ ...a, id: a.channel, actual: w.campaigns.filter((c) => c.platform === a.channel).reduce((n, c) => n + c.spend, 0) }))} columns={[{ key: "channel", label: "Channel", value: (a) => a.channel }, { key: "amount", label: "Allocated", value: (a) => a.amount, render: (a) => inr(a.amount) }, { key: "actual", label: "Spent", value: (a) => a.actual, render: (a) => inr(a.actual) }]} />;
+  const breakdown = <DataTable rows={[{ id: "revenue", label: "Attributed revenue", amount: f.revenue }, { id: "ads", label: "Advertising spend", amount: f.spend }, { id: "retainers", label: "Agency retainers", amount: f.retainers }, { id: "other", label: "Other marketing costs", amount: f.other }, { id: "contribution", label: "Marketing contribution (not net profit)", amount: f.contribution }]} columns={[{ key: "label", label: "Category", value: (r) => r.label }, { key: "amount", label: "Amount", value: (r) => r.amount, render: (r) => inr(r.amount) }]} />;
+  const metricDetails = (label: string) => label === "Outstanding invoices" ? financeRecords(w.invoices.filter((i) => ["Pending", "Overdue"].includes(i.status))) : label === "Paid invoices" ? financeRecords(w.invoices.filter((i) => i.status === "Paid")) : label === "Agency retainers" ? <DataTable rows={w.agencies.filter((a) => a.status === "Connected")} columns={[{ key: "name", label: "Agency", value: (a) => a.name }, { key: "retainer", label: "Retainer", value: (a) => a.retainer, render: (a) => inr(a.retainer) }]} /> : label === "Attributed revenue" ? <DataTable rows={w.campaigns} columns={campaignColumns} /> : label.includes("budget") || label.includes("Budget") ? allocations : breakdown;
   return (
     <BrandGuard permission="finance">
       <Heading
@@ -56,11 +64,12 @@ export function BudgetPage() {
             previous={String(p)}
             change={Number(c)}
             definition="Sample brand-side marketing finance; agency internal costs are not included."
+            details={metricDetails(String(l))}
           />
         ))}
       </div>
       <div className="mb-5 grid gap-5 lg:grid-cols-2">
-        <Block title="Channel-wise allocation" subtitle="Advertising budget · monthly">
+        <Block title="Channel-wise allocation" subtitle="Advertising budget · monthly" details={allocations}>
           <div className="space-y-5">
             {w.profile.allocations.map((a) => {
               const actual = w.campaigns
@@ -83,7 +92,7 @@ export function BudgetPage() {
             })}
           </div>
         </Block>
-        <Block title="Budget utilisation" subtitle="Allocated versus actual advertising spend">
+        <Block title="Budget utilisation" subtitle="Allocated versus actual advertising spend" details={allocations}>
           <MultiChart
             data={w.profile.allocations.map((a) => ({
               channel: a.channel,
@@ -166,6 +175,9 @@ export function RevenuePage() {
   const b = useBrand(),
     w = b.workspace,
     t = totals(w.campaigns);
+  const campaignDetails = <DataTable rows={w.campaigns} columns={campaignColumns} />;
+  const f = brandFinance(w);
+  const contributionDetails = <dl className="grid gap-3">{[["Attributed revenue", f.revenue], ["Advertising spend", f.spend], ["Agency retainers", f.retainers], ["Other marketing costs", f.other], ["Marketing contribution (not net profit)", f.contribution]].map(([label, value]) => <div key={label} className="flex justify-between gap-3 text-sm"><dt>{label}</dt><dd>{inr(Number(value))}</dd></div>)}</dl>;
   return (
     <BrandGuard permission="finance">
       <Heading
@@ -190,6 +202,7 @@ export function RevenuePage() {
           previous="₹6,90,000"
           change={8.7}
           definition="Sample campaign-attributed revenue, not incremental sales."
+          details={campaignDetails}
         />
         <Metric
           label="Average order value"
@@ -197,6 +210,7 @@ export function RevenuePage() {
           previous="₹2,450"
           change={2.0}
           definition="Revenue divided by purchases."
+          details={campaignDetails}
         />
         <Metric
           label="Marketing contribution"
@@ -204,10 +218,11 @@ export function RevenuePage() {
           previous="₹1,95,000"
           change={2.6}
           definition="Revenue − ad spend − agency retainers − other marketing costs."
+          details={contributionDetails}
         />
       </div>
       <div className="mb-5 grid gap-5 lg:grid-cols-2">
-        <Block title="Revenue trend" subtitle="Daily sample attribution">
+        <Block title="Revenue trend" subtitle="Daily sample attribution" details={campaignDetails}>
           <MultiChart
             data={dailySeries(w.campaigns)}
             x="label"
@@ -215,7 +230,7 @@ export function RevenuePage() {
             series={[{ key: "revenue", label: "Revenue", type: "area" }]}
           />
         </Block>
-        <Block title="Channel revenue" subtitle="Meta Ads and Google Ads">
+        <Block title="Channel revenue" subtitle="Meta Ads and Google Ads" details={campaignDetails}>
           <MultiChart
             data={["Meta Ads", "Google Ads"].map((platform) => ({
               channel: platform,

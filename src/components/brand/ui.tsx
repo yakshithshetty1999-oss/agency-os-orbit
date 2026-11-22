@@ -71,8 +71,10 @@ export function Metric({
   definition,
   inverse = false,
   to,
+  details,
 }: {
   to?: string;
+  details?: ReactNode;
   label: string;
   value: string;
   previous: string;
@@ -80,10 +82,12 @@ export function Metric({
   definition: string;
   inverse?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
   const good = inverse ? change < 0 : change >= 0;
   return (
-    <div className={cn("brand-metric relative rounded-lg border bg-card p-4", to && "transition-colors hover:border-primary/50 hover:bg-accent/40 focus-within:ring-2 focus-within:ring-ring")}>
+    <div className={cn("brand-metric relative rounded-lg border bg-card p-4", (to || details) && "transition-colors hover:border-primary/50 hover:bg-accent/40 focus-within:ring-2 focus-within:ring-ring")}>
       {to && <Link to={to} aria-label={`Open ${label}`} className="absolute inset-0 z-0 rounded-lg outline-none" />}
+      {!to && details && <Button variant="ghost" aria-label={`Open ${label}`} className="absolute inset-0 z-0 h-full w-full rounded-lg hover:bg-transparent" onClick={() => setOpen(true)} />}
       <div className="pointer-events-none relative flex items-center justify-between gap-2 [&_button]:pointer-events-auto">
         <span className="text-xs font-medium text-muted-foreground">{label}</span>
         <Tooltip>
@@ -100,8 +104,8 @@ export function Metric({
           <TooltipContent className="max-w-64">{definition}</TooltipContent>
         </Tooltip>
       </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p>
-      <div className="mt-3 flex items-end justify-between gap-2">
+      <p className="pointer-events-none mt-2 text-2xl font-semibold tabular-nums">{value}</p>
+      <div className="pointer-events-none mt-3 flex items-end justify-between gap-2">
         <div>
           <span
             className={cn(
@@ -137,6 +141,10 @@ export function Metric({
           />
         </svg>
       </div>
+      {details && <Modal open={open} onOpenChange={setOpen} title={label} description={definition}>
+        <p className="text-2xl font-semibold tabular-nums">{value}</p>
+        {details}
+      </Modal>}
     </div>
   );
 }
@@ -146,13 +154,16 @@ export function Block({
   action,
   children,
   className,
+  details,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  details?: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   return (
     <section className={cn("min-w-0 rounded-lg border bg-card", className)}>
       <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
@@ -160,9 +171,13 @@ export function Block({
           <h2 className="text-sm font-semibold">{title}</h2>
           {subtitle && <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>}
         </div>
-        {action}
+        <div className="flex shrink-0 items-center gap-2">
+          {action}
+          {details && <Button variant="ghost" size="sm" aria-label={`Open ${title}`} onClick={() => setOpen(true)}>Details<ChevronRight className="size-3" /></Button>}
+        </div>
       </div>
       <div className="p-5">{children}</div>
+      {details && <Modal open={open} onOpenChange={setOpen} title={title} description={subtitle ?? "Current workspace · sample data"}>{details}</Modal>}
     </section>
   );
 }
@@ -264,12 +279,16 @@ export function DataTable<T extends { id: string }>({
   columns,
   onOpen,
   statuses,
+  statusFilter,
+  onStatusChange,
   empty = "No matching records",
 }: {
   rows: T[];
   columns: Column<T>[];
   onOpen?: (row: T) => void;
   statuses?: string[];
+  statusFilter?: string;
+  onStatusChange?: (status: string) => void;
   empty?: string;
 }) {
   const [q, setQ] = useState(""),
@@ -277,10 +296,13 @@ export function DataTable<T extends { id: string }>({
     [sort, setSort] = useState(""),
     [direction, setDirection] = useState(1),
     [page, setPage] = useState(0);
+  const [selected, setSelected] = useState<T | null>(null);
+  const openRecord = (row: T) => onOpen ? onOpen(row) : setSelected(row);
+  const activeFilter = statusFilter ?? filter;
   const filtered = rows.filter(
     (r) =>
       columns.some((c) => String(c.value(r)).toLowerCase().includes(q.toLowerCase())) &&
-      (filter === "All statuses" || columns.find((c) => c.key === "status")?.value(r) === filter),
+      (activeFilter === "All statuses" || activeFilter === "Outstanding" || activeFilter === "Active" || columns.find((c) => c.key === "status")?.value(r) === activeFilter),
   );
   const sorted = [...filtered].sort((a, b) => {
     const c = columns.find((c) => c.key === sort);
@@ -314,10 +336,11 @@ export function DataTable<T extends { id: string }>({
         {statuses && (
           <NativeSelect
             label="Filter status"
-            value={filter}
+            value={activeFilter}
             options={["All statuses", ...statuses]}
             onChange={(v) => {
               setFilter(v);
+              onStatusChange?.(v);
               setPage(0);
             }}
           />
@@ -344,7 +367,7 @@ export function DataTable<T extends { id: string }>({
                     </Button>
                   </th>
                 ))}
-                {onOpen && (
+                {(
                   <th className="px-4 py-2">
                     <span className="sr-only">Open</span>
                   </th>
@@ -354,18 +377,18 @@ export function DataTable<T extends { id: string }>({
             <tbody>
               {sorted.slice(current * 6, current * 6 + 6).map((r) => (
                 <tr key={r.id} className="border-b last:border-0 hover:bg-muted/40">
-                  {columns.map((c) => (
+                  {columns.map((c, index) => (
                     <td key={c.key} className="whitespace-nowrap px-4 py-3.5">
-                      {c.render ? c.render(r) : c.value(r)}
+                      {index === 0 ? <Button variant="link" className="h-auto justify-start p-0 text-left text-xs" onClick={() => openRecord(r)}>{c.render ? c.render(r) : c.value(r)}</Button> : c.render ? c.render(r) : c.value(r)}
                     </td>
                   ))}
-                  {onOpen && (
+                  {(
                     <td className="px-4">
                       <Button
                         variant="ghost"
                         size="sm"
                         aria-label={`Open ${columns[0]?.value(r) ?? "record"}`}
-                        onClick={() => onOpen(r)}
+                        onClick={() => openRecord(r)}
                       >
                         <ChevronRight />
                       </Button>
@@ -408,6 +431,9 @@ export function DataTable<T extends { id: string }>({
           </Button>
         </div>
       </div>
+      {!onOpen && <Modal open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }} title={selected ? String(columns[0]?.value(selected) ?? "Record details") : "Record details"}>
+        {selected && <dl className="grid gap-4 sm:grid-cols-2">{columns.map((column) => <div key={column.key} className="min-w-0"><dt className="text-xs text-muted-foreground">{column.label}</dt><dd className="mt-1 break-words text-sm">{column.render ? column.render(selected) : column.value(selected)}</dd></div>)}</dl>}
+      </Modal>}
     </div>
   );
 }

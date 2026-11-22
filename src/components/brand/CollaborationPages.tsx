@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
   CheckCheck,
@@ -20,17 +20,23 @@ import { useBrand } from "./useBrand";
 import { brandId } from "@/lib/brand/store";
 import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { readBrandDrilldownSearch } from "@/lib/brand/drilldown";
+import { brandRoutePermission } from "@/lib/brand/nav";
+import { can } from "@/lib/brand/model";
 export function MessagesPage() {
   const b = useBrand(),
     w = b.workspace;
-  const [agencyId, setAgencyId] = useState("northwind"),
-    [text, setText] = useState(""),
+  const navigate = useNavigate();
+  const search = readBrandDrilldownSearch(useRouterState({ select: (s) => s.location.search }));
+  const agencyId = search.agency;
+  const setAgencyId = (agency: string) => void navigate({ to: ".", search: (previous) => ({ ...previous, agency }) });
+  const [text, setText] = useState(""),
     [attachment, setAttachment] = useState(""),
     [q, setQ] = useState("");
   const agencies = w.agencies.filter(
     (a) => a.status === "Connected" && a.name.toLowerCase().includes(q.toLowerCase()),
   );
-  const selected = agencies.find((a) => a.id === agencyId) ?? agencies[0];
+  const selected = agencyId ? agencies.find((a) => a.id === agencyId) : agencies[0];
   const messages = w.messages.filter((m) => m.agencyId === selected?.id);
   return (
     <BrandGuard permission="collaboration">
@@ -196,6 +202,7 @@ export function MessagesPage() {
   );
 }
 export function ExternalCommsPage({ channel = "Email" }: { channel?: string }) {
+  const b = useBrand();
   return (
     <BrandGuard permission="collaboration">
       <Heading
@@ -210,12 +217,12 @@ export function ExternalCommsPage({ channel = "Email" }: { channel?: string }) {
         <Mail className="size-10 text-muted-foreground" />
         <h2 className="mt-5 text-lg font-semibold">{channel} is not connected</h2>
         <p className="mt-2 max-w-md text-sm text-muted-foreground">
-          Authorise {channel === "Email" ? "Gmail" : "WhatsApp Business"} before reading or sending
+                  Authorise {channel === "Email" ? "Gmail" : "WhatsApp Business"} before reading or sending
           external messages. No external messages have been sent.
         </p>
-        <Button className="mt-5" asChild>
+        {can(b.role, "admin") && <Button className="mt-5" asChild>
           <Link to="/brand/settings/integrations">View integrations</Link>
-        </Button>
+        </Button>}
       </div>
     </BrandGuard>
   );
@@ -286,6 +293,7 @@ export function NotificationsPage({ alerts = false }: { alerts?: boolean }) {
   const categories = Array.from(new Set(w.notifications.map((n) => n.category)));
   const rows = w.notifications.filter(
     (n) =>
+      (() => { const permission = brandRoutePermission(n.destination); return !permission || can(b.role, permission); })() &&
       (!alerts ||
         ["Marketing", "Integrations", "Tasks", "AI recommendations"].includes(n.category)) &&
       (filter === "All categories" || n.category === filter) &&

@@ -24,6 +24,7 @@ import {
   EmptyState,
   Modal,
   Metric,
+  DataTable,
 } from "./ui";
 import { useBrand } from "./useBrand";
 import { can, type Insight } from "@/lib/brand/model";
@@ -451,6 +452,7 @@ export function ForecastsPage() {
   const [scenario, setScenario] = useState("Expected"),
     [spend, setSpend] = useState(400000);
   const f = forecast(spend, scenario);
+  const scenarioDetails = <DataTable rows={["Conservative", "Expected", "Optimistic"].map((s) => ({ id: s, scenario: s, ...forecast(spend, s) }))} columns={[{ key: "scenario", label: "Scenario", value: (r) => r.scenario }, { key: "spend", label: "Spend forecast", value: (r) => r.spend, render: (r) => inr(r.spend) }, { key: "revenue", label: "Revenue estimate", value: (r) => r.revenue, render: (r) => inr(r.revenue) }, { key: "roas", label: "Assumed ROAS", value: (r) => r.roas, render: (r) => fmtRoas(r.roas) }]} />;
   return (
     <BrandGuard permission="ai">
       <Heading
@@ -485,6 +487,7 @@ export function ForecastsPage() {
           previous={inr(t.spend)}
           change={t.spend ? (f.spend / t.spend - 1) * 100 : 0}
           definition="User-entered scenario spend, not an approved budget."
+          details={scenarioDetails}
         />
         <Metric
           label="Revenue forecast"
@@ -492,6 +495,7 @@ export function ForecastsPage() {
           previous={inr(t.revenue)}
           change={t.revenue ? (f.revenue / t.revenue - 1) * 100 : 0}
           definition="Estimated attributed revenue at the scenario ROAS."
+          details={scenarioDetails}
         />
         <Metric
           label="ROAS forecast"
@@ -499,6 +503,7 @@ export function ForecastsPage() {
           previous="1.88x sample baseline"
           change={(f.roas / 1.875 - 1) * 100}
           definition="Scenario assumption: 1.50x conservative, 1.875x expected, 2.25x optimistic."
+          details={scenarioDetails}
         />
         <Metric
           label="Budget projection"
@@ -506,10 +511,11 @@ export function ForecastsPage() {
           previous="₹1,00,000 remaining"
           change={0}
           definition="Monthly advertising budget less scenario spend."
+          details={<><p className="text-sm">Monthly budget: {inr(b.workspace.profile.budget)} · Scenario spend: {inr(f.spend)}</p>{scenarioDetails}</>}
         />
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
-        <Block title="Scenario comparison" subtitle="Next 30 days · illustrative assumptions">
+        <Block title="Scenario comparison" subtitle="Next 30 days · illustrative assumptions" details={scenarioDetails}>
           <MultiChart
             data={["Conservative", "Expected", "Optimistic"].map((s) => ({
               scenario: s,

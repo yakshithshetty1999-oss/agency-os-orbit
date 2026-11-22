@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -38,6 +38,7 @@ export function AgenciesPage() {
     [q, setQ] = useState(""),
     [open, setOpen] = useState(false),
     [confirm, setConfirm] = useState<Agency | null>(null);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const admin = can(b.role, "admin");
   const list = w.agencies.filter(
     (a) =>
@@ -86,10 +87,10 @@ export function AgenciesPage() {
               .size,
           ],
         ].map(([l, v]) => (
-          <div key={l} className="rounded-lg border bg-card p-4">
+          <Button key={l} variant="ghost" className="h-auto flex-col items-start rounded-lg border bg-card p-4 text-left" onClick={() => { setQ(""); if (l === "Active services") setServicesOpen(true); else setTab(l === "Pending invitations" ? "Invitations" : "Connected"); }}>
             <p className="text-xs text-muted-foreground">{l}</p>
             <p className="mt-2 text-2xl font-semibold">{v}</p>
-          </div>
+          </Button>
         ))}
       </div>
       <div className="mb-5 flex flex-wrap justify-between gap-3">
@@ -123,7 +124,7 @@ export function AgenciesPage() {
               </span>
               <StatusBadge status={a.status} />
             </div>
-            <h2 className="mt-4 text-base font-semibold">{a.name}</h2>
+            <h2 className="mt-4 text-base font-semibold"><Link to="/brand/agencies/$agencyId" params={{ agencyId: a.id }} className="hover:text-primary">{a.name}</Link></h2>
             <p className="mt-1 text-xs text-muted-foreground">
               {a.contact} · {a.email}
             </p>
@@ -237,6 +238,9 @@ export function AgenciesPage() {
           <Button type="submit">Save demo invitation</Button>
         </form>
       </Modal>
+      <Modal open={servicesOpen} onOpenChange={setServicesOpen} title="Active services">
+        {w.agencies.filter((a) => a.status === "Connected").map((a) => <div key={a.id}><Link to="/brand/agencies/$agencyId" params={{ agencyId: a.id }} className="font-medium hover:text-primary">{a.name}</Link><p className="mt-1 text-sm text-muted-foreground">{a.services.join(" · ")}</p></div>)}
+      </Modal>
       <Modal
         open={!!confirm}
         onOpenChange={() => setConfirm(null)}
@@ -257,6 +261,7 @@ export function AgenciesPage() {
   );
 }
 export function AgencyDetail({ agencyId }: { agencyId: string }) {
+  const navigate = useNavigate();
   const b = useBrand(),
     w = b.workspace,
     a = w.agencies.find((a) => a.id === agencyId);
@@ -320,10 +325,10 @@ export function AgencyDetail({ agencyId }: { agencyId: string }) {
               {w.deliverables
                 .filter((d) => d.agencyId === a.id && d.status !== "Completed")
                 .map((d) => (
-                  <div key={d.id} className="flex justify-between gap-2 border-b py-2 text-xs">
+                  <Link key={d.id} to="/brand/deliverables" search={{ record: d.id, agency: a.id }} className="flex justify-between gap-2 border-b py-2 text-xs hover:text-primary">
                     <span>{d.title}</span>
                     <StatusBadge status={d.status} />
-                  </div>
+                  </Link>
                 ))}
             </Block>
           </div>
@@ -337,9 +342,9 @@ export function AgencyDetail({ agencyId }: { agencyId: string }) {
                 <span>ROAS {fmtRoas(roas(t.revenue, t.spend))}</span>
               </div>
               {campaigns.map((c) => (
-                <p key={c.id} className="border-b py-3 text-sm">
+                <Link key={c.id} to="/brand/marketing/campaigns" search={{ record: c.id, agency: a.id }} className="block border-b py-3 text-sm hover:text-primary">
                   {c.name} · {fmtRoas(roas(c.revenue, c.spend))}
-                </p>
+                </Link>
               ))}
               {!campaigns.length && (
                 <EmptyState
@@ -366,6 +371,7 @@ export function AgencyDetail({ agencyId }: { agencyId: string }) {
                 },
                 { key: "date", label: "Date", value: (r) => r.date },
               ]}
+              onOpen={(r) => void navigate({ to: tab === "Reports" ? "/brand/marketing/reports" : tab === "Approvals" ? "/brand/approvals" : "/brand/deliverables", search: { record: r.id, agency: a.id, category: tab === "Approvals" ? "All approvals" : "" } })}
             />
             <Button variant="link" className="mt-3" asChild>
               <Link
@@ -376,6 +382,7 @@ export function AgencyDetail({ agencyId }: { agencyId: string }) {
                       ? "/brand/approvals"
                       : "/brand/deliverables"
                 }
+                search={{ agency: a.id }}
               >
                 Open {tab.toLowerCase()}
                 <ArrowRight />
@@ -396,7 +403,7 @@ export function AgencyDetail({ agencyId }: { agencyId: string }) {
                 </div>
               ))}
             <Button variant="link" className="mt-3" asChild>
-              <Link to="/brand/communication/messages">
+              <Link to="/brand/communication/messages" search={{ agency: a.id }}>
                 Open messages
                 <ArrowRight />
               </Link>
@@ -414,9 +421,9 @@ export function AgencyDetail({ agencyId }: { agencyId: string }) {
                 {w.invoices
                   .filter((i) => i.agencyId === a.id)
                   .map((i) => (
-                    <p key={i.id} className="mt-3 text-xs">
+                    <Link key={i.id} to="/brand/business/invoices" search={{ record: i.id, agency: a.id }} className="mt-3 block text-xs hover:text-primary">
                       {i.title} · {inr(i.amount)} · {i.status}
-                    </p>
+                    </Link>
                   ))}
               </>
             ) : (

@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { StatusBadge, EmptyState } from "@/components/app/ui-bits";
-import { BrandGuard, Heading, Block, FormField, NativeSelect, Modal, exportCsv } from "@/components/brand/ui";
+import { BrandGuard, Heading, Block, FormField, NativeSelect, Modal, DataTable, exportCsv } from "@/components/brand/ui";
 import { totals } from "@/lib/brand/analytics";
 import { PERIOD } from "@/lib/brand/data";
 import { metrics, inr, fmtRoas, num } from "@/lib/format";
@@ -89,6 +89,8 @@ export function IntelligencePage() {
   const w = a.b.workspace, t = totals(w.campaigns), m = metrics(t);
   const [platform, setPlatform] = useState("All platforms");
   const [liveReportOpen, setLiveReportOpen] = useState(false);
+  const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
+  const [selectedCampaign, setSelectedCampaign] = useState<string | null>(null);
   const liveReportButton = <Button size="sm" variant="destructive" onClick={() => setLiveReportOpen(true)}><RefreshCw />Pull live report</Button>;
   const liveReportDialog = (
     <Modal open={liveReportOpen} onOpenChange={setLiveReportOpen} title="Pull live report" description="Live reporting is not connected for this workspace.">
@@ -101,6 +103,8 @@ export function IntelligencePage() {
   );
   const platforms = ["All platforms", ...new Set(w.campaigns.map((c) => c.platform))];
   const rows = w.campaigns.filter((c) => platform === "All platforms" || c.platform === platform);
+  const campaignDetails = <DataTable rows={w.campaigns} columns={[{ key: "name", label: "Campaign", value: (c) => c.name }, { key: "platform", label: "Platform", value: (c) => c.platform }, { key: "spend", label: "Spend", value: (c) => c.spend, render: (c) => inr(c.spend) }, { key: "revenue", label: "Attributed revenue", value: (c) => c.revenue, render: (c) => inr(c.revenue) }, { key: "purchases", label: "Purchases", value: (c) => c.purchases }, { key: "roas", label: "ROAS", value: (c) => metrics(c).roas, render: (c) => fmtRoas(metrics(c).roas) }]} />;
+  const campaign = w.campaigns.find((c) => c.id === selectedCampaign);
   const kpis: [string, string, string][] = [
     ["Ad spend", inr(t.spend), "Total advertising spend in the period."],
     ["Revenue (attributed)", inr(t.revenue), "Revenue platforms attribute to ads — not store revenue."],
@@ -131,17 +135,24 @@ export function IntelligencePage() {
     <BrandGuard permission="ai">
       <Heading eyebrow="AI Assistant" title="Performance Intelligence" description={`Reporting and Marketing Analyst agents · ${PERIOD.label} · last live sync: never`} actions={<>{liveReportButton}{SAMPLE}<Button size="sm" variant="outline" onClick={() => report("Meta")}>Meta Ads report</Button><Button size="sm" variant="outline" onClick={() => report("Google")}>Google Ads report</Button><Button size="sm" onClick={() => report("All")}>Full report (CSV)</Button></>} />
       {liveReportDialog}
+      <Modal open={!!selectedMetric} onOpenChange={(open) => { if (!open) setSelectedMetric(null); }} title={selectedMetric ?? "Metric details"} description="Sample data · current brand workspace">
+        <p className="text-sm text-muted-foreground">{kpis.find(([label]) => label === selectedMetric)?.[2]}</p>
+        {selectedMetric === "LTV" ? <p className="text-sm">Customer lifetime value is unavailable until a reliable customer data source is connected.</p> : campaignDetails}
+      </Modal>
+      <Modal open={!!campaign} onOpenChange={(open) => { if (!open) setSelectedCampaign(null); }} title={campaign?.name ?? "Campaign"} description="Sample campaign data">
+        {campaign && <dl className="grid grid-cols-2 gap-4 text-sm">{[["Platform", campaign.platform], ["Spend", inr(campaign.spend)], ["Attributed revenue", inr(campaign.revenue)], ["Purchases", num(campaign.purchases)], ["ROAS", fmtRoas(metrics(campaign).roas)], ["CPA", inr(metrics(campaign).cpa)], ["CTR", `${metrics(campaign).ctr.toFixed(2)}%`], ["Status", campaign.status]].map(([label, value]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1">{value}</dd></div>)}</dl>}
+      </Modal>
       <div className="mb-4 rounded-lg border border-dashed bg-card p-3 text-xs text-muted-foreground">Meta Ads, Google Ads, GA4 and Shopify are not connected. Figures below are illustrative sample data; revenue is platform-attributed, not store revenue. <Link to="/brand/settings/integrations" className="text-primary underline">Manage integrations</Link></div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {kpis.map(([k, v, d]) => <div key={k} className="rounded-lg border bg-card p-3" title={d}><p className="text-xs text-muted-foreground">{k}</p><p className="mt-1 text-lg font-semibold tabular-nums">{v}</p><p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground">{d}</p></div>)}
+        {kpis.map(([k, v, d]) => <Button key={k} variant="ghost" aria-label={`Open ${k}`} className="h-auto flex-col items-start whitespace-normal rounded-lg border bg-card p-3 text-left" onClick={() => setSelectedMetric(k)}><span className="text-xs text-muted-foreground">{k}</span><span className="mt-1 text-lg font-semibold tabular-nums">{v}</span><span className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground">{d}</span></Button>)}
       </div>
       <div className="mt-6 grid gap-4 xl:grid-cols-[1fr_360px]">
         <Block title="Campaign analysis" subtitle="Flags are rule-based on sample data" action={<NativeSelect label="Platform" value={platform} onChange={setPlatform} options={platforms} />}>
           <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th className="py-2">Campaign</th><th>Spend</th><th>ROAS</th><th>CPA</th><th>CTR</th><th>Signal</th><th /></tr></thead>
-            <tbody className="divide-y">{rows.map((c) => { const cm = metrics(c); const sig = cm.roas < m.roas ? "Below average ROAS" : cm.ctr < 1 ? "Low CTR" : "Healthy"; return <tr key={c.id}><td className="py-2 pr-2"><p className="font-medium">{c.name}</p><p className="text-xs text-muted-foreground">{c.platform}</p></td><td>{inr(c.spend)}</td><td>{fmtRoas(cm.roas)}</td><td>{inr(cm.cpa)}</td><td>{cm.ctr.toFixed(2)}%</td><td><StatusBadge status={sig} /></td><td><Button size="sm" variant="ghost" onClick={() => void start(`Analyse the campaign "${c.name}" and tell me what to do next.`)}><Bot />Ask</Button></td></tr>; })}</tbody></table></div>
+            <tbody className="divide-y">{rows.map((c) => { const cm = metrics(c); const sig = cm.roas < m.roas ? "Below average ROAS" : cm.ctr < 1 ? "Low CTR" : "Healthy"; return <tr key={c.id}><td className="py-2 pr-2"><Button variant="link" className="h-auto whitespace-normal p-0 text-left" onClick={() => setSelectedCampaign(c.id)}>{c.name}</Button><p className="text-xs text-muted-foreground">{c.platform}</p></td><td>{inr(c.spend)}</td><td>{fmtRoas(cm.roas)}</td><td>{inr(cm.cpa)}</td><td>{cm.ctr.toFixed(2)}%</td><td><StatusBadge status={sig} /></td><td><Button size="sm" variant="ghost" onClick={() => void start(`Analyse the campaign "${c.name}" and tell me what to do next.`)}><Bot />Ask</Button></td></tr>; })}</tbody></table></div>
         </Block>
         <Block title="Conversion funnel" subtitle="Drop-off between each stage">
-          <ul className="space-y-2 text-sm">{funnel.map(([k, v], i) => { const prev = i ? funnel[i - 1]![1] : v; return <li key={k}><div className="flex justify-between"><span>{k}</span><span className="tabular-nums">{num(v)}{i > 0 && <span className="ml-2 text-xs text-muted-foreground">{prev ? ((v / prev) * 100).toFixed(1) : 0}%</span>}</span></div><Progress value={funnel[0][1] ? Math.round(Math.max(2, (Math.log10(v + 1) / Math.log10(funnel[0][1] + 1)) * 100)) : 0} className="mt-1 h-1.5" /></li>; })}</ul>
+          <ul className="space-y-2 text-sm">{funnel.map(([k, v], i) => { const prev = funnel[i - 1]?.[1] ?? v; return <li key={k}><Button variant="ghost" className="h-auto w-full justify-between px-0" aria-label={`Open funnel ${k}`} onClick={() => setSelectedMetric(k)}><span>{k}</span><span className="tabular-nums">{num(v)}{i > 0 && <span className="ml-2 text-xs text-muted-foreground">{prev ? ((v / prev) * 100).toFixed(1) : 0}%</span>}</span></Button><Progress value={funnel[0][1] ? Math.round(Math.max(2, (Math.log10(v + 1) / Math.log10(funnel[0][1] + 1)) * 100)) : 0} className="mt-1 h-1.5" /></li>; })}</ul>
           <Button size="sm" variant="outline" className="mt-4 w-full" onClick={() => void start("Where are we losing potential customers in the funnel?")}>Investigate drop-offs</Button>
         </Block>
       </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   ArrowRight,
   CalendarDays,
@@ -41,6 +41,8 @@ import {
   performanceCards,
 } from "@/lib/brand/analytics";
 import { inr, num, pct, fmtRoas, roas, metrics } from "@/lib/format";
+import { readBrandDrilldownSearch, overviewDestinations } from "@/lib/brand/drilldown";
+import { brandRoutePermission } from "@/lib/brand/nav";
 export function DateControls({
   start,
   end,
@@ -86,20 +88,22 @@ export function BusinessOverview() {
   const pending = w.approvals.filter((a) => a.status === "Pending").length;
   const finance = can(b.role, "finance"),
     marketing = can(b.role, "marketing");
+  const collaboration = can(b.role, "collaboration");
+  const destinations = overviewDestinations(b.role);
   return (
     <>
       <Heading
         eyebrow={`${w.profile.name} / Overview`}
         title={`Good evening, ${a.profile?.display_name.split(" ")[0] || w.profile.contact.split(" ")[0]}`}
         description="Your business, marketing and agency relationships at a glance."
-        actions={
+        actions={marketing ?
           <Button size="sm" variant="outline" asChild>
             <Link to="/brand/marketing/reports">
               <Download />
               View reports
             </Link>
           </Button>
-        }
+        : undefined}
       />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border bg-card px-4 py-3">
         <div className="flex items-center gap-2">
@@ -117,7 +121,7 @@ export function BusinessOverview() {
         {marketing || finance ? (
           <>
             <Metric
-              to="/brand/business/revenue"
+              to={destinations.revenue}
               label="Attributed revenue"
               value={inr(t.revenue)}
               previous="₹6,90,000"
@@ -125,7 +129,7 @@ export function BusinessOverview() {
               definition="Sample revenue attributed to marketing, not incremental revenue or company profit."
             />
             <Metric
-              to="/brand/marketing/budget"
+              to={destinations.spend}
               label="Total ad spend"
               value={inr(t.spend)}
               previous="₹3,50,000"
@@ -137,8 +141,8 @@ export function BusinessOverview() {
         ) : (
           <>
             <Metric
-              to="/brand/marketing/reports"
               label="Shared reports"
+              details={<DataTable rows={w.reports.filter((r) => r.status === "Shared")} columns={[{ key: "title", label: "Report", value: (r) => r.title }, { key: "date", label: "Date", value: (r) => r.date }, { key: "description", label: "Summary", value: (r) => r.description }]} />}
               value={num(w.reports.filter((r) => r.status === "Shared").length)}
               previous="6 reports"
               change={16.7}
@@ -154,7 +158,7 @@ export function BusinessOverview() {
             />
           </>
         )}
-        <Metric
+        {(marketing || collaboration) && <Metric
           to={marketing ? "/brand/marketing/performance" : "/brand/approvals"}
           label={marketing ? "ROAS" : "Pending approvals"}
           value={marketing ? fmtRoas(roas(t.revenue, t.spend)) : String(pending)}
@@ -165,8 +169,8 @@ export function BusinessOverview() {
               ? "Attributed revenue divided by advertising spend."
               : "Approval items awaiting a brand decision."
           }
-        />
-        <Metric
+        />}
+        {(finance || collaboration) && <Metric
           to={finance ? "/brand/business/revenue" : "/brand/agencies"}
           label={finance ? "Marketing contribution" : "Connected agencies"}
           value={
@@ -181,7 +185,7 @@ export function BusinessOverview() {
               ? "Revenue minus ad spend, agency retainers and other marketing costs. Not company net profit."
               : "Agencies currently connected in this demo workspace."
           }
-        />
+        />}
       </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <Block
@@ -191,7 +195,7 @@ export function BusinessOverview() {
               ? "Attributed revenue · sample last 30 days"
               : "Your current collaboration workload"
           }
-          action={<Link to={marketing || finance ? "/brand/marketing/performance" : "/brand/deliverables"} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">INR · Details <ChevronRight className="size-3" /></Link>}
+          action={<Link to={destinations.chart} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">Details <ChevronRight className="size-3" /></Link>}
         >
           {marketing || finance ? (
             <MultiChart
@@ -206,7 +210,7 @@ export function BusinessOverview() {
             />
           ) : (
             w.deliverables.slice(0, 4).map((d) => (
-              <Link key={d.id} to="/brand/deliverables" className="flex justify-between gap-2 border-b py-3 hover:bg-accent/40">
+              <Link key={d.id} to="/brand/deliverables" search={{ record: d.id }} className="flex justify-between gap-2 border-b py-3 hover:bg-accent/40">
                 <span className="text-sm">{d.title}</span>
                 <StatusBadge status={d.status} />
               </Link>
@@ -216,11 +220,12 @@ export function BusinessOverview() {
         <Block
           title="Needs your attention"
           subtitle={`${pending} approvals awaiting your decision`}
-          action={<Link to="/brand/approvals" aria-label="Open approvals"><TriangleAlert className="size-4 text-warning" /></Link>}
+          action={collaboration ? <Link to="/brand/approvals" search={{ category: "All approvals", status: "Pending" }} aria-label="Open approvals"><TriangleAlert className="size-4 text-warning" /></Link> : undefined}
         >
           <div className="space-y-4">
             {w.notifications
               .filter((n) => !n.read)
+              .filter((n) => { const permission = brandRoutePermission(n.destination); return !permission || can(b.role, permission); })
               .slice(0, 3)
               .map((n) => (
                 <Link
@@ -247,7 +252,7 @@ export function BusinessOverview() {
             </Button>
           </div>
         </Block>
-        <Block
+        {collaboration && <Block
           title="Agency relationships"
           subtitle="Your marketing partners"
           action={
@@ -284,8 +289,8 @@ export function BusinessOverview() {
                 </Link>
               ))}
           </div>
-        </Block>
-        <Block
+        </Block>}
+        {can(b.role, "ai") && <Block
           title="Latest intelligence"
           subtitle="Evidence-based · demo insights"
           action={<Sparkles className="size-4 text-primary" />}
@@ -300,7 +305,7 @@ export function BusinessOverview() {
                 {w.insights[0].action}
               </p>
               <Button variant="link" className="mt-3 h-6 px-0 text-xs" asChild>
-                <Link to="/brand/ai/assistant">
+                <Link to="/brand/ai-assistant/chat">
                   Ask your brand assistant
                   <ArrowRight />
                 </Link>
@@ -309,10 +314,10 @@ export function BusinessOverview() {
           ) : (
             <EmptyState title="No insights yet" hint="Connect data sources to begin analysis." />
           )}
-        </Block>
+        </Block>}
       </div>
       <div className="mt-5 grid gap-5 md:grid-cols-2">
-        <Block
+        {collaboration && <Block
           title="Upcoming meeting"
           action={<CalendarDays className="size-4 text-muted-foreground" />}
         >
@@ -321,12 +326,12 @@ export function BusinessOverview() {
             {w.meetings[0]?.description ?? "Your meeting calendar is clear."}
           </p>
           <Button variant="link" className="mt-3 h-6 px-0 text-xs" asChild>
-            <Link to="/brand/meetings">
+            <Link to="/brand/meetings" search={{ record: w.meetings[0]?.id ?? "" }}>
               Open calendar
               <ArrowRight />
             </Link>
           </Button>
-        </Block>
+        </Block>}
         <Block
           title="Monthly budget"
           subtitle={finance ? "Paid-media allocation" : "Finance access required"}
@@ -456,18 +461,24 @@ export function PerformancePage({
 }) {
   const b = useBrand(),
     w = b.workspace;
-  const [channel, setChannel] = useState("All channels"),
-    [start, setStart] = useState(PERIOD.start),
+  const navigate = useNavigate();
+  const search = readBrandDrilldownSearch(useRouterState({ select: (s) => s.location.search }));
+  const channel = search.channel || "All channels";
+  const setChannel = (channel: string) => void navigate({ to: ".", search: (previous) => ({ ...previous, channel, record: "" }) });
+  const setSelected = (campaign: BrandCampaign | null) => void navigate({ to: ".", search: (previous) => ({ ...previous, record: campaign?.id ?? "" }) });
+  const [start, setStart] = useState(PERIOD.start),
     [end, setEnd] = useState(PERIOD.end),
-    [compare, setCompare] = useState(true),
-    [selected, setSelected] = useState<BrandCampaign | null>(null);
-  const c = filteredCampaigns(w.campaigns, channel, start, end),
+    [compare, setCompare] = useState(true);
+  const source = w.campaigns.filter((c) => !search.agency || c.agencyId === search.agency);
+  const c = filteredCampaigns(source, channel, start, end),
     t = totals(c),
     m = metrics(t),
     series = dailySeries(
-      w.campaigns.filter((c) => channel === "All channels" || c.platform === channel),
+      source.filter((c) => channel === "All channels" || c.platform === channel),
     ).filter((d) => d.date >= start && d.date <= end);
   const defs = performanceCards(c);
+  const selected = c.find((campaign) => campaign.id === search.record);
+  const campaignDetails = <DataTable rows={c} columns={campaignColumns} />;
   return (
     <BrandGuard permission="marketing">
       <Heading
@@ -513,11 +524,12 @@ export function PerformancePage({
                     change={compare ? change : 0}
                     definition={definition}
                     inverse={inverse}
+                    details={campaignDetails}
                   />
                 ))}
               </div>
               <div className="mb-5 grid gap-5 xl:grid-cols-2">
-                <Block title="Revenue vs ad spend" subtitle={`${start} – ${end} · sample INR`}>
+                <Block title="Revenue vs ad spend" subtitle={`${start} – ${end} · sample INR`} details={campaignDetails}>
                   <MultiChart
                     data={series}
                     x="label"
@@ -528,7 +540,7 @@ export function PerformancePage({
                     ]}
                   />
                 </Block>
-                <Block title="ROAS trend" subtitle="Sample attributed return on ad spend">
+                <Block title="ROAS trend" subtitle="Sample attributed return on ad spend" details={campaignDetails}>
                   <MultiChart
                     data={series}
                     x="label"
@@ -539,12 +551,14 @@ export function PerformancePage({
                 <Block
                   title="Conversion funnel"
                   subtitle="Sample conversion and drop-off between each step"
+                  details={campaignDetails}
                 >
                   <Funnel campaigns={c} />
                 </Block>
                 <Block
                   title="Channel performance & spend distribution"
                   subtitle="Organic and other channels have no sample attribution"
+                  details={campaignDetails}
                 >
                   <MultiChart
                     data={["Meta Ads", "Google Ads"].map((platform) => ({
@@ -559,14 +573,14 @@ export function PerformancePage({
                     ]}
                   />
                 </Block>
-                <Block title="Daily marketing performance" subtitle="Sample purchases per day">
+                <Block title="Daily marketing performance" subtitle="Sample purchases per day" details={campaignDetails}>
                   <MultiChart
                     data={series}
                     x="label"
                     series={[{ key: "purchases", label: "Purchases", type: "bar" }]}
                   />
                 </Block>
-                <Block title="Campaign comparison" subtitle="Sample campaign ROAS">
+                <Block title="Campaign comparison" subtitle="Sample campaign ROAS" details={campaignDetails}>
                   <MultiChart
                     data={c.map((c) => ({
                       name: c.name.split(" · ")[0],
@@ -590,7 +604,7 @@ export function PerformancePage({
       )}
       <Modal
         open={!!selected}
-        onOpenChange={() => setSelected(null)}
+        onOpenChange={(open) => { if (!open) setSelected(null); }}
         title={selected?.name ?? "Campaign detail"}
         description="Sample campaign results · brand-owned data"
       >

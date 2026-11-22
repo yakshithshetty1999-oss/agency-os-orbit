@@ -369,6 +369,8 @@ export function TeamPage() {
     w = b.workspace;
   const [open, setOpen] = useState(false),
     [remove, setRemove] = useState("");
+  const [selectedId, setSelectedId] = useState("");
+  const selected = w.team.find((m) => m.id === selectedId);
   return (
     <BrandGuard permission="admin">
       <Heading
@@ -437,11 +439,11 @@ export function TeamPage() {
             ),
           },
         ]}
-        onOpen={(m) => {
-          b.setRole(m.role);
-          toast("Previewing " + m.role + " navigation; this does not change account security");
-        }}
+        onOpen={(m) => setSelectedId(m.id)}
       />
+      <Modal open={!!selected} onOpenChange={(open) => { if (!open) setSelectedId(""); }} title={selected?.name ?? "Team member"} description="Brand workspace member · demo permissions">
+        {selected && <><dl className="grid gap-4 sm:grid-cols-2"><div><dt className="text-xs text-muted-foreground">Email</dt><dd className="mt-1 break-all text-sm">{selected.email}</dd></div><div><dt className="text-xs text-muted-foreground">Role</dt><dd className="mt-1 text-sm">{selected.role}</dd></div><div><dt className="text-xs text-muted-foreground">Status</dt><dd className="mt-1 text-sm">{selected.status}</dd></div></dl><Button variant="outline" onClick={() => { b.setRole(selected.role); setSelectedId(""); toast("Previewing " + selected.role + " navigation; this does not change account security"); }}>Preview this role</Button></>}
+      </Modal>
       <section className="mt-6 border-y bg-card p-5">
         <h2 className="mb-4 text-sm font-semibold">Role access matrix</h2>
         <div className="overflow-x-auto">

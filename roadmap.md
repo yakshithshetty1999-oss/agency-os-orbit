@@ -33,3 +33,8 @@
 - [x] Map each widget to an existing route and matching filter
 - [x] Add accessible click behavior without changing dashboard design
 - [x] Verify counts, filters, browser navigation, and desktop/mobile interactions
+
+# Roadmap — Brand OS clickable pages
+- [x] Audit dashboard and category controls for inactive or missing data destinations
+- [x] Connect cards and record options to scoped data views without changing permissions
+- [x] Verify Brand OS interactions on desktop and mobile
