@@ -78,6 +78,13 @@
       "when": 1795380573359,
       "tag": "0010_polish_team_demo_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795381123740,
+      "tag": "0011_agency_activity_log",
+      "breakpoints": true
     }
   ]
 }

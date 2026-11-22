@@ -63,6 +63,7 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "Settings", items: [
     { title: "Agency Profile", to: "/profile", icon: Settings },
+    { title: "All Logs", to: "/logs", icon: ScrollText, isNew: true },
     { title: "Integrations", to: "/integrations", icon: Plug },
     { title: "Subscription & Billing", to: "/billing", icon: CreditCard },
   ] },

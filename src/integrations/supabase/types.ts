@@ -35,6 +35,47 @@ export type Database = {
         }
         Relationships: []
       }
+      agency_activity_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          agency_id: string
+          created_at: string
+          detail: string
+          id: string
+          path: string
+          target: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          agency_id: string
+          created_at?: string
+          detail?: string
+          id?: string
+          path?: string
+          target?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          agency_id?: string
+          created_at?: string
+          detail?: string
+          id?: string
+          path?: string
+          target?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_activity_log_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agency_invites: {
         Row: {
           agency_id: string

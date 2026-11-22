@@ -1,5 +1,6 @@
 import { useAgencyAssistant } from "@/lib/agency-assistant/store";
 import { OsSwitcher } from "./OsSwitcher";
+import { ActivityTracker } from "@/components/team/ActivityTracker";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bell, Menu, RotateCcw, Search, Hexagon } from "lucide-react";
@@ -69,6 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen w-full">
+      {!brand && <ActivityTracker />}
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r bg-sidebar lg:block"><SidebarNav brand={brand} /></aside>
       <Sheet open={mobile} onOpenChange={setMobile}>
         <SheetContent side="left" className="w-64 bg-sidebar p-0"><SheetTitle className="sr-only">Navigation</SheetTitle><SidebarNav brand={brand} onNavigate={() => setMobile(false)} /></SheetContent>
