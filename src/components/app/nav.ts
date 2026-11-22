@@ -44,7 +44,7 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
     { title: "Marketing Intelligence", to: "/assistant/marketing", icon: Gauge },
     { title: "Client Intelligence", to: "/assistant/clients", icon: Contact },
     { title: "Creative Intelligence", to: "/assistant/creative", icon: Palette },
-    { title: "Agency Knowledge Base", to: "/assistant/knowledge", icon: BookOpen },
+    { title: "Knowledge Library", to: "/assistant/knowledge", icon: BookOpen },
     { title: "Tasks & Workflows", to: "/assistant/tasks", icon: ListTodo },
     { title: "Client Communication", to: "/assistant/communication", icon: Send },
     { title: "Goals & Milestones", to: "/assistant/goals", icon: Target },

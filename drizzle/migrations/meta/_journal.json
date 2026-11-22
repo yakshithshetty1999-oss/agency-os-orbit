@@ -29,6 +29,13 @@
       "when": 1795304554831,
       "tag": "0003_crm_import_centre",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795305252722,
+      "tag": "0004_agency_knowledge_rag",
+      "breakpoints": true
     }
   ]
 }

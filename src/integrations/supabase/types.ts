@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          created_at: string
+          feature: string
+          id: string
+          input_tokens: number
+          model: string
+          output_tokens: number
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          feature: string
+          id?: string
+          input_tokens?: number
+          model: string
+          output_tokens?: number
+          user_id?: string
+          workspace_id?: string
+        }
+        Update: {
+          created_at?: string
+          feature?: string
+          id?: string
+          input_tokens?: number
+          model?: string
+          output_tokens?: number
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       assistant_messages: {
         Row: {
           content: string
@@ -419,6 +452,122 @@ export type Database = {
         }
         Relationships: []
       }
+      kb_chunks: {
+        Row: {
+          chunk_index: number
+          content: string
+          created_at: string
+          document_id: string
+          embedding: string
+          id: string
+          page: number | null
+          section: string | null
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          chunk_index: number
+          content: string
+          created_at?: string
+          document_id: string
+          embedding: string
+          id?: string
+          page?: number | null
+          section?: string | null
+          user_id?: string
+          workspace_id?: string
+        }
+        Update: {
+          chunk_index?: number
+          content?: string
+          created_at?: string
+          document_id?: string
+          embedding?: string
+          id?: string
+          page?: number | null
+          section?: string | null
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kb_chunks_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "kb_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kb_documents: {
+        Row: {
+          category: string
+          chunk_count: number
+          collection: string | null
+          created_at: string
+          error: string | null
+          family_id: string
+          file_name: string
+          format: string
+          id: string
+          indexed_at: string | null
+          is_current: boolean
+          ocr: boolean
+          page_count: number | null
+          size_bytes: number
+          status: string
+          storage_path: string | null
+          uploaded_by: string
+          user_id: string
+          version: number
+          workspace_id: string
+        }
+        Insert: {
+          category?: string
+          chunk_count?: number
+          collection?: string | null
+          created_at?: string
+          error?: string | null
+          family_id?: string
+          file_name: string
+          format: string
+          id?: string
+          indexed_at?: string | null
+          is_current?: boolean
+          ocr?: boolean
+          page_count?: number | null
+          size_bytes?: number
+          status?: string
+          storage_path?: string | null
+          uploaded_by?: string
+          user_id?: string
+          version?: number
+          workspace_id?: string
+        }
+        Update: {
+          category?: string
+          chunk_count?: number
+          collection?: string | null
+          created_at?: string
+          error?: string | null
+          family_id?: string
+          file_name?: string
+          format?: string
+          id?: string
+          indexed_at?: string | null
+          is_current?: boolean
+          ocr?: boolean
+          page_count?: number | null
+          size_bytes?: number
+          status?: string
+          storage_path?: string | null
+          uploaded_by?: string
+          user_id?: string
+          version?: number
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string
@@ -448,7 +597,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      match_kb_chunks: {
+        Args: {
+          match_count?: number
+          p_workspace?: string
+          query_embedding: string
+        }
+        Returns: {
+          category: string
+          content: string
+          document_id: string
+          file_name: string
+          id: string
+          page: number
+          section: string
+          similarity: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

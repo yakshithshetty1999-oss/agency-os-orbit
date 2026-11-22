@@ -14,7 +14,7 @@ const b64 = async (f: Blob) => { const b = new Uint8Array(await f.arrayBuffer())
 const MAX_ROWS = 5000;
 
 /** Legacy .doc: pull readable text runs (UTF-16LE and 8-bit) from the binary. */
-function docText(buf: ArrayBuffer) {
+export function docText(buf: ArrayBuffer) {
   const u = new Uint8Array(buf); const runs: string[] = []; let cur = "";
   for (let i = 0; i + 1 < u.length; i += 2) { const c = u[i]! | (u[i + 1]! << 8); if ((c >= 32 && c < 0xd800) || c === 10 || c === 13 || c === 9) cur += String.fromCharCode(c); else { if (cur.trim().length > 20) runs.push(cur); cur = ""; } }
   if (cur.trim().length > 20) runs.push(cur);

@@ -17,11 +17,13 @@ import { useAgencyAI, AGENCY_WORKSPACE } from "./useAgencyAI";
 import { ACCEPT, blobToB64, openUpload, prepareFile, recordWav, uploadOriginal, type PreparedFile } from "./attachments";
 import { cn } from "@/lib/utils";
 import { useVoiceSettings } from "./voiceSettings";
+import { openKnowledgeDoc } from "@/components/knowledge/kb";
 const MAX_REC = 120;
 
 export const UNIFIED_PROMPTS = ["Analyse all my active clients.", "Generate weekly client reports.", "Identify wasted advertising spend.", "Why is my client's ROAS decreasing?", "Analyse creative performance.", "Review my agency's campaign performance.", "Create tasks for my creative team.", "Prepare a client performance update.", "Show overdue team tasks.", "Apply our creative strategy framework."];
 const WELCOME = "Hello! I'm your AI assistant. I can help you manage client accounts, analyse marketing performance, review creatives, generate reports, manage team tasks and improve your agency operations. What would you like to work on today?";
-type Meta = { dataNote?: string; sources?: string[]; actions?: AgencyActionState[]; error?: boolean; clients?: string[]; files?: { name: string; path: string; kind: string }[] };
+type Citation = { n: number; documentId: string; fileName: string; page: number | null; section: string | null; excerpt: string };
+type Meta = { citations?: Citation[]; usage?: { input: number; output: number }; kbError?: string | null; dataNote?: string; sources?: string[]; actions?: AgencyActionState[]; error?: boolean; clients?: string[]; files?: { name: string; path: string; kind: string }[] };
 const time = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function ThreadPanel({ active, onPick, refreshKey }: { active?: string | undefined; onPick: (id?: string) => void; refreshKey: number }) {
@@ -113,7 +115,7 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
       if (ctrl.signal.aborted) return;
       if (!res.ok) { const err = await addMessage(id, "assistant", res.error, { error: true }); setMessages((l) => [...l, err]); a.log("Assistant answer", "Low", "Failed", res.error); return; }
       const r: AgencyReply = res.reply;
-      const saved = await addMessage(id, "assistant", r.answer, { dataNote: r.dataNote, sources: r.sources, actions: r.actions.map((x) => ({ ...x, status: "Proposed" })) });
+      const saved = await addMessage(id, "assistant", r.answer, { dataNote: r.dataNote, citations: res.citations, usage: res.usage, kbError: res.kbError, actions: r.actions.map((x) => ({ ...x, status: "Proposed" })) });
       setMessages((l) => [...l, saved]);
       if (vs.autoSpeak && vs.enabled) void speakRef.current?.(saved);
       a.log("Assistant answer", "Low", "Succeeded", body.slice(0, 120), scope.join(","));
@@ -204,10 +206,12 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
               <div key={m.id} className="flex gap-3"><div className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background"><Bot className="size-4 text-primary" /></div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className={cn("assistant-md text-sm", meta.error && "text-destructive")}><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div>
-                  {!!meta.sources?.length && <p className="text-[11px] text-muted-foreground">Agency knowledge used: {meta.sources.join(", ")}</p>}
+                  {!!meta.citations?.length && <div className="rounded-md border bg-secondary/30 p-2"><p className="mb-1 text-[11px] font-medium">Sources from your knowledge library</p>{meta.citations.map((c) => (
+                    <details key={c.n} className="text-[11px]"><summary className="cursor-pointer"><b>[K{c.n}]</b> {c.fileName}{c.page ? ` · page ${c.page}` : ""}{c.section ? ` · ${c.section}` : ""} <button className="ml-1 text-primary underline" onClick={(e) => { e.preventDefault(); void openKnowledgeDoc(c.documentId); }}>open</button></summary><p className="mt-1 whitespace-pre-wrap border-l-2 pl-2 text-muted-foreground">{c.excerpt}…</p></details>))}</div>}
+                  {meta.kbError && <p className="text-[11px] text-destructive">Knowledge search unavailable: {meta.kbError}</p>}
                   {meta.dataNote && <p className="text-[11px] text-muted-foreground">{meta.dataNote}</p>}
                   {meta.actions?.map((x, i) => <AgencyActionCard key={i} action={x} onChange={(n) => void setAction(m, i, n)} />)}
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground"><span>{time(m.created_at)}</span>
+                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground"><span>{time(m.created_at)}{meta.usage ? ` · ${meta.usage.input + meta.usage.output} tokens` : ""}</span>
                     <Button size="icon" variant="ghost" className="size-6" aria-label="Copy response" onClick={() => { void navigator.clipboard?.writeText(m.content); toast.success("Copied"); }}><Copy className="size-3" /></Button>
                     {m.id === messages[messages.length - 1]?.id && <Button size="icon" variant="ghost" className="size-6" aria-label="Regenerate response" disabled={busy} onClick={() => void regenerate(m)}><RotateCcw className="size-3" /></Button>}
                     {!meta.error && (player?.id === m.id ? <span className="flex items-center gap-0.5 rounded border px-1">
