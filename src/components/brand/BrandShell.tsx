@@ -254,7 +254,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           </Button>
           <OsSwitcher />
           {can(b.role, "ai") && !path.startsWith("/brand/ai-assistant/chat") && (
-            <Button variant="default" size="icon" className="size-8 shrink-0" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
+            <Button variant="default" size="icon" className="size-8 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
               <Link to="/brand/ai-assistant/chat"><Bot className="size-4" /></Link>
             </Button>
           )}

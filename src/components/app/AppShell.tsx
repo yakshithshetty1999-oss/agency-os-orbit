@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <OsSwitcher />
           <div className="ml-auto flex items-center gap-1.5">
             {!brand && path !== "/ai" && (
-              <Button variant="default" size="icon" className="size-8 shrink-0" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
+              <Button variant="default" size="icon" className="size-8 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
                 <Link to="/ai"><BotIcon className="size-4" /></Link>
               </Button>
             )}
