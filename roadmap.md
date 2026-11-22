@@ -23,3 +23,7 @@
 # Roadmap — Assistant entry-point cleanup
 - [x] Move both floating assistant buttons into the product headers
 - [x] Verify assistant access and unobstructed dashboard controls on desktop and mobile
+
+# Roadmap — Agency sidebar scrolling
+- [x] Keep Agency OS sidebar scrolling independent and hide its scrollbar
+- [x] Verify sidebar and main-page scrolling on desktop and mobile

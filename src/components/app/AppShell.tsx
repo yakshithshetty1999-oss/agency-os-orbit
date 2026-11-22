@@ -31,7 +31,7 @@ function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => 
           <p className="truncate text-[11px] text-muted-foreground">{brand ? client?.name ?? "Brand" : agency}</p>
         </div>
       </div>
-      <nav className="flex-1 space-y-5 overflow-y-auto px-2 py-4">
+      <nav className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-2 py-4">
         {groups.map((g) => (
           <div key={g.label}>
             <p className="px-2 pb-1 font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">{g.label}</p>
