@@ -1,5 +1,5 @@
 import { useAssistantStore } from "@/lib/assistant/store";
-import { Bot } from "lucide-react";
+import { Bot, ShieldAlert } from "lucide-react";
 import { OsSwitcher } from "@/components/app/OsSwitcher";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/command";
 import { ThemeToggle } from "@/components/app/theme";
 import { Avatar, DemoBadge } from "@/components/app/ui-bits";
-import { brandNavigation } from "@/lib/brand/nav";
+import { brandNavigation, brandRoutePermission } from "@/lib/brand/nav";
 import { can, BRAND_ROLES, type BrandRole } from "@/lib/brand/model";
 import { useBrandStore } from "@/lib/brand/store";
 import { useBrand } from "./useBrand";
@@ -145,7 +145,13 @@ function BrandShellContent({ children }: { children: ReactNode }) {
                 {g.label}
               </p>
             )}
-            {g.items.map((i) => (
+            {g.items.map((i) => i.soon ? (
+              <span key={i.to} title={mini ? `${i.title} — coming soon` : "Coming soon — not available yet"} aria-disabled="true"
+                className={cn("mb-0.5 flex cursor-not-allowed items-center gap-2.5 rounded-md px-3 py-2 text-xs text-muted-foreground/70", mini && "justify-center px-2")}>
+                <i.icon className="size-4 shrink-0" />
+                {!mini && <><span>{i.title}</span><span className="ml-auto rounded border px-1 text-[9px] uppercase">Soon</span></>}
+              </span>
+            ) : (
               <Link
                 key={i.to}
                 to={i.to}
@@ -335,7 +341,14 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           </div>
         </div>
         <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8" key={b.activeId}>
-          {children}
+          {(() => { const need = brandRoutePermission(path); return need && !can(b.role, need) ? (
+            <div className="mx-auto mt-16 max-w-md rounded-lg border bg-card p-6 text-center">
+              <ShieldAlert className="mx-auto mb-2 size-6 text-muted-foreground" />
+              <h1 className="text-base font-semibold">You don't have access to this page</h1>
+              <p className="mt-1 text-sm text-muted-foreground">Your role ({b.role}) in this workspace can't open this area. Ask a brand administrator for access.</p>
+              <Link to="/brand/dashboard" className="mt-4 inline-block text-sm text-primary underline">Go to Business Overview</Link>
+            </div>
+          ) : children; })()}
         </main>
         {can(b.role, "ai") && !path.startsWith("/brand/ai-assistant/chat") && (
           <Link
@@ -354,7 +367,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           <CommandEmpty>No results found.</CommandEmpty>
           {nav.map((g) => (
             <CommandGroup key={g.label} heading={g.label}>
-              {g.items.map((i) => (
+              {g.items.filter((i) => !i.soon).map((i) => (
                 <CommandItem
                   key={i.to}
                   onSelect={() => {

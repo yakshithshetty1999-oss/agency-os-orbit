@@ -34,6 +34,10 @@ import {
   Siren,
   ScrollText,
   SlidersHorizontal,
+  Package,
+  Palette,
+  Contact,
+  CalendarRange,
   type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "./model";
@@ -42,187 +46,89 @@ export interface BrandNavItem {
   to: string;
   icon: LucideIcon;
   permission: Permission;
+  /** Not built yet: shown as "Soon", not clickable. */
+  soon?: boolean;
 }
+const I = (title: string, to: string, icon: LucideIcon, permission: Permission): BrandNavItem => ({ title, to, icon, permission });
+const SOON = (title: string, icon: LucideIcon, permission: Permission): BrandNavItem => ({ title, to: `#soon-${title}`, icon, permission, soon: true });
+/** Brand OS navigation only — never rendered inside Agency OS. No agency-private modules. */
 export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
-  {
-    label: "Overview",
-    items: [
-      {
-        title: "Business Overview",
-        to: "/brand/dashboard",
-        icon: LayoutDashboard,
-        permission: "overview",
-      },
-      {
-        title: "Marketing Performance",
-        to: "/brand/marketing-overview",
-        icon: LineChart,
-        permission: "marketing",
-      },
-      { title: "Notifications", to: "/brand/notifications", icon: Bell, permission: "overview" },
-    ],
-  },
-  {
-    label: "Marketing",
-    items: [
-      {
-        title: "Performance Dashboard",
-        to: "/brand/marketing/performance",
-        icon: LineChart,
-        permission: "marketing",
-      },
-      {
-        title: "Campaigns",
-        to: "/brand/marketing/campaigns",
-        icon: Megaphone,
-        permission: "marketing",
-      },
-      {
-        title: "Marketing Reports",
-        to: "/brand/marketing/reports",
-        icon: FileText,
-        permission: "marketing",
-      },
-      {
-        title: "Marketing Budget",
-        to: "/brand/marketing/budget",
-        icon: Wallet,
-        permission: "finance",
-      },
-    ],
-  },
-  {
-    label: "Agency Management",
-    items: [
-      {
-        title: "Connected Agencies",
-        to: "/brand/agencies",
-        icon: Building2,
-        permission: "collaboration",
-      },
-      {
-        title: "Deliverables",
-        to: "/brand/deliverables",
-        icon: ClipboardList,
-        permission: "collaboration",
-      },
-      {
-        title: "Approvals",
-        to: "/brand/approvals",
-        icon: CheckCircle2,
-        permission: "collaboration",
-      },
-      {
-        title: "Decision Log",
-        to: "/brand/decisions",
-        icon: ListChecks,
-        permission: "collaboration",
-      },
-      { title: "Meetings", to: "/brand/meetings", icon: CalendarDays, permission: "collaboration" },
-    ],
-  },
-  {
-    label: "Communication",
-    items: [
-      {
-        title: "Messages",
-        to: "/brand/communication/messages",
-        icon: MessagesSquare,
-        permission: "collaboration",
-      },
-      { title: "Email", to: "/brand/communication/email", icon: Mail, permission: "collaboration" },
-      {
-        title: "WhatsApp",
-        to: "/brand/communication/whatsapp",
-        icon: MessagesSquare,
-        permission: "collaboration",
-      },
-      {
-        title: "Documents",
-        to: "/brand/communication/documents",
-        icon: FolderOpen,
-        permission: "collaboration",
-      },
-      {
-        title: "Activity Timeline",
-        to: "/brand/communication/activity",
-        icon: History,
-        permission: "collaboration",
-      },
-    ],
-  },
-  {
-    label: "Business",
-    items: [
-      { title: "Revenue", to: "/brand/business/revenue", icon: IndianRupee, permission: "finance" },
-      { title: "Expenses", to: "/brand/business/expenses", icon: Wallet, permission: "finance" },
-      { title: "Invoices", to: "/brand/business/invoices", icon: Receipt, permission: "finance" },
-      {
-        title: "Payments",
-        to: "/brand/business/payments",
-        icon: CreditCard,
-        permission: "finance",
-      },
-    ],
-  },
-  {
-    label: "AI Intelligence",
-    items: [
-      { title: "AI Brand Assistant", to: "/brand/ai/assistant", icon: Sparkles, permission: "ai" },
-      {
-        title: "Recommendations",
-        to: "/brand/ai/recommendations",
-        icon: Lightbulb,
-        permission: "ai",
-      },
-      { title: "Alerts", to: "/brand/ai/alerts", icon: TriangleAlert, permission: "ai" },
-      {
-        title: "Marketing Forecasts",
-        to: "/brand/ai/forecasts",
-        icon: TrendingUp,
-        permission: "ai",
-      },
-    ],
-  },
-  {
-    label: "AI Assistant",
-    items: [
-      { title: "Assistant Home", to: "/brand/ai-assistant", icon: Bot, permission: "ai" },
-      { title: "AI Chat", to: "/brand/ai-assistant/chat", icon: MessageSquareText, permission: "ai" },
-      { title: "Performance Intelligence", to: "/brand/ai-assistant/intelligence", icon: Gauge, permission: "ai" },
-      { title: "Knowledge Base", to: "/brand/ai-assistant/knowledge", icon: BookOpen, permission: "ai" },
-      { title: "Tasks & Workflows", to: "/brand/ai-assistant/tasks", icon: ListTodo, permission: "ai" },
-      { title: "Goals & Milestones", to: "/brand/ai-assistant/goals", icon: Target, permission: "ai" },
-      { title: "Alerts & Monitoring", to: "/brand/ai-assistant/alerts", icon: Siren, permission: "ai" },
-      { title: "Assistant History", to: "/brand/ai-assistant/history", icon: ScrollText, permission: "ai" },
-      { title: "Assistant Settings", to: "/brand/ai-assistant/settings", icon: SlidersHorizontal, permission: "ai" },
-    ],
-  },
-  {
-    label: "Settings",
-    items: [
-      {
-        title: "Brand Profile",
-        to: "/brand/settings/profile",
-        icon: Settings,
-        permission: "overview",
-      },
-      { title: "Team & Permissions", to: "/brand/settings/team", icon: Users, permission: "admin" },
-      {
-        title: "Integrations",
-        to: "/brand/settings/integrations",
-        icon: Plug,
-        permission: "admin",
-      },
-      {
-        title: "Subscription",
-        to: "/brand/settings/subscription",
-        icon: ShieldCheck,
-        permission: "admin",
-      },
-    ],
-  },
+  { label: "Business Dashboard", items: [
+    I("Business Overview", "/brand/dashboard", LayoutDashboard, "overview"),
+    I("Notifications", "/brand/notifications", Bell, "overview"),
+    I("Business Alerts", "/brand/ai/alerts", TriangleAlert, "ai"),
+  ] },
+  { label: "Business Analytics", items: [
+    I("Marketing Contribution", "/brand/marketing-overview", LineChart, "marketing"),
+    I("Revenue", "/brand/business/revenue", IndianRupee, "finance"),
+  ] },
+  { label: "Products & Inventory", items: [SOON("Products & Inventory", Package, "overview")] },
+  { label: "Marketing & Campaigns", items: [
+    I("Campaigns", "/brand/marketing/campaigns", Megaphone, "marketing"),
+    I("Marketing Reports", "/brand/marketing/reports", FileText, "marketing"),
+  ] },
+  { label: "Advertising Performance", items: [
+    I("Performance Dashboard", "/brand/marketing/performance", Gauge, "marketing"),
+    I("Performance Intelligence", "/brand/ai-assistant/intelligence", Sparkles, "ai"),
+    I("Marketing Forecasts", "/brand/ai/forecasts", TrendingUp, "ai"),
+  ] },
+  { label: "Creative & Content Studio", items: [SOON("Creative & Content Studio", Palette, "marketing")] },
+  { label: "Customers & CRM", items: [SOON("Customers & CRM", Contact, "overview")] },
+  { label: "Agency Management", items: [
+    I("Connected Agencies", "/brand/agencies", Building2, "collaboration"),
+    I("Deliverables", "/brand/deliverables", ClipboardList, "collaboration"),
+    I("Meetings", "/brand/meetings", CalendarDays, "collaboration"),
+    I("Decision Log", "/brand/decisions", ListChecks, "collaboration"),
+  ] },
+  { label: "Approvals & Requests", items: [I("Approvals", "/brand/approvals", CheckCircle2, "collaboration")] },
+  { label: "Goals & Growth Plans", items: [
+    I("Goals & Milestones", "/brand/ai-assistant/goals", Target, "ai"),
+    I("Growth Recommendations", "/brand/ai/recommendations", Lightbulb, "ai"),
+  ] },
+  { label: "Marketing Calendar", items: [SOON("Marketing Calendar", CalendarRange, "marketing")] },
+  { label: "Brand Documents", items: [
+    I("Documents", "/brand/communication/documents", FolderOpen, "collaboration"),
+    I("Brand Knowledge", "/brand/ai-assistant/knowledge", BookOpen, "ai"),
+  ] },
+  { label: "Communication", items: [
+    I("Messages", "/brand/communication/messages", MessagesSquare, "collaboration"),
+    I("Email", "/brand/communication/email", Mail, "collaboration"),
+    I("WhatsApp", "/brand/communication/whatsapp", MessagesSquare, "collaboration"),
+    I("Activity Timeline", "/brand/communication/activity", History, "collaboration"),
+  ] },
+  { label: "AI Assistant", items: [
+    I("AI Brand Assistant", "/brand/ai-assistant/chat", MessageSquareText, "ai"),
+    I("Assistant Home", "/brand/ai-assistant", Bot, "ai"),
+    I("Tasks & Workflows", "/brand/ai-assistant/tasks", ListTodo, "ai"),
+    I("Alerts & Monitoring", "/brand/ai-assistant/alerts", Siren, "ai"),
+    I("Assistant History", "/brand/ai-assistant/history", ScrollText, "ai"),
+    I("Assistant Settings", "/brand/ai-assistant/settings", SlidersHorizontal, "ai"),
+  ] },
+  { label: "Budget & Expenses", items: [
+    I("Marketing Budget", "/brand/marketing/budget", Wallet, "finance"),
+    I("Expenses", "/brand/business/expenses", Wallet, "finance"),
+    I("Invoices", "/brand/business/invoices", Receipt, "finance"),
+    I("Payments", "/brand/business/payments", CreditCard, "finance"),
+  ] },
+  { label: "Brand Settings", items: [
+    I("Brand Profile", "/brand/settings/profile", Settings, "overview"),
+    I("Team & Permissions", "/brand/settings/team", Users, "admin"),
+    I("Integrations", "/brand/settings/integrations", Plug, "admin"),
+    I("Subscription", "/brand/settings/subscription", ShieldCheck, "admin"),
+  ] },
 ];
+/** Permission required for a Brand OS URL (direct access), including routes not in the menu. */
+export function brandRoutePermission(path: string): Permission | null {
+  const items = brandNavigation.flatMap((g) => g.items).filter((i) => !i.soon);
+  const hit = items.filter((i) => path === i.to || path.startsWith(i.to + "/")).sort((a, b) => b.to.length - a.to.length)[0];
+  if (hit) return hit.permission;
+  if (path.startsWith("/brand/ai")) return "ai";
+  if (path.startsWith("/brand/business")) return "finance";
+  if (path.startsWith("/brand/marketing")) return "marketing";
+  if (path.startsWith("/brand/communication")) return "collaboration";
+  if (/^\/brand\/settings\/(team|integrations|subscription)/.test(path)) return "admin";
+  return null;
+}
 export const brandSeo = (title: string, description: string) => ({
   meta: [
     { title: `${title} · Brand OS` },

@@ -4,62 +4,68 @@ import { UserPlus, Activity, Upload, History,
   Plug, ShieldCheck, Settings, CreditCard, FolderOpen, Bot, MessageSquareText, Gauge, Contact, Palette, BookOpen, ListTodo, Send, Target, Siren, ScrollText, SlidersHorizontal, type LucideIcon,
 } from "lucide-react";
 
-export interface NavItem { title: string; to: string; icon: LucideIcon }
+export interface NavItem { title: string; to: string; icon: LucideIcon; soon?: boolean }
+/** Agency OS navigation only — never rendered inside Brand OS (see src/lib/brand/nav.ts). */
 export const agencyNav: { label: string; items: NavItem[] }[] = [
-  { label: "Workspace", items: [
-    { title: "Overview", to: "/", icon: LayoutDashboard },
-    { title: "Team Management", to: "/team", icon: Users },
-    { title: "Projects & Tasks", to: "/projects", icon: KanbanSquare },
-  ] },
-  { label: "CRM & Data", items: [
-    { title: "Clients & Brands", to: "/clients", icon: Building2 },
-    { title: "Contacts", to: "/contacts", icon: Contact },
+  { label: "Dashboard", items: [{ title: "Agency Dashboard", to: "/", icon: LayoutDashboard }] },
+  { label: "Clients & Brands", items: [{ title: "All Clients & Brands", to: "/clients", icon: Building2 }] },
+  { label: "CRM & Leads", items: [
     { title: "Leads", to: "/leads", icon: UserPlus },
+    { title: "Contacts", to: "/contacts", icon: Contact },
     { title: "Activities", to: "/activities", icon: Activity },
     { title: "Import Data", to: "/imports", icon: Upload },
     { title: "Import History", to: "/imports/history", icon: History },
   ] },
-  { label: "Marketing", items: [
+  { label: "Campaign Management", items: [{ title: "Campaigns", to: "/campaigns", icon: Megaphone }] },
+  { label: "Marketing Analytics", items: [
     { title: "Performance Dashboard", to: "/performance", icon: LineChart },
-    { title: "Campaigns", to: "/campaigns", icon: Megaphone },
+    { title: "Marketing Intelligence", to: "/assistant/marketing", icon: Gauge },
     { title: "Marketing Audit", to: "/audit", icon: ClipboardCheck },
-    { title: "Reports", to: "/reports", icon: FileText },
   ] },
-  { label: "Collaboration", items: [
-    { title: "Communication Hub", to: "/communication", icon: MessagesSquare },
-    { title: "Approvals", to: "/approvals", icon: CheckCircle2 },
+  { label: "Creative Studio", items: [{ title: "Creative Intelligence", to: "/assistant/creative", icon: Palette }] },
+  { label: "Tasks & Projects", items: [
+    { title: "Projects & Tasks", to: "/projects", icon: KanbanSquare },
+    { title: "AI Tasks & Workflows", to: "/assistant/tasks", icon: ListTodo },
+  ] },
+  { label: "Calendar & Planning", items: [
     { title: "Meetings & Calendar", to: "/meetings", icon: CalendarDays },
     { title: "Reminders & Alerts", to: "/alerts", icon: Bell },
+    { title: "Goals & Milestones", to: "/assistant/goals", icon: Target },
   ] },
-  { label: "Business", items: [
+  { label: "Client Communication", items: [
+    { title: "Communication Hub", to: "/communication", icon: MessagesSquare },
+    { title: "Client Approvals", to: "/approvals", icon: CheckCircle2 },
+    { title: "Message Drafts", to: "/assistant/communication", icon: Send },
+  ] },
+  { label: "Documents & Reports", items: [{ title: "Client Reports", to: "/reports", icon: FileText }] },
+  { label: "Agency Knowledge Base", items: [{ title: "Knowledge Library", to: "/assistant/knowledge", icon: BookOpen }] },
+  { label: "Automation & Workflows", items: [
+    { title: "Automation", to: "/automation", icon: Workflow },
+    { title: "Monitoring Rules", to: "/assistant/alerts", icon: Siren },
+  ] },
+  { label: "Finance & Billing", items: [
     { title: "Revenue & Profitability", to: "/revenue", icon: IndianRupee },
     { title: "Invoices & Payments", to: "/invoices", icon: Receipt },
   ] },
-  { label: "Intelligence", items: [
-    { title: "Automation", to: "/automation", icon: Workflow },
+  { label: "Team Management", items: [
+    { title: "Team", to: "/team", icon: Users },
+    { title: "Roles & Permissions", to: "/permissions", icon: ShieldCheck },
   ] },
   { label: "AI Assistant", items: [
-    { title: "AI Home", to: "/assistant", icon: Bot },
     { title: "AI Marketing Assistant", to: "/ai", icon: MessageSquareText },
-    { title: "Marketing Intelligence", to: "/assistant/marketing", icon: Gauge },
+    { title: "AI Home", to: "/assistant", icon: Bot },
     { title: "Client Intelligence", to: "/assistant/clients", icon: Contact },
-    { title: "Creative Intelligence", to: "/assistant/creative", icon: Palette },
-    { title: "Knowledge Library", to: "/assistant/knowledge", icon: BookOpen },
-    { title: "Tasks & Workflows", to: "/assistant/tasks", icon: ListTodo },
-    { title: "Client Communication", to: "/assistant/communication", icon: Send },
-    { title: "Goals & Milestones", to: "/assistant/goals", icon: Target },
-    { title: "Alerts & Monitoring", to: "/assistant/alerts", icon: Siren },
     { title: "Assistant History", to: "/assistant/history", icon: ScrollText },
     { title: "Assistant Settings", to: "/assistant/settings", icon: SlidersHorizontal },
   ] },
   { label: "Settings", items: [
-    { title: "Integrations", to: "/integrations", icon: Plug },
-    { title: "Permissions & Roles", to: "/permissions", icon: ShieldCheck },
     { title: "Agency Profile", to: "/profile", icon: Settings },
+    { title: "Integrations", to: "/integrations", icon: Plug },
     { title: "Subscription & Billing", to: "/billing", icon: CreditCard },
   ] },
 ];
 
+/** Legacy Brand Portal preview inside Agency OS (client view). Brand OS itself uses src/lib/brand/nav.ts. */
 export const brandNav: { label: string; items: NavItem[] }[] = [
   { label: "Brand workspace", items: [
     { title: "Brand Overview", to: "/brand", icon: LayoutDashboard },
