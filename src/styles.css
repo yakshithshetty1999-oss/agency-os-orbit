@@ -272,3 +272,12 @@ html:has(.brand-scope) { overflow-x: clip; }
 .assistant-md table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.8rem; margin: 0.5rem 0; }
 .assistant-md th, .assistant-md td { border: 1px solid var(--border); padding: 0.3rem 0.55rem; text-align: left; white-space: nowrap; }
 .assistant-md th { background: var(--muted); font-weight: 600; }
+
+/* Hide scrollbars across Agency OS and Brand OS; scrolling still works. */
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
