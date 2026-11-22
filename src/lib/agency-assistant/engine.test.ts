@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as D from "@/lib/demo/data";
-import { authorisedClientIds, scopeClientIds, buildAgencyContext, clientHealth, agencyAiFeatures, AGENCY_ACTION_RISK, evaluateAgencyAlerts } from "./engine";
+import { authorisedClientIds, scopeClientIds, buildAgencyContext, clientHealth, agencyAiFeatures, AGENCY_ACTION_RISK, evaluateAgencyAlerts, detectAgencyScope } from "./engine";
 import type { DemoState } from "@/lib/demo/store";
 
 const s = { clients: D.clients, employees: D.employees, tasks: D.tasks, campaigns: D.campaigns, approvals: D.approvals, invoices: D.invoices, alerts: D.alerts, meetings: D.meetings, reports: D.reports, messages: D.messages, automations: D.automations, integrations: D.integrations, documents: D.documents, findings: D.findings, plan: "growth", brandClientId: "evolving-apes", profile: { name: "Northwind" } } as unknown as DemoState;
@@ -39,5 +39,31 @@ describe("agency assistant engine", () => {
     const rules = [{ id: "r", kind: "overdue_invoices" as const, threshold: 1, enabled: true }];
     expect(evaluateAgencyAlerts(s, authorisedClientIds(s, owner), rules, {}, "2026-11-21", true)).toHaveLength(1);
     expect(evaluateAgencyAlerts(s, authorisedClientIds(s, owner), rules, {}, "2026-11-21", false)).toHaveLength(0);
+  });
+});
+
+describe("assistant scope is read from the chat message", () => {
+  const all = authorisedClientIds(s, owner), mine = authorisedClientIds(s, arjun);
+  const det = (q: string, allowed = all) => detectAgencyScope(q, D.clients, allowed);
+  it("uses the client named in the message", () => {
+    expect(det("What should we do next for Evolving Apes?")).toEqual({ clientIds: ["evolving-apes"], agencyWide: false, named: true });
+    expect(det("how is gut odos doing this month?").clientIds).toEqual(["gut-odos"]);
+    expect(det("Is ROZ hitting its target?").clientIds).toEqual(["roz-health"]);
+  });
+  it("scopes to every client named in one message", () => {
+    expect(det("Compare Evolving Apes and ROZ Health").clientIds.sort()).toEqual(["evolving-apes", "roz-health"]);
+  });
+  it("goes agency-wide for all-client and agency-operations questions", () => {
+    expect(det("Analyse all my active clients.")).toEqual({ clientIds: [], agencyWide: true, named: false });
+    expect(det("Show overdue team tasks.").agencyWide).toBe(true);
+    expect(det("Prepare my weekly agency performance summary.").agencyWide).toBe(true);
+  });
+  it("falls back to all authorised clients when nothing is named", () => {
+    expect(det("Generate weekly client reports.")).toEqual({ clientIds: [], agencyWide: false, named: false });
+  });
+  it("never scopes to a client the actor is not assigned to", () => {
+    expect(det("What should we do next for Evolving Apes?", mine).clientIds).toEqual([]);
+    const ctx = buildAgencyContext(s, arjun, det("What should we do next for Evolving Apes?", mine).clientIds, extras, "x").text;
+    expect(ctx).not.toContain("CLIENT Evolving Apes");
   });
 });

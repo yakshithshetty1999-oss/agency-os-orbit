@@ -30,6 +30,34 @@ export function scopeClientIds(state: Pick<DemoState, "clients">, actor: Employe
   return (requested.length ? requested : [...allowed]).filter((id) => allowed.has(id));
 }
 
+// ---------- Automatic scope detection (read from the user's own message) ----------
+const SCOPE_STOPWORDS = new Set(["the", "and", "for", "with", "our", "your", "my", "all", "any", "how", "what", "why", "are", "is", "of", "to", "in", "on", "a", "an", "do", "does", "can", "should", "i", "we", "it", "this", "that"]);
+/** Words that appear inside client names but are too common in ordinary questions to identify a client. */
+const SCOPE_GENERIC = new Set(["health", "wellness", "natural", "naturals", "food", "foods", "beauty", "care", "media", "group", "labs", "lab", "studio", "digital", "marketing", "global", "world", "brand", "brands", "store", "shop", "online", "co", "pvt", "ltd", "house", "home", "life", "wear", "tech", "solutions", "enterprises", "company", "agency"]);
+const SCOPE_ALL_WORDS = /\b(all|every|each|across|whole|entire|complete|full|any)\b/;
+const SCOPE_CLIENT_WORDS = /\b(clients?|accounts?|brands?|portfolio)\b/;
+const SCOPE_OPS_WORDS = /\b(agency|team|capacity|workload|invoice|invoices|retainer|profit|margin|pipeline|tasks?|approvals?|meetings?|revenue|employees?|staff|leave|roster)\b/;
+const norm = (t: string) => ` ${t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+
+export interface AgencyScope { clientIds: string[]; agencyWide: boolean; named: boolean }
+/**
+ * Decide what one chat message is about: the clients it names, the whole agency, or every authorised client.
+ * A client named in the message always wins; anything never leaves the actor's authorised list.
+ */
+export function detectAgencyScope(query: string, clients: Client[], allowed: string[]): AgencyScope {
+  const q = norm(query);
+  const pool = clients.filter((c) => allowed.includes(c.id));
+  const named = pool.filter((c) => {
+    const full = norm(c.name).trim();
+    if (full && q.includes(` ${full} `)) return true;
+    return norm(c.name).trim().split(" ").some((w) => w.length >= 3 && !SCOPE_STOPWORDS.has(w) && !SCOPE_GENERIC.has(w) && q.includes(` ${w} `));
+  });
+  if (named.length) return { clientIds: named.map((c) => c.id), agencyWide: false, named: true };
+  const wantsAll = SCOPE_ALL_WORDS.test(q) && SCOPE_CLIENT_WORDS.test(q);
+  const wantsAgency = SCOPE_OPS_WORDS.test(q);
+  return { clientIds: [], agencyWide: wantsAll || wantsAgency, named: false };
+}
+
 // ---------- Plans (configurable, no prices) ----------
 export interface AgencyAiFeatures { label: string; monthlyMessages: number | null; multiClient: boolean; creative: boolean; knowledge: boolean; tasks: boolean; communication: boolean; monitoring: boolean; execution: boolean }
 export const AGENCY_AI_PLANS: Record<string, AgencyAiFeatures> = {

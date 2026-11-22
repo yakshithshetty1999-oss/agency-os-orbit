@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { EmptyState } from "@/components/app/ui-bits";
-import type { AgencyReply } from "@/lib/agency-assistant/engine";
+import { detectAgencyScope, type AgencyReply } from "@/lib/agency-assistant/engine";
 import { askAgencyAssistant, speakText, transcribeVoice } from "@/lib/agency-assistant/agency-assistant.functions";
 import { addMessage, clearMessages, deleteMessage, createThread, deleteThread, getThread, listMessages, listThreads, renameThread, updateMessageMeta, type MessageRow, type ThreadRow } from "@/lib/assistant/threads";
 import { AgencyActionCard, type AgencyActionState } from "./AgencyActionCard";
@@ -62,21 +62,20 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [thread, setThread] = useState<ThreadRow | null>(null);
   const [input, setInput] = useState(""), [busy, setBusy] = useState(false), [files, setFiles] = useState<{ prepared: PreparedFile; raw: File }[]>([]);
-  const [scope, setScope] = useState<string[]>(clients ? clients.split(",").filter(Boolean) : []);
   const vs = useVoiceSettings();
   const [stage, setStage] = useState<"idle" | "requesting" | "recording" | "processing" | "preview" | "error">("idle"), [transcript, setTranscript] = useState(""), [voiceErr, setVoiceErr] = useState(""), [levels, setLevels] = useState<number[]>([]);
   const [player, setPlayer] = useState<null | { id: string; state: "loading" | "playing" | "paused" | "ended" }>(null);
   const speakRef = useRef<((m: MessageRow) => Promise<void>) | null>(null);
   const [rec, setRec] = useState<null | { stop: () => Promise<Blob>; cancel: () => void; level: () => number }>(null), [secs, setSecs] = useState(0), [transcribing, setTranscribing] = useState(false);
-  const [mobileList, setMobileList] = useState(false), [refreshKey, setRefreshKey] = useState(0), [agencyWide, setAgencyWide] = useState(false);
+  const [mobileList, setMobileList] = useState(false), [refreshKey, setRefreshKey] = useState(0);
   const messagesRef = useRef<MessageRow[]>([]), abortRef = useRef<AbortController | null>(null), audioRef = useRef<HTMLAudioElement | null>(null), sentQ = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null), endRef = useRef<HTMLDivElement>(null), fileRef = useRef<HTMLInputElement>(null);
-  const myClients = a.demo.clients.filter((c) => a.allowed.includes(c.id));
+  const pageClients = clients ? clients.split(",").filter(Boolean) : [];
 
   useEffect(() => {
     if (!a.session.user) return;
     if (!threadId) { setThread(null); setMessages([]); return; }
-    Promise.all([getThread(threadId), listMessages(threadId)]).then(([t, m]) => { setThread(t); setMessages(m); const lu = [...m].reverse().find((x) => x.role === "user")?.meta as Meta & { agencyWide?: boolean } | undefined; if (lu) { setAgencyWide(!!lu.agencyWide); setScope(lu.clients ?? []); } }).catch(() => toast.error("Could not load the conversation."));
+    Promise.all([getThread(threadId), listMessages(threadId)]).then(([t, m]) => { setThread(t); setMessages(m); }).catch(() => toast.error("Could not load the conversation."));
   }, [threadId, a.session.user]);
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages.length, busy]);
   useEffect(() => { if (!busy && !rec) inputRef.current?.focus(); }, [busy, rec, threadId]);
@@ -97,7 +96,11 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
     if ((!prompt && !files.length) || busy) return;
     if (!a.session.user) { toast.error("Sign in to chat."); return; }
     if (a.remaining === 0) { toast.error("Monthly AI message limit reached for your plan."); return; }
-    if (!a.features.multiClient && scope.length !== 1) { toast.error("Your plan analyses one client at a time — choose a client below."); return; }
+    // Scope comes from the message itself: a named client, the whole agency, or every authorised client.
+    const det = detectAgencyScope(prompt, a.demo.clients, a.allowed);
+    const scope = det.clientIds.length ? det.clientIds : det.agencyWide ? [] : pageClients;
+    const agencyWide = det.agencyWide && !det.clientIds.length && !pageClients.length;
+    if (!a.features.multiClient && scope.length !== 1) { toast.error("Your plan analyses one client at a time — name one client in your message."); return; }
     setBusy(true); if (!opts?.regen) setInput("");
     const pending = opts?.regen ? [] : files; if (!opts?.regen) setFiles([]);
     const ctrl = new AbortController(); abortRef.current = ctrl;
@@ -229,10 +232,7 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
           </div>
           <div className="border-t p-3">
             <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-muted-foreground">Context:</span>
-              <button onClick={() => { setScope([]); setAgencyWide(true); }} disabled={!a.features.multiClient} className={cn("rounded-full border px-2 py-0.5 text-[11px] disabled:opacity-50", agencyWide && "border-primary bg-primary/10 text-primary")}>Agency-wide</button>
-              <button onClick={() => { setScope([]); setAgencyWide(false); }} disabled={!a.features.multiClient} className={cn("rounded-full border px-2 py-0.5 text-[11px] disabled:opacity-50", !agencyWide && scope.length === 0 && "border-primary bg-primary/10 text-primary")}>All authorised clients</button>
-              {myClients.map((c) => <button key={c.id} aria-pressed={scope.includes(c.id)} onClick={() => { setAgencyWide(false); setScope((s) => (s.includes(c.id) ? s.filter((x) => x !== c.id) : a.features.multiClient ? [...s, c.id] : [c.id])); }} className={cn("rounded-full border px-2 py-0.5 text-[11px]", scope.includes(c.id) && "border-primary bg-primary/10 text-primary")}>{c.name}</button>)}
+              <span className="text-[11px] text-muted-foreground">Scope is read from your message — name a client for a focused answer, or say “all clients” / “agency” for the whole picture.</span>
               <span className="ml-auto text-[10px] text-muted-foreground">Sample data · no ad accounts connected{a.remaining !== null ? ` · ${a.remaining} messages left` : ""}</span>
             </div>
             {files.length > 0 && <div className="mb-2 flex flex-wrap gap-2">{files.map(({ prepared: f }) => (

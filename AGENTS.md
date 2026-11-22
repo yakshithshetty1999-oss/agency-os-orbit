@@ -54,7 +54,7 @@ use the editor.
 - Demo context is built client-side from role-scoped workspace data; production must build it server-side after verifying workspace membership.
 
 ## Agency OS AI Assistant (Product C)
-- Agency assistant logic (client access scoping, client health, alerts, plan gates, context) lives in pure `src/lib/agency-assistant/engine.ts` with tests; the chat context includes only clients the acting team member is assigned to.
+- Agency assistant logic (client access scoping, client health, alerts, plan gates, context, message-based scope via `detectAgencyScope`) lives in pure `src/lib/agency-assistant/engine.ts` with tests; the chat context includes only clients the acting team member is assigned to.
 - It reuses the per-user `assistant_threads` tables (workspace id `agency-os`) and writes confirmed tasks, meetings, approvals and portal messages into the existing Agency OS demo store; ad-platform changes are never applied while no ad account is connected.
 - Agency OS has one unified assistant screen at `/ai` (threads via `?t=`); specialised capabilities are orchestrated internally, never as user-selectable agents. Attachments go to the private `assistant-uploads` bucket under the user's id folder; voice uses server-side transcription/speech in `voice.server.ts`.
 - CRM Import Centre: pure rules in `src/lib/imports/engine.ts` (tested); sessions/files/row-level provenance in `import_sessions`/`import_files`/`import_records` (unique file+row key makes retries idempotent); originals in the private `crm-imports` bucket under the user's id. Contacts, leads and activities are backend tables; imported clients and tasks go into the existing demo store until those modules move to the backend. Updates only fill empty fields.
