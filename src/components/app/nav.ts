@@ -1,13 +1,13 @@
-import { UserPlus, Activity, Upload, History,
+import { UserPlus, UserCircle, UserCog, FolderKanban, Activity, Upload, History,
   LayoutDashboard, Building2, Users, KanbanSquare, LineChart, Megaphone, ClipboardCheck, FileText,
   MessagesSquare, CheckCircle2, CalendarDays, Bell, IndianRupee, Receipt, Sparkles, Workflow,
   Plug, ShieldCheck, Settings, CreditCard, FolderOpen, Bot, MessageSquareText, Gauge, Contact, Palette, BookOpen, ListTodo, Send, Target, Siren, ScrollText, SlidersHorizontal, type LucideIcon,
 } from "lucide-react";
 
-export interface NavItem { title: string; to: string; icon: LucideIcon; soon?: boolean }
+export interface NavItem { title: string; to: string; icon: LucideIcon; soon?: boolean; isNew?: boolean }
 /** Agency OS navigation only — never rendered inside Brand OS (see src/lib/brand/nav.ts). */
 export const agencyNav: { label: string; items: NavItem[] }[] = [
-  { label: "Dashboard", items: [{ title: "Agency Dashboard", to: "/", icon: LayoutDashboard }] },
+  { label: "Dashboard", items: [{ title: "Agency Dashboard", to: "/", icon: LayoutDashboard }, { title: "My Workspace", to: "/workspace", icon: UserCircle, isNew: true }, { title: "Team Dashboard", to: "/team-dashboard", icon: Gauge, isNew: true }] },
   { label: "Clients & Brands", items: [{ title: "All Clients & Brands", to: "/clients", icon: Building2 }] },
   { label: "CRM & Leads", items: [
     { title: "Leads", to: "/leads", icon: UserPlus },
@@ -24,10 +24,13 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "Creative Studio", items: [{ title: "Creative Intelligence", to: "/assistant/creative", icon: Palette }] },
   { label: "Tasks & Projects", items: [
+    { title: "Team Tasks", to: "/team-tasks", icon: KanbanSquare, isNew: true },
+    { title: "Team Projects", to: "/team-projects", icon: FolderKanban, isNew: true },
     { title: "Projects & Tasks", to: "/projects", icon: KanbanSquare },
     { title: "AI Tasks & Workflows", to: "/assistant/tasks", icon: ListTodo },
   ] },
   { label: "Calendar & Planning", items: [
+    { title: "Team Calendar", to: "/team-calendar", icon: CalendarDays, isNew: true },
     { title: "Meetings & Calendar", to: "/meetings", icon: CalendarDays },
     { title: "Reminders & Alerts", to: "/alerts", icon: Bell },
     { title: "Goals & Milestones", to: "/assistant/goals", icon: Target },
@@ -48,6 +51,7 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
     { title: "Invoices & Payments", to: "/invoices", icon: Receipt },
   ] },
   { label: "Team Management", items: [
+    { title: "Members & Roles", to: "/team-members", icon: UserCog, isNew: true },
     { title: "Team", to: "/team", icon: Users },
     { title: "Roles & Permissions", to: "/permissions", icon: ShieldCheck },
   ] },

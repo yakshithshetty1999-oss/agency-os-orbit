@@ -32,6 +32,12 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RevenueRouteImport } from './routes/revenue'
 import { Route as TeamRouteImport } from './routes/team'
+import { Route as TeamCalendarRouteImport } from './routes/team-calendar'
+import { Route as TeamDashboardRouteImport } from './routes/team-dashboard'
+import { Route as TeamMembersRouteImport } from './routes/team-members'
+import { Route as TeamProjectsRouteImport } from './routes/team-projects'
+import { Route as TeamTasksRouteImport } from './routes/team-tasks'
+import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as AssistantIndexRouteImport } from './routes/assistant/index'
 import { Route as AssistantAlertsRouteImport } from './routes/assistant/alerts'
 import { Route as AssistantClientsRouteImport } from './routes/assistant/clients'
@@ -223,6 +229,36 @@ const RevenueRoute = RevenueRouteImport.update({
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamCalendarRoute = TeamCalendarRouteImport.update({
+  id: '/team-calendar',
+  path: '/team-calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamDashboardRoute = TeamDashboardRouteImport.update({
+  id: '/team-dashboard',
+  path: '/team-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamMembersRoute = TeamMembersRouteImport.update({
+  id: '/team-members',
+  path: '/team-members',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamProjectsRoute = TeamProjectsRouteImport.update({
+  id: '/team-projects',
+  path: '/team-projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamTasksRoute = TeamTasksRouteImport.update({
+  id: '/team-tasks',
+  path: '/team-tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkspaceRoute = WorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssistantIndexRoute = AssistantIndexRouteImport.update({
@@ -647,6 +683,12 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/revenue': typeof RevenueRoute
   '/team': typeof TeamRoute
+  '/team-calendar': typeof TeamCalendarRoute
+  '/team-dashboard': typeof TeamDashboardRoute
+  '/team-members': typeof TeamMembersRoute
+  '/team-projects': typeof TeamProjectsRoute
+  '/team-tasks': typeof TeamTasksRoute
+  '/workspace': typeof WorkspaceRoute
   '/assistant/alerts': typeof AssistantAlertsRoute
   '/assistant/clients': typeof AssistantClientsRoute
   '/assistant/communication': typeof AssistantCommunicationRoute
@@ -749,6 +791,12 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/revenue': typeof RevenueRoute
   '/team': typeof TeamRoute
+  '/team-calendar': typeof TeamCalendarRoute
+  '/team-dashboard': typeof TeamDashboardRoute
+  '/team-members': typeof TeamMembersRoute
+  '/team-projects': typeof TeamProjectsRoute
+  '/team-tasks': typeof TeamTasksRoute
+  '/workspace': typeof WorkspaceRoute
   '/assistant/alerts': typeof AssistantAlertsRoute
   '/assistant/clients': typeof AssistantClientsRoute
   '/assistant/communication': typeof AssistantCommunicationRoute
@@ -850,6 +898,12 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/revenue': typeof RevenueRoute
   '/team': typeof TeamRoute
+  '/team-calendar': typeof TeamCalendarRoute
+  '/team-dashboard': typeof TeamDashboardRoute
+  '/team-members': typeof TeamMembersRoute
+  '/team-projects': typeof TeamProjectsRoute
+  '/team-tasks': typeof TeamTasksRoute
+  '/workspace': typeof WorkspaceRoute
   '/assistant/alerts': typeof AssistantAlertsRoute
   '/assistant/clients': typeof AssistantClientsRoute
   '/assistant/communication': typeof AssistantCommunicationRoute
@@ -954,6 +1008,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/revenue'
     | '/team'
+    | '/team-calendar'
+    | '/team-dashboard'
+    | '/team-members'
+    | '/team-projects'
+    | '/team-tasks'
+    | '/workspace'
     | '/assistant/alerts'
     | '/assistant/clients'
     | '/assistant/communication'
@@ -1056,6 +1116,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/revenue'
     | '/team'
+    | '/team-calendar'
+    | '/team-dashboard'
+    | '/team-members'
+    | '/team-projects'
+    | '/team-tasks'
+    | '/workspace'
     | '/assistant/alerts'
     | '/assistant/clients'
     | '/assistant/communication'
@@ -1156,6 +1222,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/revenue'
     | '/team'
+    | '/team-calendar'
+    | '/team-dashboard'
+    | '/team-members'
+    | '/team-projects'
+    | '/team-tasks'
+    | '/workspace'
     | '/assistant/alerts'
     | '/assistant/clients'
     | '/assistant/communication'
@@ -1259,6 +1331,12 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RevenueRoute: typeof RevenueRoute
   TeamRoute: typeof TeamRoute
+  TeamCalendarRoute: typeof TeamCalendarRoute
+  TeamDashboardRoute: typeof TeamDashboardRoute
+  TeamMembersRoute: typeof TeamMembersRoute
+  TeamProjectsRoute: typeof TeamProjectsRoute
+  TeamTasksRoute: typeof TeamTasksRoute
+  WorkspaceRoute: typeof WorkspaceRoute
   AssistantAlertsRoute: typeof AssistantAlertsRoute
   AssistantClientsRoute: typeof AssistantClientsRoute
   AssistantCommunicationRoute: typeof AssistantCommunicationRoute
@@ -1488,6 +1566,48 @@ declare module '@tanstack/react-router' {
       path: '/team'
       fullPath: '/team'
       preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team-calendar': {
+      id: '/team-calendar'
+      path: '/team-calendar'
+      fullPath: '/team-calendar'
+      preLoaderRoute: typeof TeamCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team-dashboard': {
+      id: '/team-dashboard'
+      path: '/team-dashboard'
+      fullPath: '/team-dashboard'
+      preLoaderRoute: typeof TeamDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team-members': {
+      id: '/team-members'
+      path: '/team-members'
+      fullPath: '/team-members'
+      preLoaderRoute: typeof TeamMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team-projects': {
+      id: '/team-projects'
+      path: '/team-projects'
+      fullPath: '/team-projects'
+      preLoaderRoute: typeof TeamProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team-tasks': {
+      id: '/team-tasks'
+      path: '/team-tasks'
+      fullPath: '/team-tasks'
+      preLoaderRoute: typeof TeamTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workspace': {
+      id: '/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof WorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assistant/': {
@@ -2097,6 +2217,12 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RevenueRoute: RevenueRoute,
   TeamRoute: TeamRoute,
+  TeamCalendarRoute: TeamCalendarRoute,
+  TeamDashboardRoute: TeamDashboardRoute,
+  TeamMembersRoute: TeamMembersRoute,
+  TeamProjectsRoute: TeamProjectsRoute,
+  TeamTasksRoute: TeamTasksRoute,
+  WorkspaceRoute: WorkspaceRoute,
   AssistantAlertsRoute: AssistantAlertsRoute,
   AssistantClientsRoute: AssistantClientsRoute,
   AssistantCommunicationRoute: AssistantCommunicationRoute,

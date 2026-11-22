@@ -38,7 +38,7 @@ function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => 
             {g.items.map((i) => (
               <Link key={i.to} to={i.to} onClick={onNavigate}
                 className={cn("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] text-sidebar-foreground transition-colors hover:bg-sidebar-accent", isActive(i.to) && "bg-sidebar-accent font-medium text-sidebar-accent-foreground")}>
-                <i.icon className={cn("size-4 text-muted-foreground", isActive(i.to) && "text-primary")} />{i.title}
+                <i.icon className={cn("size-4 text-muted-foreground", isActive(i.to) && "text-primary", "isNew" in i && i.isNew && "text-new")} /><span className={cn("isNew" in i && i.isNew && "font-medium text-new")}>{i.title}</span>{"isNew" in i && i.isNew && <span className="ml-auto size-1.5 rounded-full bg-new" aria-label="new" />}
               </Link>
             ))}
           </div>

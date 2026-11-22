@@ -15,7 +15,9 @@ export const askAgencyAssistant = createServerFn({ method: "POST" })
     let hits: Awaited<ReturnType<typeof retrieve>> = [], kbError: string | null = null;
     try { hits = await retrieve(context.supabase, lastUser, 6); } catch (e) { kbError = (e as Error).message; }
     const knowledge = kbError ? `AGENCY KNOWLEDGE LIBRARY: search unavailable (${kbError}). Say so if the user asks about their documents.` : knowledgeContext(hits);
-    const res = await runAgencyAssistant({ ...data, knowledge });
+    const { teamContext } = await import("@/lib/team/context.server");
+    let team = ""; try { team = await teamContext(context.supabase, context.userId); } catch (e) { team = `TEAM WORKSPACE: unavailable (${(e as Error).message}).`; }
+    const res = await runAgencyAssistant({ ...data, knowledge: `${knowledge}\n\n${team}` });
     if (res.ok && res.usage) await context.supabase.from("ai_usage").insert({ feature: "agency-assistant", model: "openai/gpt-6-astra", input_tokens: res.usage.input, output_tokens: res.usage.output });
     const cited = res.ok ? new Set(res.reply.sources.map((x) => x.replace(/[^\d]/g, ""))) : new Set<string>();
     const citations = hits.filter((h) => cited.has(String(h.n))).map((h) => ({ n: h.n, documentId: h.document_id, fileName: h.file_name, page: h.page, section: h.section, excerpt: h.content.slice(0, 400), similarity: Math.round(h.similarity * 100) / 100 }));

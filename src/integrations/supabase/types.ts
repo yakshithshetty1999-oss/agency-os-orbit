@@ -14,6 +14,161 @@ export type Database = {
   }
   public: {
     Tables: {
+      agencies: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      agency_invites: {
+        Row: {
+          agency_id: string
+          created_at: string
+          department: string
+          email: string
+          id: string
+          invited_by: string
+          role_id: string
+        }
+        Insert: {
+          agency_id: string
+          created_at?: string
+          department?: string
+          email: string
+          id?: string
+          invited_by?: string
+          role_id: string
+        }
+        Update: {
+          agency_id?: string
+          created_at?: string
+          department?: string
+          email?: string
+          id?: string
+          invited_by?: string
+          role_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_invites_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agency_invites_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "agency_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agency_members: {
+        Row: {
+          agency_id: string
+          capacity_hours: number
+          client_ids: string[]
+          created_at: string
+          department: string
+          display_name: string
+          email: string
+          id: string
+          role_id: string
+          user_id: string
+        }
+        Insert: {
+          agency_id: string
+          capacity_hours?: number
+          client_ids?: string[]
+          created_at?: string
+          department?: string
+          display_name?: string
+          email?: string
+          id?: string
+          role_id: string
+          user_id: string
+        }
+        Update: {
+          agency_id?: string
+          capacity_hours?: number
+          client_ids?: string[]
+          created_at?: string
+          department?: string
+          display_name?: string
+          email?: string
+          id?: string
+          role_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_members_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agency_members_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "agency_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agency_roles: {
+        Row: {
+          agency_id: string
+          created_at: string
+          id: string
+          is_system: boolean
+          name: string
+          permissions: string[]
+        }
+        Insert: {
+          agency_id: string
+          created_at?: string
+          id?: string
+          is_system?: boolean
+          name: string
+          permissions?: string[]
+        }
+        Update: {
+          agency_id?: string
+          created_at?: string
+          id?: string
+          is_system?: boolean
+          name?: string
+          permissions?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_roles_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_usage: {
         Row: {
           created_at: string
@@ -592,6 +747,415 @@ export type Database = {
         }
         Relationships: []
       }
+      team_leave: {
+        Row: {
+          agency_id: string
+          created_at: string
+          end_date: string
+          id: string
+          kind: string
+          note: string
+          start_date: string
+          user_id: string
+        }
+        Insert: {
+          agency_id: string
+          created_at?: string
+          end_date: string
+          id?: string
+          kind?: string
+          note?: string
+          start_date: string
+          user_id?: string
+        }
+        Update: {
+          agency_id?: string
+          created_at?: string
+          end_date?: string
+          id?: string
+          kind?: string
+          note?: string
+          start_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_leave_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_messages: {
+        Row: {
+          agency_id: string
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          mentions: string[]
+          project_id: string | null
+          task_id: string | null
+          title: string | null
+        }
+        Insert: {
+          agency_id: string
+          author_id?: string
+          body: string
+          created_at?: string
+          id?: string
+          kind?: string
+          mentions?: string[]
+          project_id?: string | null
+          task_id?: string | null
+          title?: string | null
+        }
+        Update: {
+          agency_id?: string
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          mentions?: string[]
+          project_id?: string | null
+          task_id?: string | null
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_messages_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_messages_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "team_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_messages_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "team_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_milestones: {
+        Row: {
+          agency_id: string
+          created_at: string
+          done: boolean
+          due: string | null
+          id: string
+          project_id: string
+          title: string
+        }
+        Insert: {
+          agency_id: string
+          created_at?: string
+          done?: boolean
+          due?: string | null
+          id?: string
+          project_id: string
+          title: string
+        }
+        Update: {
+          agency_id?: string
+          created_at?: string
+          done?: boolean
+          due?: string | null
+          id?: string
+          project_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_milestones_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_milestones_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "team_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_notifications: {
+        Row: {
+          agency_id: string
+          body: string
+          created_at: string
+          id: string
+          link: string | null
+          read: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          agency_id: string
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          agency_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          read?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      team_projects: {
+        Row: {
+          agency_id: string
+          client_id: string | null
+          created_at: string
+          created_by: string
+          deadline: string | null
+          deliverables: string
+          description: string
+          id: string
+          member_ids: string[]
+          name: string
+          owner_id: string
+          status: string
+        }
+        Insert: {
+          agency_id: string
+          client_id?: string | null
+          created_at?: string
+          created_by?: string
+          deadline?: string | null
+          deliverables?: string
+          description?: string
+          id?: string
+          member_ids?: string[]
+          name: string
+          owner_id: string
+          status?: string
+        }
+        Update: {
+          agency_id?: string
+          client_id?: string | null
+          created_at?: string
+          created_by?: string
+          deadline?: string | null
+          deliverables?: string
+          description?: string
+          id?: string
+          member_ids?: string[]
+          name?: string
+          owner_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_projects_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_task_activity: {
+        Row: {
+          action: string
+          actor_id: string | null
+          agency_id: string
+          created_at: string
+          detail: string
+          id: string
+          task_id: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          agency_id: string
+          created_at?: string
+          detail?: string
+          id?: string
+          task_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          agency_id?: string
+          created_at?: string
+          detail?: string
+          id?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_task_activity_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "team_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_task_files: {
+        Row: {
+          agency_id: string
+          created_at: string
+          file_name: string
+          id: string
+          kind: string
+          storage_path: string
+          task_id: string
+          uploaded_by: string
+          version: number
+        }
+        Insert: {
+          agency_id: string
+          created_at?: string
+          file_name: string
+          id?: string
+          kind?: string
+          storage_path: string
+          task_id: string
+          uploaded_by?: string
+          version?: number
+        }
+        Update: {
+          agency_id?: string
+          created_at?: string
+          file_name?: string
+          id?: string
+          kind?: string
+          storage_path?: string
+          task_id?: string
+          uploaded_by?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_task_files_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_task_files_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "team_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_tasks: {
+        Row: {
+          agency_id: string
+          approval_status: string
+          assignee_id: string | null
+          checklist: Json
+          client_id: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          deadline: string | null
+          description: string
+          estimate_hours: number
+          id: string
+          priority: string
+          project_id: string | null
+          reviewer_id: string | null
+          shared_with_brand: boolean
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          agency_id: string
+          approval_status?: string
+          assignee_id?: string | null
+          checklist?: Json
+          client_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          deadline?: string | null
+          description?: string
+          estimate_hours?: number
+          id?: string
+          priority?: string
+          project_id?: string | null
+          reviewer_id?: string | null
+          shared_with_brand?: boolean
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          agency_id?: string
+          approval_status?: string
+          assignee_id?: string | null
+          checklist?: Json
+          client_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          deadline?: string | null
+          description?: string
+          estimate_hours?: number
+          id?: string
+          priority?: string
+          project_id?: string | null
+          reviewer_id?: string | null
+          shared_with_brand?: boolean
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_tasks_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_tasks_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "team_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -613,6 +1177,28 @@ export type Database = {
           section: string
           similarity: number
         }[]
+      }
+      team_accept_invites: { Args: { _display_name: string }; Returns: number }
+      team_can_see_project: { Args: { _project: string }; Returns: boolean }
+      team_can_see_task: { Args: { _task: string }; Returns: boolean }
+      team_create_agency: {
+        Args: { _display_name: string; _name: string }
+        Returns: string
+      }
+      team_has_perm: {
+        Args: { _agency: string; _perm: string }
+        Returns: boolean
+      }
+      team_is_member: { Args: { _agency: string }; Returns: boolean }
+      team_notify: {
+        Args: {
+          _agency: string
+          _body: string
+          _link: string
+          _title: string
+          _user: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
