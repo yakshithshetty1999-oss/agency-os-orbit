@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-const ACTIONS = ["all", "viewed", "clicked", "created", "changed", "deleted", "message"];
+const ACTIONS = ["all", "message", "viewed", "clicked", "created", "changed", "deleted"];
 
 export function AllLogsPage() {
   const team = useTeam();

@@ -5,7 +5,7 @@ import { useBrand } from "./useBrand";
 import { makeBrandMessageLogs, useBrandLogs, type BrandLog } from "@/lib/brand/logs";
 import { Heading, Block, NativeSelect, Export } from "./ui";
 
-const ACTIONS = ["All actions", "viewed", "clicked", "changed", "created", "deleted", "message"];
+const ACTIONS = ["All actions", "message", "viewed", "clicked", "changed", "created", "deleted"];
 
 export function BrandLogsPage() {
   const b = useBrand();
