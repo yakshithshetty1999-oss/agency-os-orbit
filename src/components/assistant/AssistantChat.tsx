@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { EmptyState } from "@/components/app/ui-bits";
 import { BrandGuard } from "@/components/brand/ui";
-import { MODES, type Mode, type AssistantReply } from "@/lib/assistant/engine";
+import { type AssistantReply } from "@/lib/assistant/engine";
 import { askAssistant } from "@/lib/assistant/assistant.functions";
 import { addMessage, createThread, deleteThread, getThread, listMessages, listThreads, renameThread, updateMessageMeta, type MessageRow, type ThreadRow } from "@/lib/assistant/threads";
 import { ActionCard, type ActionState } from "./actions";
@@ -107,7 +107,6 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
   const [thread, setThread] = useState<ThreadRow | null | undefined>(undefined);
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [input, setInput] = useState("");
-  const [mode, setMode] = useState<Mode>("Ask");
   const [busy, setBusy] = useState(false);
   const sentQ = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -136,12 +135,12 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
     setBusy(true);
     setInput("");
     try {
-      const userMsg = await addMessage(threadId, "user", prompt, { mode });
+      const userMsg = await addMessage(threadId, "user", prompt, { mode: "Auto" });
       const history = [...messages, userMsg];
       setMessages(history);
       if (messages.length === 0) void renameThread(threadId, prompt.slice(0, 60));
       a.mutate((s) => { const month = new Date().toISOString().slice(0, 7); return { ...s, usage: { ...s.usage, month, messages: (s.usage.month === month ? s.usage.messages : 0) + 1 } }; });
-      const res = await askAssistant({ data: { messages: history.slice(-20).map((m) => ({ role: m.role, text: m.content })), context: a.context(prompt), mode } });
+      const res = await askAssistant({ data: { messages: history.slice(-20).map((m) => ({ role: m.role, text: m.content })), context: a.context(prompt), mode: "Auto" } });
       if (!res.ok) {
         const err = await addMessage(threadId, "assistant", res.error, { error: true });
         setMessages((l) => [...l, err]);
@@ -184,11 +183,6 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
         <section className="flex min-h-[70dvh] min-w-0 flex-col rounded-lg border bg-card lg:min-h-0">
           <header className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
             <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{thread?.title ?? "Conversation"}</h1>
-            <div role="radiogroup" aria-label="Assistant mode" className="flex flex-wrap rounded-md border p-0.5">
-              {MODES.filter((m) => a.space.settings.modes[m]).map((m) => (
-                <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={cn("rounded px-2 py-0.5 text-xs", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{m}</button>
-              ))}
-            </div>
           </header>
           <div className="flex items-center gap-2 border-b bg-secondary/40 px-4 py-1.5 text-[11px] text-muted-foreground">
             <Database className="size-3" />Context: {a.b.workspace.profile.name} · {a.b.role} · sample data · last live sync: never

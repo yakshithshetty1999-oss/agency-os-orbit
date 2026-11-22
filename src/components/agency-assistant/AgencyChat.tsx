@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { EmptyState } from "@/components/app/ui-bits";
-import { AGENCY_MODES, type AgencyMode, type AgencyReply } from "@/lib/agency-assistant/engine";
+import { type AgencyReply } from "@/lib/agency-assistant/engine";
 import { askAgencyAssistant } from "@/lib/agency-assistant/agency-assistant.functions";
 import { addMessage, createThread, deleteThread, getThread, listMessages, listThreads, renameThread, updateMessageMeta, type MessageRow, type ThreadRow } from "@/lib/assistant/threads";
 import { readKnowledgeFile } from "@/components/assistant/knowledge";
@@ -92,7 +92,7 @@ export function AgencyChatThread({ threadId, q, clients }: { threadId: string; q
   const navigate = useNavigate();
   const [thread, setThread] = useState<ThreadRow | null | undefined>(undefined);
   const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [input, setInput] = useState(""), [mode, setMode] = useState<AgencyMode>("Ask"), [busy, setBusy] = useState(false);
+  const [input, setInput] = useState(""), [busy, setBusy] = useState(false);
   const [scope, setScope] = useState<string[]>(clients ? clients.split(",").filter(Boolean) : []);
   const [range, setRange] = useState(RANGES[0]!), [campaignId, setCampaignId] = useState("");
   const sentQ = useRef(false), inputRef = useRef<HTMLTextAreaElement>(null), endRef = useRef<HTMLDivElement>(null), fileRef = useRef<HTMLInputElement>(null);
@@ -110,12 +110,12 @@ export function AgencyChatThread({ threadId, q, clients }: { threadId: string; q
     if (!a.features.multiClient && scope.length !== 1) { toast.error("Your plan analyses one client at a time — pick a client first."); return; }
     setBusy(true); setInput("");
     try {
-      const userMsg = await addMessage(threadId, "user", prompt, { mode, clients: scope });
+      const userMsg = await addMessage(threadId, "user", prompt, { mode: "Auto", clients: scope });
       const history = [...messages, userMsg];
       setMessages(history);
       if (messages.length === 0) void renameThread(threadId, prompt.slice(0, 60));
       a.ai.set((s) => { const month = new Date().toISOString().slice(0, 7); return { usage: { ...s.usage, month, messages: (s.usage.month === month ? s.usage.messages : 0) + 1 } }; });
-      const res = await askAgencyAssistant({ data: { messages: history.slice(-20).map((m) => ({ role: m.role, text: m.content })), context: a.context(prompt, scope, range, campaignId), mode } });
+      const res = await askAgencyAssistant({ data: { messages: history.slice(-20).map((m) => ({ role: m.role, text: m.content })), context: a.context(prompt, scope, range, campaignId), mode: "Auto" } });
       if (!res.ok) { const err = await addMessage(threadId, "assistant", res.error, { error: true }); setMessages((l) => [...l, err]); a.log("Assistant answer", "Low", "Failed", res.error); return; }
       const r: AgencyReply = res.reply;
       const saved = await addMessage(threadId, "assistant", r.answer, { agent: r.agent, dataNote: r.dataNote, sources: r.sources, actions: r.actions.map((x) => ({ ...x, status: "Proposed" })) });
@@ -145,9 +145,6 @@ export function AgencyChatThread({ threadId, q, clients }: { threadId: string; q
       <section className="flex min-h-[70dvh] min-w-0 flex-col rounded-lg border bg-card lg:min-h-0">
         <header className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
           <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{thread?.title ?? "Conversation"}</h1>
-          <div role="radiogroup" aria-label="Assistant mode" className="flex flex-wrap rounded-md border p-0.5">
-            {AGENCY_MODES.filter((m) => a.ai.settings.modes[m]).map((m) => <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={cn("rounded px-2 py-0.5 text-xs", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{m}</button>)}
-          </div>
         </header>
         <div className="flex flex-wrap items-center gap-1.5 border-b px-4 py-2">
           <span className="text-xs text-muted-foreground">Clients:</span>
