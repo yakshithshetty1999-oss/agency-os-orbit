@@ -34,12 +34,12 @@ import {
 import { ThemeToggle } from "@/components/app/theme";
 import { Avatar, DemoBadge } from "@/components/app/ui-bits";
 import { brandNavigation, brandRoutePermission, brandSearchActions } from "@/lib/brand/nav";
-import { can, BRAND_ROLES, type BrandRole } from "@/lib/brand/model";
+import { can } from "@/lib/brand/model";
 import { useBrandStore } from "@/lib/brand/store";
 import { useBrand } from "./useBrand";
 import { BrandActivityTracker } from "./BrandActivityTracker";
 import { useBrandAccount, BrandAccountProvider } from "./account";
-import { Modal, NativeSelect } from "./ui";
+import { Modal } from "./ui";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 function BrandShellContent({ children }: { children: ReactNode }) {
@@ -338,16 +338,6 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             <span className="text-[10px] text-muted-foreground">
               Marketing data & workspace actions are samples · no live sync
             </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] text-muted-foreground">Preview role</span>
-            <NativeSelect
-              label="Demo role preview"
-              value={b.role}
-              options={BRAND_ROLES}
-              onChange={(role) => b.setRole(role as BrandRole)}
-              className="h-7 max-w-44"
-            />
           </div>
         </div>
         <BrandActivityTracker workspaceId={b.activeId} actor={account.profile?.display_name || b.workspace.profile.contact} role={b.role} />
