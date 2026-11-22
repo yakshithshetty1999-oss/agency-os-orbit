@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import {
   ArrowDownRight,
@@ -69,7 +70,9 @@ export function Metric({
   change,
   definition,
   inverse = false,
+  to,
 }: {
+  to?: string;
   label: string;
   value: string;
   previous: string;
@@ -79,8 +82,9 @@ export function Metric({
 }) {
   const good = inverse ? change < 0 : change >= 0;
   return (
-    <div className="brand-metric rounded-lg border bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
+    <div className={cn("brand-metric relative rounded-lg border bg-card p-4", to && "transition-colors hover:border-primary/50 hover:bg-accent/40 focus-within:ring-2 focus-within:ring-ring")}>
+      {to && <Link to={to} aria-label={`Open ${label}`} className="absolute inset-0 z-0 rounded-lg outline-none" />}
+      <div className="pointer-events-none relative flex items-center justify-between gap-2 [&_button]:pointer-events-auto">
         <span className="text-xs font-medium text-muted-foreground">{label}</span>
         <Tooltip>
           <TooltipTrigger asChild>

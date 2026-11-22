@@ -117,6 +117,7 @@ export function BusinessOverview() {
         {marketing || finance ? (
           <>
             <Metric
+              to="/brand/business/revenue"
               label="Attributed revenue"
               value={inr(t.revenue)}
               previous="₹6,90,000"
@@ -124,6 +125,7 @@ export function BusinessOverview() {
               definition="Sample revenue attributed to marketing, not incremental revenue or company profit."
             />
             <Metric
+              to="/brand/marketing/budget"
               label="Total ad spend"
               value={inr(t.spend)}
               previous="₹3,50,000"
@@ -135,6 +137,7 @@ export function BusinessOverview() {
         ) : (
           <>
             <Metric
+              to="/brand/marketing/reports"
               label="Shared reports"
               value={num(w.reports.filter((r) => r.status === "Shared").length)}
               previous="6 reports"
@@ -142,6 +145,7 @@ export function BusinessOverview() {
               definition="Reports explicitly shared with your brand."
             />
             <Metric
+              to="/brand/deliverables"
               label="Active deliverables"
               value={num(w.deliverables.filter((d) => d.status !== "Completed").length)}
               previous="4 items"
@@ -151,6 +155,7 @@ export function BusinessOverview() {
           </>
         )}
         <Metric
+          to={marketing ? "/brand/marketing/performance" : "/brand/approvals"}
           label={marketing ? "ROAS" : "Pending approvals"}
           value={marketing ? fmtRoas(roas(t.revenue, t.spend)) : String(pending)}
           previous={marketing ? "1.97x" : "5 items"}
@@ -162,6 +167,7 @@ export function BusinessOverview() {
           }
         />
         <Metric
+          to={finance ? "/brand/business/revenue" : "/brand/agencies"}
           label={finance ? "Marketing contribution" : "Connected agencies"}
           value={
             finance
@@ -185,7 +191,7 @@ export function BusinessOverview() {
               ? "Attributed revenue · sample last 30 days"
               : "Your current collaboration workload"
           }
-          action={<span className="text-xs text-muted-foreground">INR</span>}
+          action={<Link to={marketing || finance ? "/brand/marketing/performance" : "/brand/deliverables"} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">INR · Details <ChevronRight className="size-3" /></Link>}
         >
           {marketing || finance ? (
             <MultiChart
@@ -200,17 +206,17 @@ export function BusinessOverview() {
             />
           ) : (
             w.deliverables.slice(0, 4).map((d) => (
-              <div key={d.id} className="flex justify-between gap-2 border-b py-3">
+              <Link key={d.id} to="/brand/deliverables" className="flex justify-between gap-2 border-b py-3 hover:bg-accent/40">
                 <span className="text-sm">{d.title}</span>
                 <StatusBadge status={d.status} />
-              </div>
+              </Link>
             ))
           )}
         </Block>
         <Block
           title="Needs your attention"
           subtitle={`${pending} approvals awaiting your decision`}
-          action={<TriangleAlert className="size-4 text-warning" />}
+          action={<Link to="/brand/approvals" aria-label="Open approvals"><TriangleAlert className="size-4 text-warning" /></Link>}
         >
           <div className="space-y-4">
             {w.notifications
@@ -336,6 +342,12 @@ export function BusinessOverview() {
                 {inr(w.profile.budget - t.spend)} remaining ·{" "}
                 {w.profile.budget ? pct((t.spend / w.profile.budget) * 100, 0) : "0%"} utilised
               </p>
+              <Button variant="link" className="mt-3 h-6 px-0 text-xs" asChild>
+                <Link to="/brand/marketing/budget">
+                  Open budget
+                  <ArrowRight />
+                </Link>
+              </Button>
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
