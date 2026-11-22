@@ -53,3 +53,12 @@
 - [x] Enforce review workflow in the database: no self-approval, submitted work locked, approved-only sharing
 - [x] Mark every new screen, menu entry and control in red so the changes are easy to spot
 - [x] Verify submit, approve, share and the no-self-approval guard in the preview
+
+# Roadmap — Complete All Logs system
+- [x] Audit existing Agency OS and Brand OS activity capture, persistence and permissions
+- [ ] Phase 1: central backend event schema and append-only audit logging
+- [ ] Phase 2: team, CRM, communication, follow-up and meeting events
+- [ ] Phase 3: AI, marketing, document, finance and system events
+- [ ] Phase 4: unified dashboard, filters, detail drawer and contextual timelines
+- [ ] Phase 5: audit view, privacy, exports and permission verification
+- [ ] Phase 6: end-to-end acceptance tests for both products
