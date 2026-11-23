@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Agency Os Orbit
+
+Act as a Senior SaaS Product Designer, UI/UX Designer, Frontend Developer and Product Architect. Design and develop a complete, professional, interactive SaaS demo website for Agency OS as specified in the attached document, including the complete Agency Dashboard, Brand Portal, and all 20 specified modules with realistic INR demo data and interactive workflows.
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://agency-os-orbit.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/adf5b410-a290-4d55-adb3-4090ac51d40e).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
