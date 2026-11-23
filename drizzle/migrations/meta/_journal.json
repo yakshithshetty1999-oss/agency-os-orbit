@@ -99,6 +99,27 @@
       "when": 1795388289201,
       "tag": "0013_harden_marketing_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795392276609,
+      "tag": "0014_central_activity_event_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795392370338,
+      "tag": "0015_connect_operational_activity_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795392425194,
+      "tag": "0016_connect_ai_documents_and_brand_activity",
+      "breakpoints": true
     }
   ]
 }

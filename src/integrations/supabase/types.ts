@@ -14,6 +14,108 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_events: {
+        Row: {
+          actor_id: string | null
+          actor_role: string
+          agency_id: string | null
+          brand_workspace_id: string | null
+          category: string
+          client_id: string | null
+          conversation_id: string | null
+          correlation_id: string
+          dedupe_key: string
+          description: string
+          entity_id: string
+          entity_type: string
+          event_type: string
+          id: string
+          is_audit: boolean
+          metadata: Json
+          new_value: Json | null
+          occurred_at: string
+          path: string
+          previous_value: Json | null
+          product_scope: string
+          project_id: string | null
+          source_module: string
+          status: string
+          task_id: string | null
+          title: string
+        }
+        Insert: {
+          actor_id?: string | null
+          actor_role?: string
+          agency_id?: string | null
+          brand_workspace_id?: string | null
+          category: string
+          client_id?: string | null
+          conversation_id?: string | null
+          correlation_id?: string
+          dedupe_key: string
+          description?: string
+          entity_id?: string
+          entity_type?: string
+          event_type: string
+          id?: string
+          is_audit?: boolean
+          metadata?: Json
+          new_value?: Json | null
+          occurred_at?: string
+          path?: string
+          previous_value?: Json | null
+          product_scope: string
+          project_id?: string | null
+          source_module?: string
+          status?: string
+          task_id?: string | null
+          title: string
+        }
+        Update: {
+          actor_id?: string | null
+          actor_role?: string
+          agency_id?: string | null
+          brand_workspace_id?: string | null
+          category?: string
+          client_id?: string | null
+          conversation_id?: string | null
+          correlation_id?: string
+          dedupe_key?: string
+          description?: string
+          entity_id?: string
+          entity_type?: string
+          event_type?: string
+          id?: string
+          is_audit?: boolean
+          metadata?: Json
+          new_value?: Json | null
+          occurred_at?: string
+          path?: string
+          previous_value?: Json | null
+          product_scope?: string
+          project_id?: string | null
+          source_module?: string
+          status?: string
+          task_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_events_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_events_brand_workspace_id_fkey"
+            columns: ["brand_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "brand_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agencies: {
         Row: {
           created_at: string
@@ -76,6 +178,56 @@ export type Database = {
           },
         ]
       }
+      agency_client_messages: {
+        Row: {
+          agency_id: string
+          body: string
+          channel: string
+          client_id: string
+          created_at: string
+          created_by: string
+          direction: string
+          id: string
+          sender_name: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          agency_id: string
+          body: string
+          channel: string
+          client_id: string
+          created_at?: string
+          created_by: string
+          direction?: string
+          id?: string
+          sender_name?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          agency_id?: string
+          body?: string
+          channel?: string
+          client_id?: string
+          created_at?: string
+          created_by?: string
+          direction?: string
+          id?: string
+          sender_name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_client_messages_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agency_invites: {
         Row: {
           agency_id: string
@@ -117,6 +269,62 @@ export type Database = {
             columns: ["role_id"]
             isOneToOne: false
             referencedRelation: "agency_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agency_meetings: {
+        Row: {
+          agency_id: string
+          attendees: string[]
+          client_id: string | null
+          created_at: string
+          created_by: string
+          follow_ups: string[]
+          id: string
+          kind: string
+          notes: string
+          starts_at: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          agency_id: string
+          attendees?: string[]
+          client_id?: string | null
+          created_at?: string
+          created_by: string
+          follow_ups?: string[]
+          id?: string
+          kind?: string
+          notes?: string
+          starts_at: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          agency_id?: string
+          attendees?: string[]
+          client_id?: string | null
+          created_at?: string
+          created_by?: string
+          follow_ups?: string[]
+          id?: string
+          kind?: string
+          notes?: string
+          starts_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_meetings_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
             referencedColumns: ["id"]
           },
         ]
@@ -308,8 +516,160 @@ export type Database = {
         }
         Relationships: []
       }
+      brand_meetings: {
+        Row: {
+          agency_id: string
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          starts_at: string
+          status: string
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          agency_id: string
+          created_at?: string
+          created_by: string
+          description?: string
+          id?: string
+          starts_at: string
+          status?: string
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          agency_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          starts_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_meetings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "brand_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_members: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          role: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          role: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          role?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "brand_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_messages: {
+        Row: {
+          agency_id: string
+          attachments: string[]
+          author_name: string
+          body: string
+          created_at: string
+          created_by: string
+          id: string
+          read: boolean
+          workspace_id: string
+        }
+        Insert: {
+          agency_id: string
+          attachments?: string[]
+          author_name?: string
+          body: string
+          created_at?: string
+          created_by: string
+          id?: string
+          read?: boolean
+          workspace_id: string
+        }
+        Update: {
+          agency_id?: string
+          attachments?: string[]
+          author_name?: string
+          body?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          read?: boolean
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_messages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "brand_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_workspaces: {
+        Row: {
+          created_at: string
+          id: string
+          is_demo: boolean
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          is_demo?: boolean
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
       crm_activities: {
         Row: {
+          agency_id: string | null
+          assigned_to: string | null
           client_id: string | null
           company: string | null
           created_at: string
@@ -318,11 +678,15 @@ export type Database = {
           occurred_on: string | null
           source_file_id: string | null
           source_session_id: string | null
+          status: string
           summary: string
+          updated_at: string
           user_id: string
           workspace_id: string
         }
         Insert: {
+          agency_id?: string | null
+          assigned_to?: string | null
           client_id?: string | null
           company?: string | null
           created_at?: string
@@ -331,11 +695,15 @@ export type Database = {
           occurred_on?: string | null
           source_file_id?: string | null
           source_session_id?: string | null
+          status?: string
           summary: string
+          updated_at?: string
           user_id?: string
           workspace_id?: string
         }
         Update: {
+          agency_id?: string | null
+          assigned_to?: string | null
           client_id?: string | null
           company?: string | null
           created_at?: string
@@ -344,14 +712,25 @@ export type Database = {
           occurred_on?: string | null
           source_file_id?: string | null
           source_session_id?: string | null
+          status?: string
           summary?: string
+          updated_at?: string
           user_id?: string
           workspace_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "crm_activities_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       crm_contacts: {
         Row: {
+          agency_id: string | null
           client_id: string | null
           company: string | null
           created_at: string
@@ -368,6 +747,7 @@ export type Database = {
           workspace_id: string
         }
         Insert: {
+          agency_id?: string | null
           client_id?: string | null
           company?: string | null
           created_at?: string
@@ -384,6 +764,7 @@ export type Database = {
           workspace_id?: string
         }
         Update: {
+          agency_id?: string | null
           client_id?: string | null
           company?: string | null
           created_at?: string
@@ -399,10 +780,19 @@ export type Database = {
           user_id?: string
           workspace_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "crm_contacts_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       crm_leads: {
         Row: {
+          agency_id: string | null
           company: string | null
           created_at: string
           email: string | null
@@ -421,6 +811,7 @@ export type Database = {
           workspace_id: string
         }
         Insert: {
+          agency_id?: string | null
           company?: string | null
           created_at?: string
           email?: string | null
@@ -439,6 +830,7 @@ export type Database = {
           workspace_id?: string
         }
         Update: {
+          agency_id?: string | null
           company?: string | null
           created_at?: string
           email?: string | null
@@ -456,7 +848,15 @@ export type Database = {
           website?: string | null
           workspace_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "crm_leads_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       import_files: {
         Row: {
@@ -1364,6 +1764,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activity_write_event: { Args: { _payload: Json }; Returns: undefined }
+      brand_can_manage: { Args: { _workspace: string }; Returns: boolean }
+      brand_is_member: { Args: { _workspace: string }; Returns: boolean }
       marketing_can_review: { Args: { _agency: string }; Returns: boolean }
       marketing_can_see_client: {
         Args: { _agency: string; _client: string }
