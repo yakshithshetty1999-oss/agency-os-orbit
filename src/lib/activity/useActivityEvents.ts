@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type ActivityEvent = Tables<"activity_events">;
-type Scope = { product: "agency_os"; agencyId?: string; brandWorkspaceId?: never } | { product: "brand_os"; agencyId?: never; brandWorkspaceId?: string };
+type Scope = { product: "agency_os"; agencyId?: string | undefined; brandWorkspaceId?: never } | { product: "brand_os"; agencyId?: never; brandWorkspaceId?: string | undefined };
 
 /** Reads only rows permitted by backend policies and refreshes on realtime changes. */
 export function useActivityEvents(scope: Scope) {

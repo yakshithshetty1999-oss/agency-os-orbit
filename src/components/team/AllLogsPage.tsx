@@ -33,7 +33,7 @@ export function AllLogsPage() {
       entity_type: "demo_communication",
       entity_id: message.id,
       client_id: message.clientId,
-      client_name: names.clients[message.clientId],
+      ...(names.clients[message.clientId] ? { client_name: names.clients[message.clientId]! } : {}),
       source_module: "communication",
       path: "/communication",
       occurred_at: message.at,

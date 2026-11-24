@@ -34,7 +34,7 @@ type Props = {
   loaded: boolean;
   error: string | null;
   onRefresh: () => void;
-  onExport?: () => void;
+  onExport?: (() => void) | undefined;
 };
 
 export function ActivityDashboard({ eyebrow, description, entries, loading, loaded, error, onRefresh, onExport }: Props) {

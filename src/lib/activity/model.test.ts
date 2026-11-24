@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chronologicalGroup, emptyActivityFilters, filterActivity, type ActivityEntry } from "./model";
 import type { ActivityEvent } from "./useActivityEvents";
 
-const event = (patch: Partial<ActivityEvent>): ActivityEntry => ({
+const event = (patch: Partial<ActivityEntry>): ActivityEntry => ({
   id: crypto.randomUUID(), agency_id: "agency-1", brand_workspace_id: null, product_scope: "agency_os",
   actor_id: "user-1", actor_role: "Agency Owner", category: "team", event_type: "task.status",
   title: "Task updated", description: "Status changed", entity_type: "team_task_activity", entity_id: "history-1",
