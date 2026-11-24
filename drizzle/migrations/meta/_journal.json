@@ -120,6 +120,13 @@
       "when": 1795392425194,
       "tag": "0016_connect_ai_documents_and_brand_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795515814138,
+      "tag": "0017_require_verified_email_for_invites",
+      "breakpoints": true
     }
   ]
 }
