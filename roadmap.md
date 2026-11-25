@@ -55,9 +55,10 @@
 - [x] Verify submit, approve, share and the no-self-approval guard in the preview
 
 # Roadmap — Secure team invitations
-- [ ] Replace email-based acceptance with hashed, single-use, seven-day invitation tokens
-- [ ] Remove direct membership inserts and invitation-by-email access paths
-- [ ] Verify invitation creation, acceptance, rejection and existing agency creation
+- [x] Replace email-based acceptance with hashed, single-use, seven-day invitation tokens
+- [x] Remove direct membership inserts and invitation-by-email access paths
+- [x] Verify invitation creation, wrong-email/invalid-token rejection and transactional rollback
+- [ ] Verify successful acceptance after the pre-existing All Logs trigger supplies an event ID (currently rolls back every new membership)
 
 # Roadmap — Complete All Logs system
 - [x] Audit existing Agency OS and Brand OS activity capture, persistence and permissions
