@@ -95,7 +95,14 @@ export function planGroup(g: Group, pools: Pools, actions: Record<string, Action
 const STATUS: Record<string, Task["status"]> = { done: "Completed", completed: "Completed", complete: "Completed", "in progress": "In Progress", doing: "In Progress", review: "Review" };
 const PRIO = ["Low", "Medium", "High", "Urgent"] as const;
 export type CommitResult = { created: number; updated: number; skipped: number; errors: number };
-export async function commitFile(file: FileRow, groups: Group[], actions: Record<string, Action>, pools: Pools): Promise<CommitResult> {
+export async function commitFile(
+  file: FileRow,
+  groups: Group[],
+  actions: Record<string, Action>,
+  pools: Pools,
+  visibility: "personal" | "agency",
+  agencyId: string | null
+): Promise<CommitResult> {
   const done = new Set(((await supabase.from("import_records").select("row_key,action").eq("file_id", file.id)).data ?? []).filter((r) => r.action !== "error").map((r) => r.row_key));
   const res: CommitResult = { created: 0, updated: 0, skipped: 0, errors: 0 };
   const demo = useDemo.getState();
@@ -133,7 +140,18 @@ export async function commitFile(file: FileRow, groups: Group[], actions: Record
           : { summary: d["summary"], kind: d["kind"] || "Note", occurred_on: toISODate(d["date"] ?? ""), company: d["company"] || null, client_id: matchClientId(d["company"]) ?? file.client_id };
         if (upd) {
           const { data: old, error: e1 } = await supabase.from(table).select("*").eq("id", p.dup.matchId!).single(); if (e1) throw e1;
-          previous = old; const merged = mergeFields(old as Record<string, unknown>, Object.fromEntries(Object.entries(row).filter(([, v]) => typeof v === "string")) as Record<string, string>);
+          previous = old;
+
+const oldRecord = old as Record<string, unknown>;
+const nextFields = Object.fromEntries(
+  Object.entries(row).filter(([, v]) => typeof v === "string")
+) as Record<string, string>;
+
+const previousFields = Object.fromEntries(
+  Object.keys(nextFields).map((key) => [key, oldRecord[key]])
+);
+
+const merged = mergeFields(previousFields, nextFields);
           const { error } = await supabase.from(table).update({ ...merged, ...(g.entity !== "activity" ? { updated_at: new Date().toISOString() } : {}) } as never).eq("id", p.dup.matchId!); if (error) throw error; target = p.dup.matchId!;
         } else { const { data: ins, error } = await supabase.from(table).insert({ ...row, ...src } as never).select("id").single(); if (error) throw error; target = (ins as { id: string }).id; }
       }
