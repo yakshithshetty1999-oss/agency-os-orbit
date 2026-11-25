@@ -1,4 +1,3 @@
-
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
@@ -7,7 +6,8 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: {
     url: 'https://agency-os-orbit.lovable.app',
-    cleartext: false
+    cleartext: false,
+    allowNavigation: ['agency-os-orbit.lovable.app']
   }
 };
 
