@@ -127,6 +127,13 @@
       "when": 1795515814138,
       "tag": "0017_require_verified_email_for_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795593509347,
+      "tag": "0018_secure_single_use_team_invitations",
+      "breakpoints": true
     }
   ]
 }

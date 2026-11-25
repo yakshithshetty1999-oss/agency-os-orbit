@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useDemo } from "@/lib/demo/store";
 import { PERMISSIONS } from "@/lib/team/model";
 import { useTeam, type TRole } from "./useTeam";
+import { buildInvitationLink, generateInvitationToken, hashInvitationToken } from "@/lib/team/invitations";
 import { NewHeader, TeamGate } from "./TeamGate";
 
 function RoleEditor({ team, role, onDone }: { team: ReturnType<typeof useTeam>; role?: TRole; onDone: () => void }) {
@@ -46,7 +47,7 @@ export function TeamMembersPage() {
       </Panel>
       {manage && <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Panel title="Invite a teammate" description="They join automatically when they sign in with this email.">
-          <form className="flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); const { error } = await supabase.from("agency_invites").insert({ agency_id: d.agency.id, email: inv.email.trim().toLowerCase(), role_id: inv.role_id || d.roles.find((r) => r.name === "Designer")!.id, department: inv.department }); if (error) toast.error(error.message.includes("duplicate") ? "Already invited" : error.message); else { toast.success("Invite saved — they'll join on sign-in"); setInv({ ...inv, email: "" }); void team.reload(); } }}>
+          <form className="flex flex-wrap gap-2" onSubmit={async (e) => { e.preventDefault(); const token = generateInvitationToken(); const tokenHash = await hashInvitationToken(token); const { error } = await supabase.from("agency_invites").insert({ agency_id: d.agency.id, email: inv.email.trim().toLowerCase(), role_id: inv.role_id || d.roles.find((r) => r.name === "Designer")!.id, department: inv.department, token_hash: tokenHash, expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }); if (error) toast.error(error.message.includes("duplicate") ? "Already invited" : error.message); else { try { await navigator.clipboard.writeText(buildInvitationLink(window.location.origin, token)); toast.success("Invite saved — they'll join on sign-in"); } catch { toast.error("Invite saved, but the invitation link could not be copied. Cancel and invite again."); } setInv({ ...inv, email: "" }); void team.reload(); } }}>
             <Input className="h-8 w-56" type="email" required placeholder="name@agency.com" value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} />
             <select aria-label="Invite role" className={sel} value={inv.role_id} onChange={(e) => setInv({ ...inv, role_id: e.target.value })}><option value="">Designer</option>{d.roles.filter((r) => r.name !== "Agency Owner").map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
             <Input className="h-8 w-32" placeholder="Department" value={inv.department} onChange={(e) => setInv({ ...inv, department: e.target.value })} />

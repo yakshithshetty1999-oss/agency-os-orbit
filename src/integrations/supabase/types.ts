@@ -234,27 +234,42 @@ export type Database = {
           created_at: string
           department: string
           email: string
+          expires_at: string
           id: string
           invited_by: string
+          revoked_at: string | null
           role_id: string
+          token_hash: string | null
+          used_at: string | null
+          used_by: string | null
         }
         Insert: {
           agency_id: string
           created_at?: string
           department?: string
           email: string
+          expires_at?: string
           id?: string
           invited_by?: string
+          revoked_at?: string | null
           role_id: string
+          token_hash?: string | null
+          used_at?: string | null
+          used_by?: string | null
         }
         Update: {
           agency_id?: string
           created_at?: string
           department?: string
           email?: string
+          expires_at?: string
           id?: string
           invited_by?: string
+          revoked_at?: string | null
           role_id?: string
+          token_hash?: string | null
+          used_at?: string | null
+          used_by?: string | null
         }
         Relationships: [
           {
@@ -1764,6 +1779,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_invitation: { Args: { _token: string }; Returns: string }
       activity_write_event: { Args: { _payload: Json }; Returns: undefined }
       brand_can_manage: { Args: { _workspace: string }; Returns: boolean }
       brand_is_member: { Args: { _workspace: string }; Returns: boolean }
