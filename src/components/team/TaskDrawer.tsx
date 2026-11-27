@@ -59,7 +59,7 @@ export function TaskDrawer({ team, task, onClose }: { team: Team; task: TTask | 
     const { error } = await supabase.from("team_task_files").insert({ task_id: task.id, agency_id: d.agency.id, kind, file_name: f.name, storage_path: path, version: kind === "deliverable" ? task.version + (task.status === "Review" ? 0 : 1) : task.version });
     setBusy(false); if (error) toast.error(error.message); else { toast.success("File attached"); await loadSide(task.id); }
   };
-  const open = async (path: string) => { const s = await supabase.storage.from("team-files").createSignedUrl(path, 300); if (s.error) toast.error(s.error.message); else window.open(s.data.signedUrl, "_blank", "noopener"); };
+  const open = async (path: string) => { const s = await supabase.storage.from("team-files").createSignedUrl(path, 30); if (s.error) toast.error(s.error.message); else window.open(s.data.signedUrl, "_blank", "noopener"); };
   const share = async () => {
     if (!task.client_id) return void toast.error("Link a client first");
     if (!(await patch({ shared_with_brand: true }))) return;

@@ -141,6 +141,13 @@
       "when": 1795770361596,
       "tag": "0019_crm_require_current_membership",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795770612809,
+      "tag": "0020_team_access_hardening",
+      "breakpoints": true
     }
   ]
 }

@@ -23,7 +23,9 @@ const categoryName = (value: string) => activityCategories.find(([id]) => id ===
 const eventName = (value: string) => value.replaceAll("_", " ").replaceAll(".", " · ");
 
 function csvCell(value: unknown) {
-  return `"${String(value ?? "").replaceAll('"', '""')}"`;
+  let text = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`; // stop spreadsheets running formulas
+  return `"${text.replaceAll('"', '""')}"`;
 }
 
 type Props = {
