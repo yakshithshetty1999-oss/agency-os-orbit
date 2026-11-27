@@ -134,6 +134,13 @@
       "when": 1795593509347,
       "tag": "0018_secure_single_use_team_invitations",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795770361596,
+      "tag": "0019_crm_require_current_membership",
+      "breakpoints": true
     }
   ]
 }
