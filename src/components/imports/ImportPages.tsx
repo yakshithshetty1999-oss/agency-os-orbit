@@ -134,7 +134,7 @@ export function NewImport({ sessionId: existingSession, clientId }: { sessionId?
     if (!pools) return; setCommitting(true);
     try {
       let t = { created: 0, updated: 0, skipped: 0, errors: 0 };
-      for (const q of ready) { const r = await commitFile(q.row!, groups[q.row!.id] ?? [], actions[q.row!.id] ?? {}, pools); t = { created: t.created + r.created, updated: t.updated + r.updated, skipped: t.skipped + r.skipped, errors: t.errors + r.errors }; }
+      for (const q of ready) { const r = await commitFile(q.row!, groups[q.row!.id] ?? [], actions[q.row!.id] ?? {}, pools, "personal", null); t = { created: t.created + r.created, updated: t.updated + r.updated, skipped: t.skipped + r.skipped, errors: t.errors + r.errors }; }
       for (const q of queue.filter((x) => x.state === "ready" && x.row && !(groups[x.row.id]?.length))) await supabase.from("import_files").update({ status: "reference", imported_at: new Date().toISOString() }).eq("id", q.row!.id);
       await refreshSessionTotals(session!);
       toast.success(`Import complete: ${t.created} created, ${t.updated} updated, ${t.skipped} skipped, ${t.errors} errors`);
