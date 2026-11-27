@@ -148,6 +148,13 @@
       "when": 1795770612809,
       "tag": "0020_team_access_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795774233769,
+      "tag": "0021_milestones_tasks_members_hardening",
+      "breakpoints": true
     }
   ]
 }
