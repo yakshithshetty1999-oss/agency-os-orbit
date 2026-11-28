@@ -873,6 +873,58 @@ export type Database = {
           },
         ]
       }
+      demo_accounts: {
+        Row: {
+          agency_id: string
+          slug: string
+          user_id: string
+        }
+        Insert: {
+          agency_id: string
+          slug: string
+          user_id: string
+        }
+        Update: {
+          agency_id?: string
+          slug?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demo_accounts_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "demo_environments"
+            referencedColumns: ["agency_id"]
+          },
+        ]
+      }
+      demo_environments: {
+        Row: {
+          agency_id: string
+          enabled: boolean
+          provisioned_by: string
+        }
+        Insert: {
+          agency_id: string
+          enabled?: boolean
+          provisioned_by: string
+        }
+        Update: {
+          agency_id?: string
+          enabled?: boolean
+          provisioned_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demo_environments_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: true
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       import_files: {
         Row: {
           classification: string | null
@@ -1783,6 +1835,7 @@ export type Database = {
       activity_write_event: { Args: { _payload: Json }; Returns: undefined }
       brand_can_manage: { Args: { _workspace: string }; Returns: boolean }
       brand_is_member: { Args: { _workspace: string }; Returns: boolean }
+      demo_agency_for_user: { Args: never; Returns: string }
       marketing_can_review: { Args: { _agency: string }; Returns: boolean }
       marketing_can_see_client: {
         Args: { _agency: string; _client: string }

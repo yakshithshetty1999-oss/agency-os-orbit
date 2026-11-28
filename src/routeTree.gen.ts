@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivitiesRouteImport } from './routes/activities'
+import { Route as AgencyLoginRouteImport } from './routes/agency-login'
 import { Route as AiRouteImport } from './routes/ai'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as ApprovalsRouteImport } from './routes/approvals'
@@ -130,6 +131,11 @@ const IndexRoute = IndexRouteImport.update({
 const ActivitiesRoute = ActivitiesRouteImport.update({
   id: '/activities',
   path: '/activities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgencyLoginRoute = AgencyLoginRouteImport.update({
+  id: '/agency-login',
+  path: '/agency-login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiRoute = AiRouteImport.update({
@@ -698,6 +704,7 @@ const BrandAiAssistantChatThreadIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
+  '/agency-login': typeof AgencyLoginRoute
   '/ai': typeof AiRoute
   '/alerts': typeof AlertsRoute
   '/approvals': typeof ApprovalsRoute
@@ -812,6 +819,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
+  '/agency-login': typeof AgencyLoginRoute
   '/ai': typeof AiRoute
   '/alerts': typeof AlertsRoute
   '/approvals': typeof ApprovalsRoute
@@ -925,6 +933,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/activities': typeof ActivitiesRoute
+  '/agency-login': typeof AgencyLoginRoute
   '/ai': typeof AiRoute
   '/alerts': typeof AlertsRoute
   '/approvals': typeof ApprovalsRoute
@@ -1041,6 +1050,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/activities'
+    | '/agency-login'
     | '/ai'
     | '/alerts'
     | '/approvals'
@@ -1155,6 +1165,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/activities'
+    | '/agency-login'
     | '/ai'
     | '/alerts'
     | '/approvals'
@@ -1267,6 +1278,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/activities'
+    | '/agency-login'
     | '/ai'
     | '/alerts'
     | '/approvals'
@@ -1382,6 +1394,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivitiesRoute: typeof ActivitiesRoute
+  AgencyLoginRoute: typeof AgencyLoginRoute
   AiRoute: typeof AiRoute
   AlertsRoute: typeof AlertsRoute
   ApprovalsRoute: typeof ApprovalsRoute
@@ -1496,6 +1509,13 @@ declare module '@tanstack/react-router' {
       path: '/activities'
       fullPath: '/activities'
       preLoaderRoute: typeof ActivitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agency-login': {
+      id: '/agency-login'
+      path: '/agency-login'
+      fullPath: '/agency-login'
+      preLoaderRoute: typeof AgencyLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai': {
@@ -2317,6 +2337,7 @@ const BrandSettingsRouteWithChildren = BrandSettingsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivitiesRoute: ActivitiesRoute,
+  AgencyLoginRoute: AgencyLoginRoute,
   AiRoute: AiRoute,
   AlertsRoute: AlertsRoute,
   ApprovalsRoute: ApprovalsRoute,

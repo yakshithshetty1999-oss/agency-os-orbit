@@ -68,3 +68,10 @@
 - [ ] Phase 4: unified dashboard, filters, detail drawer and contextual timelines
 - [ ] Phase 5: audit view, privacy, exports and permission verification
 - [ ] Phase 6: end-to-end acceptance tests for both products
+
+# Roadmap — Isolated role-based demo accounts
+- [ ] Add demo tenant isolation and safe provisioning controls
+- [ ] Create six working demo identities with separate agency roles and display names
+- [ ] Add Agency login, role choices, session-driven navigation and sign-out
+- [ ] Seed fictional projects, tasks, reports and notifications
+- [ ] Verify each role and publish an honest results report

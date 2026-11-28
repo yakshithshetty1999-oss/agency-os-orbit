@@ -162,6 +162,13 @@
       "when": 1795775634162,
       "tag": "0022_fix_activity_write_event_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795871626649,
+      "tag": "0023_isolated_agency_demo_access",
+      "breakpoints": true
     }
   ]
 }
