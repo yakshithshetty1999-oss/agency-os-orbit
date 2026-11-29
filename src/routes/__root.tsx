@@ -17,6 +17,7 @@ import { AppShell } from "@/components/app/AppShell";
 import { BrandShell } from "@/components/brand/BrandShell";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { DemoAccessProvider } from "@/components/demo-access/DemoAccess";
 
 function NotFoundComponent() {
   return (
@@ -141,7 +142,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <TooltipProvider>
-        {brand ? <BrandShell><Outlet /></BrandShell> : <AppShell><Outlet /></AppShell>}
+        <DemoAccessProvider>{brand ? <BrandShell><Outlet /></BrandShell> : <AppShell><Outlet /></AppShell>}</DemoAccessProvider>
         <Toaster position="bottom-right" />
       </TooltipProvider>
     </QueryClientProvider>

@@ -64,3 +64,9 @@ use the editor.
 
 ## My Marketing Workspace (Agency OS)
 - Marketing workflow rules (metric null guards, edit/approve transitions, client scoping) live in pure `src/lib/marketing/model.ts` with tests; pages read workspace data only through `src/components/marketing/useMarketing.ts`, and approval, reviewer reassignment, submitted-content locking and approved-only brand sharing are enforced by the `marketing_insight_guard`/`marketing_report_guard` DB triggers, not the UI, because the app must never be able to approve its own work.
+
+## Shared role-based demo accounts
+- Demo identities are registered in protected `demo_accounts`; restrictive tenant policies and membership triggers enforce isolation independently of frontend role choices.
+- Demo sign-in uses real Cloud password authentication with server-derived credentials; only the environment provisioner may create identities, and SQL seeds the workspace.
+- `DemoAccessProvider` swaps the existing demo store into per-account storage with writes suspended during identity changes, preserving the original workspace; role routes share tested rules in `demo-access/model.ts`.
+- Shared demo accounts cannot call paid AI, voice or document-processing functions; `requireNonDemoAccount` checks the protected registration before any paid request.

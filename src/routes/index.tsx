@@ -10,11 +10,18 @@ import { useDemo, uid } from "@/lib/demo/store";
 import { revenueTrend, TODAY } from "@/lib/demo/data";
 import { inr, fmtRoas, roas, fmtDate } from "@/lib/format";
 import { seo } from "@/lib/seo";
+import { useDemoAccess } from "@/components/demo-access/DemoAccess";
+import { DemoAgencyDashboard } from "@/components/demo-access/DemoAgencyDashboard";
 
 export const Route = createFileRoute("/")({
   head: () => seo("Agency Overview", "Your agency command centre: clients, ad spend, revenue, ROAS, approvals and tasks at a glance."),
-  component: Overview,
+  component: AgencyHome,
 });
+
+function AgencyHome() {
+  const { slug } = useDemoAccess();
+  return slug ? <DemoAgencyDashboard /> : <Overview />;
+}
 
 function Overview() {
   const s = useDemo();

@@ -56,11 +56,12 @@ export function useTeam() {
     ]);
     const err = [ag, roles, members, tasks, projects, ms, notifs, leave, ann, inv].find((r) => r.error)?.error;
     if (err || !ag.data) { setError(err?.message ?? "Agency not found"); setState("error"); return; }
-    const role = roles.data!.find((r) => r.id === me.role_id)!;
-    setData({ agency: ag.data, me, role, roles: roles.data!, members: members.data!, tasks: tasks.data!, projects: projects.data!, milestones: ms.data!, notifications: notifs.data!, leave: leave.data!, announcements: ann.data!, invites: inv.data! });
+    const role = roles.data?.find((r) => r.id === me.role_id);
+    if (!role) { setData(null); setError("Your agency role could not be verified"); setState("error"); return; }
+    setData({ agency: ag.data, me, role, roles: roles.data ?? [], members: members.data ?? [], tasks: tasks.data ?? [], projects: projects.data ?? [], milestones: ms.data ?? [], notifications: notifs.data ?? [], leave: leave.data ?? [], announcements: ann.data ?? [], invites: inv.data ?? [] });
     setState("ready");
   }, [user]);
-  useEffect(() => { if (authLoading) return; if (!user) { setState("signed-out"); return; } void load(); }, [user, authLoading, load]);
+  useEffect(() => { setData(null); if (authLoading) return; if (!user) { setState("signed-out"); return; } setState("loading"); void load(); }, [user, authLoading, load]);
   const can = (p: string) => !!data?.role.permissions.includes(p);
   const nameOf = (id: string | null | undefined) => (id && data?.members.find((m) => m.user_id === id)?.display_name) || (id ? "Former member" : "Unassigned");
   return { user, data, state, error, reload: load, can, nameOf };

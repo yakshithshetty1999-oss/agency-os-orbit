@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import * as D from "./data";
 
-const initial = () => ({
+export const initialDemoState = () => ({
   clients: D.clients, employees: D.employees, tasks: D.tasks, campaigns: D.campaigns,
   approvals: D.approvals, invoices: D.invoices, alerts: D.alerts, meetings: D.meetings,
   reports: D.reports, messages: D.messages, automations: D.automations, integrations: D.integrations,
@@ -11,7 +11,7 @@ const initial = () => ({
   brandClientId: "evolving-apes",
   profile: { name: "Northwind Growth Co.", website: "northwind.agency", email: "hello@northwind.agency", phone: "+91 80 4567 8900", address: "3rd Floor, 12 Residency Road, Bengaluru 560025", currency: "INR", timezone: "Asia/Kolkata (IST)", brandColor: "Teal", notifyEmail: true, notifyWhatsapp: false, notifyDigest: true, twoFactor: true, sso: false },
 });
-export type DemoState = ReturnType<typeof initial>;
+export type DemoState = ReturnType<typeof initialDemoState>;
 
 // Anyone who opened the demo before the owner was renamed has the old name
 // frozen in their saved state; rewrite it on the way back in.
@@ -35,9 +35,9 @@ type Store = DemoState & {
 export const useDemo = create<Store>()(
   persist(
     (set) => ({
-      ...initial(),
+      ...initialDemoState(),
       update: (key, fn) => set((s) => ({ [key]: fn(s[key]) }) as Partial<Store>),
-      reset: () => set(initial()),
+      reset: () => set(initialDemoState()),
     }),
     { name: "agency-os-demo-v1", version: 2, migrate: (state) => migratePersisted(state) as DemoState, skipHydration: true },
   ),

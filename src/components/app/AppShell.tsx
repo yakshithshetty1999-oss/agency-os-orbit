@@ -3,7 +3,7 @@ import { OsSwitcher } from "./OsSwitcher";
 import { ActivityTracker } from "@/components/team/ActivityTracker";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, Home, Menu, RotateCcw, Search, Hexagon } from "lucide-react";
+import { Bell, Home, Menu, RotateCcw, Search, Hexagon, LogOut, LogIn } from "lucide-react";
 import { Bot as BotIcon } from "lucide-react";
 import { toast } from "sonner";
 import { agencyNav, brandNav } from "./nav";
@@ -16,10 +16,16 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useDemoAccess } from "@/components/demo-access/DemoAccess";
+import { demoHome, demoPageAllowed } from "@/lib/demo-access/model";
+import { useSessionUser } from "@/components/agency-assistant/useAgencyAI";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => void }) {
   const path = useRouterState({ select: (r) => r.location.pathname });
-  const groups = brand ? brandNav : agencyNav;
+  const { slug } = useDemoAccess();
+  const groups = (brand ? brandNav : agencyNav).map(g => ({...g,items:g.items.filter(i=>!slug || demoPageAllowed(i.to,slug))})).filter(g=>g.items.length);
   const isActive = (to: string) => (to === "/" || to === "/brand" || to === "/assistant" ? path === to : path === to || path.startsWith(to + "/"));
   const client = useDemo((s) => s.clients.find((c) => c.id === s.brandClientId));
   const agency = useDemo((s) => s.profile.name);
@@ -56,12 +62,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobile, setMobile] = useState(false);
   const [cmd, setCmd] = useState(false);
   const navigate = useNavigate();
+  const { slug } = useDemoAccess();
+  const { user } = useSessionUser();
+  const queryClient = useQueryClient();
+  const groups = (brand ? brandNav : agencyNav).map(g => ({...g,items:g.items.filter(i=>!slug || demoPageAllowed(i.to,slug))})).filter(g=>g.items.length);
   const { alerts, clients, brandClientId, update, reset } = useDemo();
   const unread = alerts.filter((a) => !a.read).length;
   const brandClient = clients.find((c) => c.id === brandClientId);
 
   useEffect(() => {
-    void useDemo.persist.rehydrate();
     void useAgencyAssistant.persist.rehydrate();
     const k = (e: KeyboardEvent) => { if (e.key === "k" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); setCmd((v) => !v); } };
     window.addEventListener("keydown", k);
@@ -79,14 +88,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur md:px-6">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobile(true)} aria-label="Open navigation"><Menu className="size-4" /></Button>
           <Button variant="ghost" size="sm" className="h-8 shrink-0 gap-1.5 px-2" aria-label="Home" title="Home" asChild>
-            <Link to="/"><Home className="size-4" /><span className="hidden sm:inline">Home</span></Link>
+            <Link to={slug ? demoHome(slug) : "/"}><Home className="size-4" /><span className="hidden sm:inline">Home</span></Link>
           </Button>
           <button onClick={() => setCmd(true)} className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border bg-card px-2.5 text-sm text-muted-foreground hover:bg-secondary md:max-w-sm">
             <Search className="size-3.5 shrink-0" /><span className="truncate">Search pages & clients…</span><kbd className="ml-auto hidden font-mono text-[10px] sm:inline">⌘K</kbd>
           </button>
-          <OsSwitcher />
+          {!slug && <OsSwitcher />}
           <div className="ml-auto flex items-center gap-1.5">
-            {!brand && path !== "/ai" && (
+            {!brand && !slug && path !== "/ai" && (
               <Button variant="default" size="icon" className="size-8 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
                 <Link to="/ai"><BotIcon className="size-4" /></Link>
               </Button>
@@ -97,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
               </Select>
             )}
-            {!brand && (
+            {!brand && !slug && (
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="ghost" size="icon" className="relative size-8" aria-label="Notifications">
@@ -120,10 +129,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Popover>
             )}
             <ThemeToggle />
+            {user ? <Button variant="ghost" size="icon" className="size-8" aria-label="Sign out" title="Sign out" onClick={async()=>{await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();void navigate({to:'/agency-login',replace:true});}}><LogOut className="size-4"/></Button> : <Button variant="ghost" size="icon" className="size-8" aria-label="Agency sign in" title="Agency sign in" asChild><Link to="/agency-login"><LogIn className="size-4"/></Link></Button>}
             <Button variant="ghost" size="icon" className="size-8" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
             <div className="hidden items-center gap-2 pl-1 md:flex">
-              <Avatar name={brand ? (brandClient?.contacts[0]?.name ?? "Brand User") : "Yakshith Shetty"} />
-              <div className="leading-tight"><p className="text-xs font-medium">{brand ? brandClient?.contacts[0]?.name : "Yakshith Shetty"}</p><p className="text-[10px] text-muted-foreground">{brand ? `Brand user · ${brandClient?.name}` : "Agency Owner"}</p></div>
+              <Avatar name={slug ? `Demo ${slug}` : brand ? (brandClient?.contacts[0]?.name ?? "Brand User") : "Yakshith Shetty"} />
+              <div className="leading-tight"><p className="text-xs font-medium">{slug ? `Demo ${slug}` : brand ? brandClient?.contacts[0]?.name : "Yakshith Shetty"}</p><p className="text-[10px] text-muted-foreground">{slug ? 'Orbit Demo Agency' : brand ? `Brand user · ${brandClient?.name}` : "Agency Owner"}</p></div>
             </div>
           </div>
         </header>
@@ -133,12 +143,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <CommandInput placeholder="Jump to a page or client…" />
         <CommandList>
           <CommandEmpty>No results.</CommandEmpty>
-          {(brand ? brandNav : agencyNav).map((g) => (
+          {groups.map((g) => (
             <CommandGroup key={g.label} heading={g.label}>
               {g.items.map((i) => <CommandItem key={i.to} onSelect={() => { setCmd(false); navigate({ to: i.to }); }}><i.icon className="size-4" />{i.title}</CommandItem>)}
             </CommandGroup>
           ))}
-          {!brand && (
+          {!brand && !slug && (
             <CommandGroup heading="Clients">
               {clients.map((c) => <CommandItem key={c.id} onSelect={() => { setCmd(false); navigate({ to: "/clients/$clientId", params: { clientId: c.id } }); }}>{c.name}</CommandItem>)}
             </CommandGroup>
