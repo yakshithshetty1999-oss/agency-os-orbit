@@ -70,8 +70,8 @@
 - [ ] Phase 6: end-to-end acceptance tests for both products
 
 # Roadmap — Isolated role-based demo accounts
-- [ ] Add demo tenant isolation and safe provisioning controls
-- [ ] Create six working demo identities with separate agency roles and display names
-- [ ] Add Agency login, role choices, session-driven navigation and sign-out
-- [ ] Seed fictional projects, tasks, reports and notifications
-- [ ] Verify each role and publish an honest results report
+- [x] Add demo tenant isolation and safe provisioning controls
+- [x] Create six working demo identities with separate agency roles and display names
+- [x] Add Agency login, role choices, session-driven navigation and sign-out
+- [x] Seed fictional projects, tasks, reports and notifications
+- [ ] Verify task updates, approvals and per-role database permissions as each role (sign-in, dashboards, page blocks and sign-out verified)
