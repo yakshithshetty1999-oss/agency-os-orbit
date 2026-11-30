@@ -3,6 +3,17 @@ name: CRM OS iOS Build
 
 on:
   workflow_dispatch:
+    inputs:
+      navigation_diagnostics:
+        description: Build the temporary navigation diagnostic IPA
+        required: true
+        type: boolean
+        default: false
+      diagnostic_file_sharing:
+        description: Expose Documents for this diagnostic IPA only
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -10,6 +21,9 @@ on:
 jobs:
   build-ios:
     runs-on: macos-latest
+    env:
+      NAVIGATION_DIAGNOSTICS_REQUESTED: ${{ github.event.inputs.navigation_diagnostics || 'false' }}
+      DIAGNOSTIC_FILE_SHARING_REQUESTED: ${{ github.event.inputs.diagnostic_file_sharing || 'false' }}
 
     steps:
       - name: Checkout repository
@@ -29,20 +43,87 @@ jobs:
       - name: Sync Capacitor iOS
         run: bunx cap sync ios
 
-      - name: Build iOS app
+      - name: Reject file sharing without diagnostics
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.diagnostic_file_sharing == 'true' && github.event.inputs.navigation_diagnostics != 'true'
         run: |
-          xcodebuild \
+          echo "File sharing requires navigation_diagnostics=true." >&2
+          exit 1
+
+      - name: Resolve and capture diagnostic SwiftPM metadata
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.navigation_diagnostics == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -resolvePackageDependencies \
             -project ios/App/App.xcodeproj \
-            -scheme App \
-            -sdk iphoneos \
-            -configuration Release \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO
+            -scheme App
+
+          resolved="ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+          test -s "$resolved"
+
+          mkdir -p build/diagnostic-metadata
+          cp "$resolved" build/diagnostic-metadata/Package.resolved
+          cp ios/App/CapApp-SPM/Package.swift \
+            build/diagnostic-metadata/CapApp-SPM.Package.swift
+          git rev-parse HEAD > build/diagnostic-metadata/source-commit.txt
+          xcodebuild -version > build/diagnostic-metadata/xcode-version.txt
+
+      - name: Build iOS app
+        shell: bash
+        run: |
+          if [[ "$NAVIGATION_DIAGNOSTICS_REQUESTED" == "true" ]]; then
+            mkdir -p build
+            cat > build/NavigationDiagnostics.xcconfig <<'EOF'
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) NAVIGATION_DIAGNOSTICS
+          EOF
+
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -sdk iphoneos \
+              -configuration Release \
+              -xcconfig build/NavigationDiagnostics.xcconfig \
+              -derivedDataPath build \
+              -disableAutomaticPackageResolution \
+              CODE_SIGNING_ALLOWED=NO
+          else
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -sdk iphoneos \
+              -configuration Release \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO
+          fi
 
       - name: Package IPA
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+
+          if [[ "$NAVIGATION_DIAGNOSTICS_REQUESTED" == "true" && "$DIAGNOSTIC_FILE_SHARING_REQUESTED" == "true" ]]; then
+            python3 - <<'PY'
+          import plistlib
+
+          path = "Payload/App.app/Info.plist"
+          with open(path, "rb") as source:
+              info = plistlib.load(source)
+
+          info["UIFileSharingEnabled"] = True
+          info["LSSupportsOpeningDocumentsInPlace"] = True
+
+          with open(path, "wb") as destination:
+              plistlib.dump(info, destination)
+
+          with open(path, "rb") as source:
+              check = plistlib.load(source)
+          assert check["UIFileSharingEnabled"] is True
+          assert check["LSSupportsOpeningDocumentsInPlace"] is True
+          PY
+          fi
+
           /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload CRM-OS.ipa
 
       - name: Upload iOS IPA
@@ -50,4 +131,12 @@ jobs:
         with:
           name: CRM-OS-IPA
           path: CRM-OS.ipa
+          if-no-files-found: error
+
+      - name: Upload diagnostic build metadata
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.navigation_diagnostics == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRM-OS-Diagnostic-Metadata
+          path: build/diagnostic-metadata/*
           if-no-files-found: error
