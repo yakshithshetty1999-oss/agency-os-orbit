@@ -29,6 +29,39 @@ jobs:
       - name: Sync Capacitor iOS
         run: bunx cap sync ios
 
+      - name: Apply temporary Safari diagnostic
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          file = Path("node_modules/@capacitor/ios/Capacitor/Capacitor/WebViewDelegationHandler.swift")
+
+          if not file.exists():
+              raise SystemExit(f"ERROR: Capacitor handler not found: {file}")
+
+          source = file.read_text()
+
+          pattern = re.compile(
+              r"    open func webView\(.*?\n    \}\n\n    // MARK: - UIScrollViewDelegate",
+              re.DOTALL
+          )
+
+          replacement = """    open func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+              // Temporary diagnostic: suppress external Safari opening.
+              return nil
+          }
+
+          // MARK: - UIScrollViewDelegate"""
+
+          updated, count = pattern.subn(replacement, source, count=1)
+
+          if count != 1:
+              raise SystemExit("ERROR: Expected WebView handler was not found exactly once. No changes made.")
+
+          file.write_text(updated)
+          print("SUCCESS: Temporary Safari diagnostic applied.")
+
       - name: Build iOS app
         run: |
           xcodebuild \
