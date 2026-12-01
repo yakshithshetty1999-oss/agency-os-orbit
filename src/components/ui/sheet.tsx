@@ -52,16 +52,36 @@ const sheetVariants = cva(
 interface SheetContentProps
   extends
     React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
+    VariantProps<typeof sheetVariants> {
+  safeArea?: boolean;
+}
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "right", className, children, ...props }, ref) => (
+>(({ side = "right", safeArea = true, className, children, style, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
-    <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
-      <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background cursor-pointer transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
+    <SheetPrimitive.Content
+      ref={ref}
+      className={cn(sheetVariants({ side }), "max-h-[100dvh] overflow-y-auto overscroll-contain", className)}
+      style={safeArea ? {
+        ...((side === "left" || side === "right") ? { top: "env(safe-area-inset-top, 0px)", bottom: "env(safe-area-inset-bottom, 0px)", height: "auto" } : { maxHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))" }),
+        ...(side === "top" ? { top: "env(safe-area-inset-top, 0px)" } : side === "bottom" ? { bottom: "env(safe-area-inset-bottom, 0px)" } : {}),
+        ...(side === "left" ? { left: "env(safe-area-inset-left, 0px)" } : side === "right" ? { right: "env(safe-area-inset-right, 0px)" } : { left: "env(safe-area-inset-left, 0px)", right: "env(safe-area-inset-right, 0px)" }),
+        ...style,
+      } : style}
+      {...props}
+    >
+      <SheetPrimitive.Close
+        className={cn(
+          "absolute right-4 top-4 z-20 flex size-11 items-center justify-center rounded-sm opacity-70 ring-offset-background cursor-pointer transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary",
+        )}
+        style={safeArea ? {
+          top: "calc(env(safe-area-inset-top, 0px) + 1rem)",
+          right: "calc(env(safe-area-inset-right, 0px) + 1rem)",
+        } : undefined}
+      >
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </SheetPrimitive.Close>
@@ -78,7 +98,7 @@ SheetHeader.displayName = "SheetHeader";
 
 const SheetFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)}
+    className={cn("sticky bottom-0 z-10 -mx-4 mt-2 flex flex-col-reverse border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:static sm:mx-0 sm:flex-row sm:justify-end sm:space-x-2 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-0", className)}
     {...props}
   />
 );

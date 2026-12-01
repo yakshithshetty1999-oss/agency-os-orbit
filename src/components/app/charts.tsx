@@ -1,7 +1,7 @@
 import { ResponsiveContainer, AreaChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ComposedChart } from "recharts";
 import { compact } from "@/lib/format";
 
-const axis = { stroke: "var(--muted-foreground)", fontSize: 11, tickLine: false, axisLine: false } as const;
+const axis = { stroke: "var(--muted-foreground)", fontSize: 12, tickLine: false, axisLine: false } as const;
 const tip = { contentStyle: { background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 } };
 export type Series = { key: string; label: string; color?: string; type?: "bar" | "line" | "area" };
 const pal = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
@@ -9,7 +9,7 @@ const pal = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-
 export function MultiChart({ data, x, series, height = 240, money, fmt }: { data: Record<string, unknown>[]; x: string; series: Series[]; height?: number; money?: boolean; fmt?: (v: number) => string }) {
   const f = fmt ?? ((v: number) => (money ? `₹${compact(v)}` : compact(v)));
   return (
-    <div style={{ height }} className="w-full">
+    <div style={{ height }} className="w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />

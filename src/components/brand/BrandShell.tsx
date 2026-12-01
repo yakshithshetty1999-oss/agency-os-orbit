@@ -86,7 +86,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
         )}
       </div>
       {!mini && (
-        <div className="border-b px-3 py-4">
+        <div className="shrink-0 border-b px-3 py-4">
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" className="h-12 w-full justify-start gap-2 px-2.5">
@@ -137,17 +137,17 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           </Popover>
         </div>
       )}
-      <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto px-2 py-4">
+      <nav className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-2 py-4">
         {nav.map((g) => (
           <div key={g.label}>
             {!mini && (
-              <p className="mb-1 px-3 text-[9px] font-semibold uppercase text-muted-foreground">
+              <p className="mb-1 px-3 text-xs font-semibold uppercase text-muted-foreground">
                 {g.label}
               </p>
             )}
             {g.items.map((i) => i.soon ? (
               <span key={i.to} title={mini ? `${i.title} — coming soon` : "Coming soon — not available yet"} aria-disabled="true"
-                className={cn("mb-0.5 flex cursor-not-allowed items-center gap-2.5 rounded-md px-3 py-2 text-xs text-muted-foreground/70", mini && "justify-center px-2")}>
+                className={cn("mb-0.5 flex min-h-9 cursor-not-allowed items-center gap-2.5 rounded-md px-3 text-sm text-muted-foreground/70", mini && "justify-center px-2")}>
                 <i.icon className="size-4 shrink-0" />
                 {!mini && <><span>{i.title}</span><span className="ml-auto rounded border px-1 text-[9px] uppercase">Soon</span></>}
               </span>
@@ -158,7 +158,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
                 title={mini ? i.title : undefined}
                 onClick={() => setMobile(false)}
                 className={cn(
-                  "relative mb-0.5 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
+                  "relative mb-0.5 flex min-h-9 items-center gap-2.5 rounded-md px-3 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
                   path === i.to && "bg-sidebar-accent font-medium text-primary",
                   mini && "justify-center px-2",
                 )}
@@ -221,7 +221,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
         {sidebar(collapsed)}
       </aside>
       <Sheet open={mobile} onOpenChange={setMobile}>
-        <SheetContent side="left" className="brand-scope w-64 bg-sidebar p-0">
+        <SheetContent side="left" safeArea className="brand-scope w-64 overflow-hidden bg-sidebar p-0">
           <SheetTitle className="sr-only">Brand OS navigation</SheetTitle>
           {sidebar(false)}
         </SheetContent>
@@ -231,13 +231,13 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="size-11 lg:hidden"
             aria-label="Open Brand OS navigation"
             onClick={() => setMobile(true)}
           >
             <Menu />
           </Button>
-          <Button variant="ghost" size="sm" className="h-8 shrink-0 gap-1.5 px-2" aria-label="Home" title="Home" asChild>
+          <Button variant="ghost" size="sm" className="h-9 shrink-0 gap-1.5 px-2" aria-label="Home" title="Home" asChild>
             <Link to="/brand/dashboard"><Home className="size-4" /><span className="hidden sm:inline">Home</span></Link>
           </Button>
           <Button
@@ -252,7 +252,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           </Button>
           <OsSwitcher />
           {can(b.role, "ai") && !path.startsWith("/brand/ai-assistant/chat") && (
-            <Button variant="default" size="icon" className="size-8 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
+            <Button variant="default" size="icon" className="size-9 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
               <Link to="/brand/ai-assistant/chat"><Bot className="size-4" /></Link>
             </Button>
           )}
@@ -260,7 +260,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-8"
+            className="size-9"
             aria-label="Brand notifications"
             asChild
           >
@@ -274,7 +274,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-8"
+            className="size-9"
             aria-label="Brand OS help"
             onClick={() => setHelp(true)}
           >
@@ -334,7 +334,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           </div>
         </div>
         <BrandActivityTracker workspaceId={b.activeId} actor={account.profile?.display_name || b.workspace.profile.contact} role={b.role} />
-        <main className={cn("mx-auto px-4 py-6 sm:px-6 lg:px-8", !path.startsWith("/brand/ai-assistant/chat") && "max-w-[1600px]")} key={b.activeId}>
+        <main className={cn("ds-page-gutter mx-auto py-6 md:py-8", !path.startsWith("/brand/ai-assistant/chat") && "max-w-[1600px]")} key={b.activeId}>
           {(() => { const need = brandRoutePermission(path); return need && !can(b.role, need) ? (
             <div className="mx-auto mt-16 max-w-md rounded-lg border bg-card p-6 text-center">
               <ShieldAlert className="mx-auto mb-2 size-6 text-muted-foreground" />

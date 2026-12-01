@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { cloneElement, isValidElement, useId, useState, type ReactElement, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useDemo, uid } from "@/lib/demo/store";
 import { TASK_STATUSES, type Client, type Task, type Priority, type ClientStatus } from "@/lib/demo/data";
@@ -9,21 +9,37 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TODAY } from "@/lib/demo/data";
+import { cn } from "@/lib/utils";
 
 export function Field({ label, error, children, htmlFor }: { label: string; error?: string | undefined; children: ReactNode; htmlFor?: string | undefined }) {
+  const generatedId = useId();
+  const labelId = `${generatedId}-label`;
+  const childProps = isValidElement(children) ? children.props as { id?: string; className?: string; "aria-describedby"?: string } : undefined;
+  const controlId = htmlFor ?? childProps?.id ?? generatedId;
+  const errorId = `${controlId}-error`;
+  const isGroup = isValidElement(children) && children.type === "div";
+  const describedBy = [childProps?.["aria-describedby"], error ? errorId : undefined].filter(Boolean).join(" ") || undefined;
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        id: childProps?.id ?? controlId,
+        ...(isGroup ? { role: "group", "aria-labelledby": labelId } : {}),
+        ...(error ? { "aria-invalid": true, "aria-describedby": describedBy } : {}),
+        ...(isGroup && error ? { className: cn(childProps?.className, "rounded-md border border-destructive/50 p-2 focus-within:ring-2 focus-within:ring-destructive/30") } : {}),
+      })
+    : children;
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-xs">{label}</Label>
-      {children}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+    <div className="space-y-2">
+      <Label id={labelId} htmlFor={isGroup ? undefined : controlId} className="ds-form-label text-[length:var(--ds-form-label)]">{label}</Label>
+      {control}
+      {error && <p id={errorId} className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }
 
-export function Pick({ value, onChange, options, placeholder, id }: { value: string; onChange: (v: string) => void; options: (string | { value: string; label: string })[]; placeholder?: string; id?: string }) {
+export function Pick({ value, onChange, options, placeholder, id, "aria-describedby": describedBy, "aria-invalid": invalid }: { value: string; onChange: (v: string) => void; options: (string | { value: string; label: string })[]; placeholder?: string; id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger id={id} className="w-full"><SelectValue placeholder={placeholder ?? "Select"} /></SelectTrigger>
+      <SelectTrigger id={id} aria-describedby={describedBy} aria-invalid={invalid} className="w-full"><SelectValue placeholder={placeholder ?? "Select"} /></SelectTrigger>
       <SelectContent>{options.map((o) => { const v = typeof o === "string" ? o : o.value; return <SelectItem key={v} value={v}>{typeof o === "string" ? o : o.label}</SelectItem>; })}</SelectContent>
     </Select>
   );

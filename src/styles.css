@@ -83,8 +83,34 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+@layer components {
+  .ds-page-title { font-size: var(--ds-page-title); line-height: 1.2; }
+  .ds-section-title { font-size: var(--ds-section-title); line-height: 1.35; }
+  .ds-card-title { font-size: var(--ds-card-title); line-height: 1.4; }
+  .ds-body { font-size: var(--ds-body); line-height: 1.5; }
+  .ds-navigation { font-size: var(--ds-navigation); line-height: 1.4; }
+  .ds-form-label { font-size: var(--ds-form-label); line-height: 1.4; }
+  .ds-supporting { font-size: var(--ds-supporting); line-height: 1.45; }
+  .ds-kpi-value { font-size: var(--ds-kpi-value); line-height: 1.2; }
+  .ds-page-gutter { padding-inline: var(--ds-page-gutter); }
+  .dashboard-kpi .dashboard-kpi-label { min-width: 0; overflow: visible; overflow-wrap: anywhere; text-overflow: clip; white-space: normal; }
+  .dashboard-kpi .dashboard-kpi-value,
+  .dashboard-metric .dashboard-metric-value { min-width: 0; overflow-wrap: anywhere; }
+  .dashboard-metric .dashboard-metric-label { min-width: 0; overflow-wrap: anywhere; }
+}
+
 :root {
   --radius: 0.5rem;
+  /* Shared Geist type and spacing tokens. Brand color accents remain scoped below. */
+  --ds-page-title: clamp(1.625rem, 1.45rem + 0.65vw, 1.875rem);
+  --ds-section-title: 1.25rem;
+  --ds-card-title: 1.0625rem;
+  --ds-body: 0.9375rem;
+  --ds-navigation: 0.875rem;
+  --ds-form-label: 0.8125rem;
+  --ds-supporting: 0.75rem;
+  --ds-kpi-value: clamp(1.75rem, 1.55rem + 0.5vw, 2rem);
+  --ds-page-gutter: 1rem;
   --background: oklch(0.985 0.002 90);
   --surface: oklch(1 0 0);
   --foreground: oklch(0.22 0.01 260);
@@ -172,6 +198,9 @@
   --sidebar-ring: oklch(0.72 0.13 168);
 }
 
+@media (min-width: 640px) { :root { --ds-page-gutter: 1.5rem; } }
+@media (min-width: 1024px) { :root { --ds-page-gutter: 2rem; } }
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -194,6 +223,17 @@
   display: none;
 }
 
+.overflow-x-auto:not(.no-scrollbar), .overflow-auto:not(.no-scrollbar) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted-foreground) var(--secondary);
+}
+.overflow-x-auto:not(.no-scrollbar)::-webkit-scrollbar { height: 8px; }
+.overflow-auto:not(.no-scrollbar)::-webkit-scrollbar { width: 8px; height: 8px; }
+.overflow-x-auto:not(.no-scrollbar)::-webkit-scrollbar-track,
+.overflow-auto:not(.no-scrollbar)::-webkit-scrollbar-track { background: var(--secondary); border-radius: 999px; }
+.overflow-x-auto:not(.no-scrollbar)::-webkit-scrollbar-thumb,
+.overflow-auto:not(.no-scrollbar)::-webkit-scrollbar-thumb { background: var(--muted-foreground); border: 2px solid var(--secondary); border-radius: 999px; }
+
 @media print {
   body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
@@ -202,6 +242,7 @@
 
 /* Product B theme is scoped: Agency OS keeps every existing token and style. */
 .brand-scope {
+  /* Brand-specific blue accents, sidebar and charts; shared status tokens remain semantic. */
   --background: oklch(0.984 0.003 250);
   --foreground: oklch(0.24 0.014 260);
   --card: oklch(1 0 0);

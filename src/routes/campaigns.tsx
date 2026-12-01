@@ -50,7 +50,8 @@ function Campaigns() {
       </div>
       {compared.length > 0 && (
         <Panel className="mb-4" title={`Comparing ${compared.length} campaign${compared.length > 1 ? "s" : ""}`} action={<Button size="sm" variant="ghost" onClick={() => setCmp([])}><X className="size-3.5" />Clear</Button>} bodyClass="overflow-x-auto">
-          <table className="w-full text-sm"><thead><tr><td className="pb-2 text-xs text-muted-foreground">Metric</td>{compared.map((c) => <th key={c.id} className="pb-2 text-left text-xs font-medium">{c.name}</th>)}</tr></thead>
+          <p className="mb-2 text-xs text-muted-foreground">Scroll horizontally to compare all campaign metrics.</p>
+          <table className="w-full min-w-[30rem] text-sm"><thead><tr><td className="pb-2 text-xs text-muted-foreground">Metric</td>{compared.map((c) => <th key={c.id} className="pb-2 text-left text-xs font-medium">{c.name}</th>)}</tr></thead>
             <tbody>{([["Spend", (c) => inr(c.spend)], ["Impressions", (c) => compact(c.impressions)], ["CTR", (c) => pct(metrics(c).ctr)], ["Purchases", (c) => num(c.purchases)], ["CPA", (c) => inr(metrics(c).cpa)], ["ROAS", (c) => fmtRoas(metrics(c).roas)]] as [string, (c: (typeof compared)[number]) => string][]).map(([l, fn]) => (
               <tr key={l} className="border-t"><td className="py-1.5 text-xs text-muted-foreground">{l}</td>{compared.map((c) => <td key={c.id} className="py-1.5 tabular-nums">{fn(c)}</td>)}</tr>
             ))}</tbody></table>

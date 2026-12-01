@@ -117,10 +117,11 @@ export function BusinessOverview() {
         </div>
         <span className="text-xs text-muted-foreground">Last 30 days · {PERIOD.label}</span>
       </div>
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="dashboard-metric-grid mb-6 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {marketing || finance ? (
           <>
             <Metric
+              className="dashboard-metric"
               to={destinations.revenue}
               label="Attributed revenue"
               value={inr(t.revenue)}
@@ -129,6 +130,7 @@ export function BusinessOverview() {
               definition="Sample revenue attributed to marketing, not incremental revenue or company profit."
             />
             <Metric
+              className="dashboard-metric"
               to={destinations.spend}
               label="Total ad spend"
               value={inr(t.spend)}
@@ -141,6 +143,7 @@ export function BusinessOverview() {
         ) : (
           <>
             <Metric
+              className="dashboard-metric"
               label="Shared reports"
               details={<DataTable rows={w.reports.filter((r) => r.status === "Shared")} columns={[{ key: "title", label: "Report", value: (r) => r.title }, { key: "date", label: "Date", value: (r) => r.date }, { key: "description", label: "Summary", value: (r) => r.description }]} />}
               value={num(w.reports.filter((r) => r.status === "Shared").length)}
@@ -149,6 +152,7 @@ export function BusinessOverview() {
               definition="Reports explicitly shared with your brand."
             />
             <Metric
+              className="dashboard-metric"
               to="/brand/deliverables"
               label="Active deliverables"
               value={num(w.deliverables.filter((d) => d.status !== "Completed").length)}
@@ -159,6 +163,7 @@ export function BusinessOverview() {
           </>
         )}
         {(marketing || collaboration) && <Metric
+          className="dashboard-metric"
           to={marketing ? "/brand/marketing/performance" : "/brand/approvals"}
           label={marketing ? "ROAS" : "Pending approvals"}
           value={marketing ? fmtRoas(roas(t.revenue, t.spend)) : String(pending)}
@@ -171,6 +176,7 @@ export function BusinessOverview() {
           }
         />}
         {(finance || collaboration) && <Metric
+          className="dashboard-metric"
           to={finance ? "/brand/business/revenue" : "/brand/agencies"}
           label={finance ? "Marketing contribution" : "Connected agencies"}
           value={
@@ -187,7 +193,7 @@ export function BusinessOverview() {
           }
         />}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <Block
           title={marketing || finance ? "Revenue & advertising spend" : "Agency deliverables"}
           subtitle={
@@ -235,8 +241,8 @@ export function BusinessOverview() {
                 >
                   <span className="mt-1 size-2 shrink-0 rounded-full bg-warning" />
                   <div className="min-w-0">
-                    <p className="text-xs font-medium">{n.title}</p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">{n.description}</p>
+                    <p className="break-words text-sm font-medium">{n.title}</p>
+                    <p className="mt-1 break-words text-xs text-muted-foreground">{n.description}</p>
                   </div>
                   <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
                 </Link>
@@ -338,9 +344,9 @@ export function BusinessOverview() {
         >
           {finance ? (
             <>
-              <div className="mb-2 flex justify-between text-sm">
-                <span>{inr(t.spend)} spent</span>
-                <span className="text-muted-foreground">{inr(w.profile.budget)} budget</span>
+              <div className="mb-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
+                <span className="break-words">{inr(t.spend)} spent</span>
+                <span className="break-words text-muted-foreground">{inr(w.profile.budget)} budget</span>
               </div>
               <Bar value={w.profile.budget ? (t.spend / w.profile.budget) * 100 : 0} />
               <p className="mt-3 text-xs text-muted-foreground">
