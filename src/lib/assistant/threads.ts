@@ -25,13 +25,13 @@ export async function listMessages(threadId: string) {
   return data as MessageRow[];
 }
 export async function addMessage(threadId: string, role: "user" | "assistant", content: string, meta: Record<string, unknown> = {}) {
-  const { data, error } = await supabase.from("assistant_messages").insert({ thread_id: threadId, role, content, meta: meta as Json }).select("id,role,content,meta,created_at").single();
+  const { data, error } = await supabase.from("assistant_messages").insert({ thread_id: threadId, role, content, meta: meta as NonNullable<Json> }).select("id,role,content,meta,created_at").single();
   if (error) throw error;
   await supabase.from("assistant_threads").update({ updated_at: new Date().toISOString() }).eq("id", threadId);
   return data as MessageRow;
 }
 export async function updateMessageMeta(id: string, meta: Record<string, unknown>) {
-  const { error } = await supabase.from("assistant_messages").update({ meta: meta as Json }).eq("id", id);
+  const { error } = await supabase.from("assistant_messages").update({ meta: meta as NonNullable<Json> }).eq("id", id);
   if (error) throw error;
 }
 export async function renameThread(id: string, title: string) {
