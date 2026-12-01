@@ -22,7 +22,7 @@ export function demoAnswer(
     !financeAllowed &&
     /contribution|retainer|invoice|payment|expense|budget/.test(prompt.toLowerCase())
   )
-    return "Summary\nFinance access is required for this question.\n\nSupporting data\nFinance records are not included in your role preview.\n\nIdentified problem\nThe assistant cannot use restricted information.\n\nPossible explanation\nOnly Brand Owners and Finance Managers have finance access.\n\nRecommended action\nAsk your brand owner for the appropriate access.\n\nExpected measurement\nNo finance conclusion has been calculated.\n\nNext step\nContinue with a permitted marketing question.";
+    return "Summary\nFinance access is required for this question.\n\nSupporting data\nFinance records are not included in your role preview.\n\nIdentified problem\nThe assistant cannot use restricted information.\n\nPossible explanation\nOnly Brand Owners have finance access.\n\nRecommended action\nAsk your brand owner for the appropriate access.\n\nExpected measurement\nNo finance conclusion has been calculated.\n\nNext step\nContinue with a permitted marketing question.";
   if (attachment)
     return "Summary\nYour attachment is saved as demo metadata only.\n\nSupporting data\nThe file has not been analysed.\n\nIdentified problem\nLive creative and file analysis is not connected.\n\nPossible explanation\nImage or document content is unavailable to this demo assistant.\n\nRecommended action\nAsk your agency to review the creative or connect an authorised AI service.\n\nExpected measurement\nCompare approved creative variants using CTR, CPA and ROAS.\n\nNext step\nSave a review request; no action will execute automatically.";
   const t = totals(w.campaigns),

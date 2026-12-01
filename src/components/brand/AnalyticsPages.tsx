@@ -356,7 +356,7 @@ export function BusinessOverview() {
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Visible to Brand Owners and Finance Managers.
+              Visible to Brand Owners.
             </p>
           )}
         </Block>

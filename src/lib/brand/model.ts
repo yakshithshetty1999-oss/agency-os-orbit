@@ -1,22 +1,18 @@
-export const BRAND_ROLES = [
-  "Brand Owner",
-  "Brand Admin",
-  "Marketing Manager",
-  "Marketing Member",
-  "Finance Manager",
-] as const;
+export const BRAND_ROLES = ["Brand Owner", "Brand Manager"] as const;
 export type BrandRole = (typeof BRAND_ROLES)[number];
 export type Permission =
   "overview" | "marketing" | "collaboration" | "approve" | "finance" | "admin" | "ai";
 export const permissions: Record<BrandRole, readonly Permission[]> = {
   "Brand Owner": ["overview", "marketing", "collaboration", "approve", "finance", "admin", "ai"],
-  "Brand Admin": ["overview", "marketing", "collaboration", "approve", "admin", "ai"],
-  "Marketing Manager": ["overview", "marketing", "collaboration", "approve", "ai"],
-  "Marketing Member": ["overview", "collaboration"],
-  "Finance Manager": ["overview", "finance"],
+  // Billing/finance and team, integration, ownership and security settings stay with the Brand Owner.
+  "Brand Manager": ["overview", "marketing", "collaboration", "approve", "ai"],
 };
+/** Maps retired role names kept in saved data onto the two active roles. */
+export function normalizeBrandRole(role: unknown): BrandRole {
+  return role === "Brand Owner" ? "Brand Owner" : "Brand Manager";
+}
 export const can = (role: BrandRole, permission: Permission) =>
-  permissions[role].includes(permission);
+  (permissions[role] ?? permissions[normalizeBrandRole(role)]).includes(permission);
 export interface BrandProfile {
   name: string;
   website: string;

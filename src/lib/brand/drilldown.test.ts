@@ -6,11 +6,8 @@ import { brandRoutePermission } from "./nav";
 
 describe("Brand OS data drill-downs", () => {
   it("marketing viewers open marketing data rather than restricted finance pages", () => {
-    expect(overviewDestinations("Marketing Manager").revenue).toBe("/brand/marketing/performance");
-    expect(overviewDestinations("Marketing Manager").spend).toBe("/brand/marketing/performance");
-  });
-  it("finance viewers open revenue instead of restricted campaign pages", () => {
-    expect(overviewDestinations("Finance Manager").chart).toBe("/brand/business/revenue");
+    expect(overviewDestinations("Brand Manager").revenue).toBe("/brand/marketing/performance");
+    expect(overviewDestinations("Brand Manager").spend).toBe("/brand/marketing/performance");
   });
   it("every analytical dashboard destination is allowed for its viewer", () => {
     for (const role of BRAND_ROLES.filter((role) => can(role, "finance") || can(role, "marketing"))) {

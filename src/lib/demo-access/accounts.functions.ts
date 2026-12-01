@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { createClient } from '@supabase/supabase-js';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { DEMO_AGENCY_ID, DEMO_ROLES, demoEmail, isDemoSlug, type DemoSlug } from './model';
+import { DEMO_AGENCY_ID, DEMO_ROLES, demoEmail, isDemoSlug, isActiveDemoSlug, type DemoSlug } from './model';
 
 async function passwordFor(slug: DemoSlug) {
   const secret = process.env['AGENCY_DEMO_LOGIN_SECRET'];
@@ -32,7 +32,7 @@ export const provisionDemoIdentities = createServerFn({method:'POST'})
 // Deliberately public shared-demo entry point. No caller-supplied email, password, user id or role grants.
 export const signInDemo = createServerFn({method:'POST'})
   .inputValidator((input: {slug: unknown}) => {
-    if (!isDemoSlug(input.slug)) throw new Error('Choose a listed demo account.');
+    if (!isActiveDemoSlug(input.slug)) throw new Error('Choose a listed demo account.');
     return {slug:input.slug};
   })
   .handler(async ({data}) => {

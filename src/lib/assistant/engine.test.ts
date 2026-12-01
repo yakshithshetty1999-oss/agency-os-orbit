@@ -35,8 +35,8 @@ describe("assistant engine", () => {
     const docs: KnowledgeDoc[] = [{ id: "1", name: "Guidelines.md", category: "Brand guidelines", size: 1, text: "Our tone is bold and science-backed.", status: "Ready", uploadedAt: "" }];
     expect(retrieve(docs, "what tone should ads use")[0]?.source).toBe("Guidelines.md");
   });
-  it("finance details are excluded from a Marketing Manager's assistant context", () => {
-    expect(buildContext(w, "Marketing Manager", extras, "budget")).toContain("FINANCE: RESTRICTED");
+  it("finance details are excluded from a Brand Manager's assistant context", () => {
+    expect(buildContext(w, "Brand Manager", extras, "budget")).toContain("FINANCE: RESTRICTED");
     expect(buildContext(w, "Brand Owner", extras, "budget")).toContain("marketing contribution");
   });
 });

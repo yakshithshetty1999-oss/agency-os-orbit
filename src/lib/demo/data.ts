@@ -11,7 +11,8 @@ export interface Client {
 }
 export interface Employee { id: string; name: string; role: Role; email: string; clients: string[]; capacity: number; score: number; monthlyCost: number }
 export type Role = "Agency Owner" | "Admin" | "Marketing Manager" | "Performance Marketer" | "Creative Strategist" | "Account Manager" | "Finance Manager";
-export const ROLES: Role[] = ["Agency Owner", "Admin", "Marketing Manager", "Performance Marketer", "Creative Strategist", "Account Manager", "Finance Manager"];
+/** Admin is retired from active role options; existing records keep their value. */
+export const ROLES: Role[] = ["Agency Owner", "Marketing Manager", "Performance Marketer", "Creative Strategist", "Account Manager", "Finance Manager"];
 export type TaskStatus = "Not Started" | "In Progress" | "Review" | "Completed";
 export const TASK_STATUSES: TaskStatus[] = ["Not Started", "In Progress", "Review", "Completed"];
 export type Priority = "Low" | "Medium" | "High" | "Urgent";
