@@ -6,10 +6,29 @@ const tip = { contentStyle: { background: "var(--popover)", border: "1px solid v
 export type Series = { key: string; label: string; color?: string; type?: "bar" | "line" | "area" };
 const pal = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
-export function MultiChart({ data, x, series, height = 240, money, fmt }: { data: Record<string, unknown>[]; x: string; series: Series[]; height?: number; money?: boolean; fmt?: (v: number) => string }) {
+export function MultiChart({
+  data,
+  x,
+  series,
+  height = 240,
+  money,
+  fmt,
+  ariaSummary,
+}: {
+  data: Record<string, unknown>[];
+  x: string;
+  series: Series[];
+  height?: number;
+  money?: boolean;
+  fmt?: (v: number) => string;
+  ariaSummary?: string;
+}) {
   const f = fmt ?? ((v: number) => (money ? `₹${compact(v)}` : compact(v)));
+  const chartSummary =
+    ariaSummary ??
+    `${series.map((item) => item.label).join(" and ")} chart with ${data.length} data points indexed by ${x}.`;
   return (
-    <div style={{ height }} className="w-full min-w-0">
+    <figure aria-label={chartSummary} style={{ height }} className="w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
@@ -25,7 +44,7 @@ export function MultiChart({ data, x, series, height = 240, money, fmt }: { data
           })}
         </ComposedChart>
       </ResponsiveContainer>
-    </div>
+    </figure>
   );
 }
 export { AreaChart, LineChart, BarChart };

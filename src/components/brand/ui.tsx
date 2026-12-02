@@ -53,13 +53,13 @@ export function Heading({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
+    <div className="mb-6 flex min-w-0 flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="min-w-0">
         {eyebrow && <p className="mb-1 text-xs font-medium text-muted-foreground">{eyebrow}</p>}
-        <h1 className="ds-page-title font-semibold">{title}</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
+        <h1 className="ds-page-title break-words font-semibold">{title}</h1>
+        <p className="mt-1.5 max-w-2xl break-words text-sm text-muted-foreground">{description}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">{actions}</div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { getProfileInitials } from "@/lib/profileIdentity";
 
 export function DemoBadge({ className, label = "DEMO DATA" }: { className?: string; label?: string }) {
   return (
@@ -16,11 +17,11 @@ export function PageHeader({ title, description, actions, demo = true }: { title
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <h1 className="ds-page-title font-semibold tracking-tight">{title}</h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className="ds-page-title min-w-0 break-words font-semibold tracking-tight">{title}</h1>
           {demo && <DemoBadge />}
         </div>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1 max-w-2xl break-words text-sm text-muted-foreground">{description}</p>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -44,13 +45,13 @@ export function Panel({ title, description, action, children, className, bodyCla
   );
 }
 
-type KpiProps = { label: string; value: string; delta?: number; hint?: string; tag?: "Platform" | "Store" | "Calculated" | "Estimated"; invert?: boolean; to?: LinkProps["to"]; search?: LinkProps["search"]; className?: string };
+type KpiProps = { label: string; value: string; delta?: number; hint?: string; tag?: "Platform" | "Store" | "Calculated" | "Estimated"; invert?: boolean; to?: LinkProps["to"]; search?: LinkProps["search"]; className?: string; labelClassName?: string };
 
-export function Kpi({ label, value, delta, hint, tag, invert, to, search, className }: KpiProps) {
+export function Kpi({ label, value, delta, hint, tag, invert, to, search, className, labelClassName }: KpiProps) {
   const good = delta === undefined ? null : invert ? delta < 0 : delta >= 0;
   const content = <>
     <div className="flex items-center justify-between gap-2">
-      <p className="dashboard-kpi-label truncate text-[13px] font-medium text-muted-foreground">{label}</p>
+      <p className={cn("dashboard-kpi-label truncate text-[13px] font-medium text-muted-foreground", labelClassName)}>{label}</p>
       <span className="flex shrink-0 items-center gap-1">{tag && <MetricTag tag={tag} />}{to && <ChevronRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />}</span>
     </div>
     <p className="dashboard-kpi-value ds-kpi-value mt-2 font-semibold tracking-tight tabular-nums">{value}</p>
@@ -115,6 +116,14 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return (
     <span className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-secondary-foreground", className)}>
       {name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+    </span>
+  );
+}
+
+export function ProfileAvatar({ name, className }: { name: string; className?: string }) {
+  return (
+    <span className={cn("inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-[10px] font-semibold text-secondary-foreground", className)}>
+      {getProfileInitials(name)}
     </span>
   );
 }

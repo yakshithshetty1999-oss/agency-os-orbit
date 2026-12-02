@@ -54,12 +54,14 @@ interface SheetContentProps
     React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
     VariantProps<typeof sheetVariants> {
   safeArea?: boolean;
+  stickyClose?: boolean;
+  stickyCloseOffset?: number;
 }
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "right", safeArea = true, className, children, style, ...props }, ref) => (
+>(({ side = "right", safeArea = true, stickyClose = false, stickyCloseOffset = 0, className, children, style, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
     <SheetPrimitive.Content
@@ -75,9 +77,11 @@ const SheetContent = React.forwardRef<
     >
       <SheetPrimitive.Close
         className={cn(
-          "absolute right-4 top-4 z-20 flex size-11 items-center justify-center rounded-sm opacity-70 ring-offset-background cursor-pointer transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary",
+          stickyClose
+            ? "sticky top-0 z-20 ml-auto -mb-11 mr-4 flex size-11 items-center justify-center rounded-full border bg-background shadow-sm opacity-90 ring-offset-background cursor-pointer transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary"
+            : "absolute right-4 top-4 z-20 flex size-11 items-center justify-center rounded-sm opacity-70 ring-offset-background cursor-pointer transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary",
         )}
-        style={safeArea ? {
+        style={stickyClose ? { top: 0, transform: `translateY(${stickyCloseOffset}px)` } : safeArea ? {
           top: "calc(env(safe-area-inset-top, 0px) + 1rem)",
           right: "calc(env(safe-area-inset-right, 0px) + 1rem)",
         } : undefined}

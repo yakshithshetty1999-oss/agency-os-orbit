@@ -117,7 +117,7 @@ export function BusinessOverview() {
         </div>
         <span className="text-xs text-muted-foreground">Last 30 days · {PERIOD.label}</span>
       </div>
-      <div className="dashboard-metric-grid mb-6 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="dashboard-metric-grid mb-6 grid min-w-0 grid-cols-1 gap-3 min-[26.5rem]:grid-cols-2 xl:grid-cols-4">
         {marketing || finance ? (
           <>
             <Metric

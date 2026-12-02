@@ -70,3 +70,88 @@ use the editor.
 - Demo sign-in uses real Cloud password authentication with server-derived credentials; only the environment provisioner may create identities, and SQL seeds the workspace.
 - `DemoAccessProvider` swaps the existing demo store into per-account storage with writes suspended during identity changes, preserving the original workspace; role routes share tested rules in `demo-access/model.ts`.
 - Shared demo accounts cannot call paid AI, voice or document-processing functions; `requireNonDemoAccount` checks the protected registration before any paid request.
+
+## Permanent development workflow and QA handoff
+
+For each user-approved development phase:
+
+1. Read the relevant project context and phase requirements.
+2. Inspect the relevant existing code before editing.
+3. Identify dependencies and architectural risks.
+4. Implement only the approved scope and preserve existing functionality and completed work.
+5. Run appropriate targeted tests, the existing test suite, and a production build when relevant.
+6. Review the Git diff, whitespace, status, and unexpected file changes.
+7. Produce a complete implementation and QA report. Report failures accurately; never claim an unrun check passed.
+8. Save reports, logs, and available screenshots to the external QA handoff directory described below.
+9. Stop after reporting the result and wait for human review before beginning another phase.
+
+### External QA handoff directory
+
+Use `C:\Users\yaaks\Downloads\CRM-OS\qa-handoff` with these folders:
+
+- `templates` — reusable report templates.
+- `active` — current phase reports and artifacts.
+- `completed` — reviewed and approved phase artifacts.
+
+Use the existing report template at `C:\Users\yaaks\Downloads\CRM-OS\qa-handoff\templates\QA-REPORT-TEMPLATE.md`. For each phase, create a dedicated folder under `active` while work is in progress. Generate `implementation-report.md`, `test-results.txt`, `build-results.txt`, `git-diff-summary.txt`, and a `screenshots` folder when screenshots can actually be captured. Fill every applicable template section; label unavailable checks `NOT TESTED` rather than `PASS`.
+
+Do not move a phase to `completed` or call it approved until the user has reviewed and approved it. If the stated handoff directory or template is unavailable, report that limitation rather than fabricating artifacts or silently substituting a location.
+
+### Required QA report contents
+
+Report exact files changed; implemented and incomplete features; business logic preserved or changed; targeted and full test results; production build results; lint results when relevant; Git branch, status, and diff summary; new and pre-existing failures separately; architectural dependencies and risks; and available desktop, tablet, and mobile screenshots. Do not fabricate screenshots, test results, or physical-device verification.
+
+### Responsive and iOS review
+
+For relevant UI changes, review desktop, tablet, and mobile layouts, including 320px, 375px, 417px, and larger widths where applicable. Check top status bar, Dynamic Island/notch, bottom home indicator, left/right safe-area insets, portrait and landscape layouts, sticky headers, drawers, dialogs, sheets, floating controls, and independent scrolling. Preserve existing `env(safe-area-inset-*)` handling and `viewport-fit=cover`. Browser emulation is not physical iPhone QA. Do not change Capacitor native configuration without explicit user approval.
+
+### Project protection rules
+
+- Never read, inspect, modify, stage, or delete `response.html`.
+- Never commit, push, merge, publish, or deploy without explicit user approval.
+- Never make the private repository or application public.
+- Do not install packages unless explicitly approved.
+- Do not modify authentication, Supabase, RLS, permissions, or integrations unless the approved task requires it.
+- Do not invent data, metrics, or business rules.
+- Do not change unrelated files or run repository-wide formatting without approval.
+- Preserve existing uncommitted user work.
+- Use `npm.cmd` in PowerShell where necessary.
+
+At the end of each phase, generate the QA report from the existing template, save available logs and screenshots to the handoff folder, summarize the result in the Codex conversation, and state exactly one status: `PASS`, `FIX REQUIRED`, or `BLOCKED`. Wait for the user's review and approval before proceeding to another phase.
+
+## Automated QA Handoff Workflow
+
+After each approved implementation phase:
+
+1. Finish only the approved implementation scope.
+2. Review the source changes and Git diff.
+3. Run the complete QA workflow in PowerShell:
+   `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\yaaks\Downloads\CRM-OS\qa-handoff\scripts\complete-qa.ps1" -Phase "PHASE-NAME"`
+4. Check that the QA logs and report folder were generated.
+5. Complete `implementation-report.md` using the external QA template.
+6. Include exact files changed, implementation details, test results, build results, Git status, risks, and incomplete work.
+7. Save actual screenshots when browser screenshot capture is available. Never invent screenshots.
+8. Mark physical iPhone QA as `NOT TESTED` unless it was physically performed.
+9. Summarize the handoff folder path and results in the Codex response.
+10. Stop for user and ChatGPT review before starting another phase.
+
+### Automation location
+
+Use `C:\Users\yaaks\Downloads\CRM-OS\qa-handoff` for generated reports and logs. Available scripts:
+
+- `scripts\start-crm.ps1`
+- `scripts\run-qa.ps1`
+- `scripts\prepare-handoff.ps1`
+- `scripts\complete-qa.ps1`
+
+### Automation safety
+
+- Never automatically commit, push, merge, or deploy.
+- Never stage files.
+- Never inspect, read, modify, or delete `response.html`.
+- Preserve existing user changes and previous phase work.
+- Do not run repository-wide formatting.
+- Do not install packages or change application configuration.
+- Use the external QA directory only for generated reports and logs.
+- Do not report `PASS` if tests or the build fail.
+- Separate existing failures from newly introduced failures.
