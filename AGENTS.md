@@ -70,3 +70,7 @@ use the editor.
 - Demo sign-in uses real Cloud password authentication with server-derived credentials; only the environment provisioner may create identities, and SQL seeds the workspace.
 - `DemoAccessProvider` swaps the existing demo store into per-account storage with writes suspended during identity changes, preserving the original workspace; role routes share tested rules in `demo-access/model.ts`.
 - Shared demo accounts cannot call paid AI, voice or document-processing functions; `requireNonDemoAccount` checks the protected registration before any paid request.
+
+## Workspace roles (CRM OS Part 1)
+- Brand OS has exactly two roles (Brand Owner, Brand Manager); retired names in saved data map to Brand Manager via `normalizeBrandRole`, never Owner, so stale data cannot escalate.
+- Agency Admin and SEO Specialist are retired from active options; their demo accounts and history are kept but `signInDemo` rejects them (`isActiveDemoSlug`). Communication Hub and the AI Assistant are member-shared pages; Agency Owner opens every Agency OS page.

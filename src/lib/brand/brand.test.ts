@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { seedWorkspace, plans } from "./data";
 import { totals, dailySeries, forecast, brandFinance, filteredCampaigns } from "./analytics";
 import { metrics, fmtRoas, marketingContribution } from "../format";
-import { can, agencyCanAccess, BRAND_ROLES } from "./model";
+import { can, agencyCanAccess, BRAND_ROLES, normalizeBrandRole } from "./model";
 import { approvalDecision, useBrandStore } from "./store";
 import { demoAnswer } from "./assistant";
 import { scopeWorkspace } from "./model";
