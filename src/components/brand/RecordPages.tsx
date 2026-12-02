@@ -148,7 +148,7 @@ export function RecordPage({ collection }: { collection: Collection }) {
         ? can(b.role, "finance")
         : collection === "approvals"
           ? canApprove
-          : can(b.role, "admin") || b.role === "Marketing Manager";
+          : can(b.role, "admin") || b.role === "Brand Manager";
   const finance = ["invoices", "expenses", "payments"].includes(collection);
   const t = totals(w.campaigns);
   const change = (patch: Partial<RecordItem>, event: string) => {

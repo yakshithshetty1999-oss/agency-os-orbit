@@ -47,7 +47,7 @@ describe("search bar actions", () => {
 });
 describe("direct URL access", () => {
   it("Brand Manager cannot open subscription by URL", () => expect(can("Brand Manager", brandRoutePermission("/brand/settings/subscription")!)).toBe(false));
-  it("Marketing Member cannot open payments by URL", () => expect(can("Marketing Member", brandRoutePermission("/brand/business/payments")!)).toBe(false));
-  it("Marketing Member cannot open team settings by URL", () => expect(can("Marketing Member", brandRoutePermission("/brand/settings/team")!)).toBe(false));
+  it("Brand Manager cannot open payments by URL", () => expect(can("Brand Manager", brandRoutePermission("/brand/business/payments")!)).toBe(false));
+  it("Brand Manager cannot open team settings by URL", () => expect(can("Brand Manager", brandRoutePermission("/brand/settings/team")!)).toBe(false));
   it("AI chat threads need AI access", () => expect(brandRoutePermission("/brand/ai-assistant/chat/abc")).toBe("ai"));
 });
