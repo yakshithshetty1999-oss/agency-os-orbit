@@ -8,12 +8,11 @@ import {
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
-  CircleHelp,
   Hexagon,
   Home,
+  LogIn,
   Menu,
   Search,
-  ArrowLeftRight,
   LogOut,
   RotateCcw,
   Plus,
@@ -31,7 +30,7 @@ import {
   CommandGroup,
 } from "@/components/ui/command";
 import { ThemeToggle } from "@/components/app/theme";
-import { Avatar, DemoBadge } from "@/components/app/ui-bits";
+import { Avatar } from "@/components/app/ui-bits";
 import { brandNavigation, brandRoutePermission, brandSearchActions } from "@/lib/brand/nav";
 import { can } from "@/lib/brand/model";
 import { useBrandStore } from "@/lib/brand/store";
@@ -49,7 +48,6 @@ function BrandShellContent({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false),
     [mobile, setMobile] = useState(false),
     [search, setSearch] = useState(false),
-    [help, setHelp] = useState(false),
     [reset, setReset] = useState(false);
   const auth = [
     "/brand/login",
@@ -226,113 +224,52 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           {sidebar(false)}
         </SheetContent>
       </Sheet>
-      <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-1 border-b bg-card px-3 sm:gap-2 sm:px-6">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            aria-label="Open Brand OS navigation"
-            onClick={() => setMobile(true)}
-          >
-            <Menu />
-          </Button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur md:px-6">
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobile(true)} aria-label="Open Brand OS navigation"><Menu className="size-4" /></Button>
           <Button variant="ghost" size="sm" className="h-8 shrink-0 gap-1.5 px-2" aria-label="Home" title="Home" asChild>
             <Link to="/brand/dashboard"><Home className="size-4" /><span className="hidden sm:inline">Home</span></Link>
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="ml-auto w-auto justify-start gap-2 text-muted-foreground xl:w-52"
-            onClick={() => setSearch(true)}
-          >
-            <Search />
-            <span className="hidden xl:inline">Search workspace…</span>
-            <span className="sr-only xl:not-sr-only xl:ml-auto xl:text-[10px]">⌘K</span>
-          </Button>
+          <button onClick={() => setSearch(true)} className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border bg-card px-2.5 text-sm text-muted-foreground hover:bg-secondary md:max-w-sm">
+            <Search className="size-3.5 shrink-0" /><span className="truncate">Search pages & workspace…</span><kbd className="ml-auto hidden font-mono text-[10px] sm:inline">⌘K</kbd>
+          </button>
           <OsSwitcher />
-          {can(b.role, "ai") && !path.startsWith("/brand/ai-assistant/chat") && (
-            <Button variant="default" size="icon" className="size-8 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
-              <Link to="/brand/ai-assistant/chat"><Bot className="size-4" /></Link>
+          <div className="ml-auto flex items-center gap-1.5">
+            {can(b.role, "ai") && !path.startsWith("/brand/ai-assistant/chat") && (
+              <Button variant="default" size="icon" className="size-8 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
+                <Link to="/brand/ai-assistant/chat"><Bot className="size-4" /></Link>
+              </Button>
+            )}
+            <Button variant="ghost" size="icon" className="relative size-8" aria-label="Brand notifications" asChild>
+              <Link to="/brand/notifications">
+                <Bell className="size-4" />
+                {b.workspace.notifications.some((n) => !n.read) && (
+                  <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[9px] font-semibold text-destructive-foreground">
+                    {b.workspace.notifications.filter((n) => !n.read).length}
+                  </span>
+                )}
+              </Link>
             </Button>
-          )}
-          <ThemeToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            aria-label="Brand notifications"
-            asChild
-          >
-            <Link to="/brand/notifications">
-              <Bell />
-              {b.workspace.notifications.some((n) => !n.read) && (
-                <span className="absolute mt-[-16px] ml-4 size-1.5 rounded-full bg-primary" />
-              )}
-            </Link>
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8"
-            aria-label="Brand OS help"
-            onClick={() => setHelp(true)}
-          >
-            <CircleHelp />
-          </Button>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Account menu">
-                <Avatar name={account.profile?.display_name || b.workspace.profile.contact} />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="brand-scope w-60 p-2">
-              <Button variant="ghost" className="w-full justify-start" asChild>
-                <Link to="/brand/settings/profile">Profile & settings</Link>
-              </Button>
-              <Button variant="ghost" className="w-full justify-start" asChild>
-                <Link to="/">
-                  <ArrowLeftRight />
-                  Agency OS
-                </Link>
-              </Button>
-              {account.user ? (
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start"
-                  onClick={async () => {
-                    await supabase.auth.signOut();
-                    await account.refresh();
-                    void navigate({ to: "/brand/login" });
-                  }}
-                >
-                  <LogOut />
-                  Sign out
-                </Button>
-              ) : (
-                <Button variant="ghost" className="w-full justify-start" asChild>
-                  <Link to="/brand/login">Sign in</Link>
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                className="w-full justify-start"
-                onClick={() => setReset(true)}
-              >
-                <RotateCcw />
-                Reset Brand OS demo
-              </Button>
-            </PopoverContent>
-          </Popover>
-        </header>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-2 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <DemoBadge />
-            <span className="text-[10px] text-muted-foreground">
-              Marketing data & workspace actions are samples · no live sync
-            </span>
+            <ThemeToggle />
+            {account.user ? (
+              <Button variant="ghost" size="icon" className="size-8" aria-label="Sign out" title="Sign out" onClick={async () => {
+                await supabase.auth.signOut();
+                await account.refresh();
+                void navigate({ to: "/brand/login" });
+              }}><LogOut className="size-4" /></Button>
+            ) : (
+              <Button variant="ghost" size="icon" className="size-8" aria-label="Brand sign in" title="Brand sign in" asChild><Link to="/brand/login"><LogIn className="size-4" /></Link></Button>
+            )}
+            <Button variant="ghost" size="icon" className="size-8" aria-label="Reset demo data" title="Reset demo data" onClick={() => setReset(true)}><RotateCcw className="size-4" /></Button>
+            <div className="hidden items-center gap-2 pl-1 md:flex">
+              <Avatar name={account.profile?.display_name || b.workspace.profile.contact} />
+              <div className="leading-tight">
+                <p className="text-xs font-medium">{account.profile?.display_name || b.workspace.profile.contact}</p>
+                <p className="text-[10px] text-muted-foreground">{b.role} · {b.workspace.profile.name}</p>
+              </div>
+            </div>
           </div>
-        </div>
+        </header>
         <BrandActivityTracker workspaceId={b.activeId} actor={account.profile?.display_name || b.workspace.profile.contact} role={b.role} />
         <main className={cn("mx-auto px-4 py-6 sm:px-6 lg:px-8", !path.startsWith("/brand/ai-assistant/chat") && "max-w-[1600px]")} key={b.activeId}>
           {(() => { const need = brandRoutePermission(path); return need && !can(b.role, need) ? (
@@ -384,20 +321,6 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           ))}
         </CommandList>
       </CommandDialog>
-      <Modal
-        open={help}
-        onOpenChange={setHelp}
-        title="Brand OS workspace"
-        description="Account identity and personal profiles are saved in Lovable Cloud."
-      >
-        <p className="text-sm">
-          Marketing metrics, agency collaboration, team roles and billing are demo previews saved in
-          this browser. External accounts are not connected. Agency OS remains a separate workspace.
-        </p>
-        <Button variant="outline" asChild>
-          <Link to="/brand/settings/integrations">Connection settings</Link>
-        </Button>
-      </Modal>
       <Modal
         open={reset}
         onOpenChange={setReset}
