@@ -40,7 +40,7 @@
 - [x] Verify Brand OS interactions on desktop and mobile
 
 # Roadmap — Current fixes
-- [ ] Match the Brand OS header layout and controls to Agency OS and verify both products
+- [x] Match the Brand OS header layout and controls to Agency OS and verify both products
 - [x] Remove red from Agency OS page headers only
 - [x] Restore visible labelled demo entries in Agency OS All Logs and verify the page
 - [x] Remove the Workspace Brand OS header text and verify the product switcher remains
