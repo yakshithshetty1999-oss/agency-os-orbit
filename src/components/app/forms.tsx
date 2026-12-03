@@ -2,6 +2,8 @@ import { cloneElement, isValidElement, useId, useState, type ReactElement, type 
 import { toast } from "sonner";
 import { useDemo, uid } from "@/lib/demo/store";
 import { TASK_STATUSES, type Client, type Task, type Priority, type ClientStatus } from "@/lib/demo/data";
+
+type Contact = Client["contacts"][number];
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { TODAY } from "@/lib/demo/data";
 import { cn } from "@/lib/utils";
+import { Plus, Trash2 } from "lucide-react";
 
 export function Field({ label, error, children, htmlFor }: { label: string; error?: string | undefined; children: ReactNode; htmlFor?: string | undefined }) {
   const generatedId = useId();
@@ -46,10 +49,32 @@ export function Pick({ value, onChange, options, placeholder, id, "aria-describe
 }
 
 const SERVICES = ["Meta Ads", "Google Ads", "Creative", "CRO", "Email", "Reporting", "Audit"];
+
 export function ClientDialog({ open, onOpenChange, client }: { open: boolean; onOpenChange: (o: boolean) => void; client?: Client }) {
   const { update, employees } = useDemo();
-  const blank = { name: "", industry: "", status: "Onboarding" as ClientStatus, manager: "Arjun Rao", services: ["Meta Ads"], retainer: "50000", adBudget: "150000", website: "", city: "", contractEnd: "2027-11-30", contact: "", email: "" };
-  const init = client ? { ...blank, ...client, retainer: String(client.retainer), adBudget: String(client.adBudget), contact: client.contacts[0]?.name ?? "", email: client.contacts[0]?.email ?? "" } : blank;
+  const blank = {
+    name: "",
+    industry: "",
+    status: "Onboarding" as ClientStatus,
+    manager: "Arjun Rao",
+    services: ["Meta Ads"],
+    retainer: "50000",
+    adBudget: "150000",
+    website: "",
+    city: "",
+    contractEnd: "2027-11-30",
+    contacts: [{ name: "", role: "Primary contact", email: "", phone: "" }] as Contact[]
+  };
+
+  const init = client
+    ? {
+        ...client,
+        retainer: String(client.retainer),
+        adBudget: String(client.adBudget),
+        contacts: client.contacts?.length ? client.contacts.map(c => ({ ...c })) : [{ name: "", role: "Primary contact", email: "", phone: "" }]
+      }
+    : blank;
+
   const [f, setF] = useState(init);
   const [err, setErr] = useState<Record<string, string>>({});
   const [last, setLast] = useState<string | undefined>(undefined);
@@ -62,25 +87,75 @@ export function ClientDialog({ open, onOpenChange, client }: { open: boolean; on
     if (!f.industry.trim()) e["industry"] = "Enter an industry";
     if (!(+f.retainer > 0)) e["retainer"] = "Retainer must be greater than ₹0";
     if (!(+f.adBudget >= 0) || f.adBudget === "") e["adBudget"] = "Enter a valid ad budget";
-    if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) e["email"] = "Enter a valid email";
     if (!f.services.length) e["services"] = "Pick at least one service";
+
+    // Validate contacts
+    f.contacts.forEach((contact, idx) => {
+      if (contact.email && !/^\S+@\S+\.\S+$/.test(contact.email)) {
+        e[`contact_email_${idx}`] = "Enter a valid email";
+      }
+    });
+
     setErr(e);
     if (Object.keys(e).length) return;
+
+    const cleanedContacts = f.contacts.filter(c => c.name.trim() || c.email.trim() || c.phone.trim());
+
     if (client) {
-      update("clients", (l) => l.map((c) => c.id === client.id ? { ...c, name: f.name, industry: f.industry, status: f.status, manager: f.manager, services: f.services, retainer: +f.retainer, adBudget: +f.adBudget, website: f.website, city: f.city, contractEnd: f.contractEnd } : c));
+      update("clients", (l) => l.map((c) => c.id === client.id ? {
+        ...c,
+        name: f.name,
+        industry: f.industry,
+        status: f.status,
+        manager: f.manager,
+        services: f.services,
+        retainer: +f.retainer,
+        adBudget: +f.adBudget,
+        website: f.website,
+        city: f.city,
+        contractEnd: f.contractEnd,
+        contacts: cleanedContacts.length ? cleanedContacts : c.contacts
+      } : c));
       toast.success(`${f.name} updated`);
     } else {
-      const c: Client = { id: f.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + uid(""), name: f.name, industry: f.industry, status: f.status, manager: f.manager, services: f.services, retainer: +f.retainer, adBudget: +f.adBudget, spend: 0, revenue: 0, purchases: 0, impressions: 0, clicks: 0, contractStart: TODAY, contractEnd: f.contractEnd, website: f.website, city: f.city, color: `oklch(0.55 0.11 ${Math.floor(Math.random() * 360)})`, contacts: f.contact ? [{ name: f.contact, role: "Primary contact", email: f.email, phone: "" }] : [], costs: { employee: Math.round(+f.retainer * 0.45), software: 4000, other: 2000 }, notes: [] };
+      const c: Client = {
+        id: f.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + uid(""),
+        name: f.name,
+        industry: f.industry,
+        status: f.status,
+        manager: f.manager,
+        services: f.services,
+        retainer: +f.retainer,
+        adBudget: +f.adBudget,
+        spend: 0,
+        revenue: 0,
+        purchases: 0,
+        impressions: 0,
+        clicks: 0,
+        contractStart: TODAY,
+        contractEnd: f.contractEnd,
+        website: f.website,
+        city: f.city,
+        color: `oklch(0.55 0.11 ${Math.floor(Math.random() * 360)})`,
+        contacts: cleanedContacts,
+        costs: { employee: Math.round(+f.retainer * 0.45), software: 4000, other: 2000 },
+        notes: []
+      };
       update("clients", (l) => [c, ...l]);
       toast.success(`${f.name} added to your clients`);
     }
     onOpenChange(false);
   };
+
   const s = (k: keyof typeof f) => (ev: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: ev.target.value });
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader><DialogTitle>{client ? "Edit client" : "Add new client"}</DialogTitle><DialogDescription>Brand details, commercial terms and account ownership.</DialogDescription></DialogHeader>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{client ? "Edit client" : "Add new client"}</DialogTitle>
+          <DialogDescription>Brand details, commercial terms, account ownership and contacts.</DialogDescription>
+        </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Brand name" error={err["name"]} htmlFor="cn"><Input id="cn" value={f.name} onChange={s("name")} placeholder="e.g. Kaveri Naturals" /></Field>
           <Field label="Industry" error={err["industry"]} htmlFor="ci"><Input id="ci" value={f.industry} onChange={s("industry")} placeholder="Skincare" /></Field>
@@ -90,16 +165,93 @@ export function ClientDialog({ open, onOpenChange, client }: { open: boolean; on
           <Field label="Monthly ad budget (₹)" error={err["adBudget"]} htmlFor="cb"><Input id="cb" type="number" value={f.adBudget} onChange={s("adBudget")} /></Field>
           <Field label="Website" htmlFor="cw"><Input id="cw" value={f.website} onChange={s("website")} placeholder="brand.in" /></Field>
           <Field label="City" htmlFor="cc"><Input id="cc" value={f.city} onChange={s("city")} placeholder="Mumbai" /></Field>
-          {!client && <Field label="Primary contact" htmlFor="cp"><Input id="cp" value={f.contact} onChange={s("contact")} /></Field>}
-          {!client && <Field label="Contact email" error={err["email"]} htmlFor="ce"><Input id="ce" value={f.email} onChange={s("email")} /></Field>}
           <Field label="Contract end" htmlFor="cd"><Input id="cd" type="date" value={f.contractEnd} onChange={s("contractEnd")} /></Field>
-          <div className="sm:col-span-2"><Field label="Services" error={err["services"]}>
+
+          <div className="sm:col-span-2 space-y-3 pt-2 border-t">
+            <div className="flex items-center justify-between">
+              <Label className="font-medium">Client Contacts</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setF({ ...f, contacts: [...f.contacts, { name: "", role: "Contact", email: "", phone: "" }] })}
+              >
+                <Plus className="size-3.5 mr-1" /> Add contact
+              </Button>
+            </div>
+
+            <div className="space-y-3">
+              {f.contacts.map((contact, idx) => (
+                <div key={idx} className="grid gap-3 p-3 rounded-lg border bg-card sm:grid-cols-12 items-start relative">
+                  <div className="sm:col-span-4 space-y-1">
+                    <Label className="text-[11px] text-muted-foreground">Name</Label>
+                    <Input
+                      value={contact.name}
+                      onChange={(e) => {
+                        const contacts = [...f.contacts];
+                        contacts[idx] = { ...contacts[idx], name: e.target.value };
+                        setF({ ...f, contacts });
+                      }}
+                      placeholder="Contact name"
+                    />
+                  </div>
+                  <div className="sm:col-span-3 space-y-1">
+                    <Label className="text-[11px] text-muted-foreground">Role</Label>
+                    <Input
+                      value={contact.role}
+                      onChange={(e) => {
+                        const contacts = [...f.contacts];
+                        contacts[idx] = { ...contacts[idx], role: e.target.value };
+                        setF({ ...f, contacts });
+                      }}
+                      placeholder="Primary contact"
+                    />
+                  </div>
+                  <div className="sm:col-span-4 space-y-1">
+                    <Label className="text-[11px] text-muted-foreground">Email</Label>
+                    <Input
+                      value={contact.email}
+                      onChange={(e) => {
+                        const contacts = [...f.contacts];
+                        contacts[idx] = { ...contacts[idx], email: e.target.value };
+                        setF({ ...f, contacts });
+                      }}
+                      placeholder="name@brand.in"
+                    />
+                    {err[`contact_email_${idx}`] && <p className="text-[10px] text-destructive">{err[`contact_email_${idx}`]}</p>}
+                  </div>
+                  <div className="sm:col-span-1 flex items-end justify-center pt-5">
+                    {f.contacts.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-8 text-muted-foreground hover:text-destructive"
+                        onClick={() => {
+                          const contacts = f.contacts.filter((_, i) => i !== idx);
+                          setF({ ...f, contacts });
+                        }}
+                        aria-label="Remove contact"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="sm:col-span-2 pt-2"><Field label="Services" error={err["services"]}>
             <div className="flex flex-wrap gap-3">{SERVICES.map((sv) => (
-              <label key={sv} className="flex items-center gap-1.5 text-sm"><Checkbox checked={f.services.includes(sv)} onCheckedChange={(c) => setF({ ...f, services: c ? [...f.services, sv] : f.services.filter((x) => x !== sv) })} />{sv}</label>
+              <label key={sv} className="flex items-center gap-1.5 text-sm cursor-pointer"><Checkbox checked={f.services.includes(sv)} onCheckedChange={(c) => setF({ ...f, services: c ? [...f.services, sv] : f.services.filter((x) => x !== sv) })} />{sv}</label>
             ))}</div>
           </Field></div>
         </div>
-        <DialogFooter><Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit}>{client ? "Save changes" : "Add client"}</Button></DialogFooter>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button onClick={submit}>{client ? "Save changes" : "Add client"}</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
