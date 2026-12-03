@@ -19,8 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useDemoAccess } from "@/components/demo-access/DemoAccess";
 import { demoHome, demoPageAllowed } from "@/lib/demo-access/model";
 import { useSessionUser } from "@/components/agency-assistant/useAgencyAI";
-import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useCrmAuth } from "@/components/auth/CrmAuth";
 
 function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => void }) {
   const path = useRouterState({ select: (r) => r.location.pathname });
@@ -64,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { slug } = useDemoAccess();
   const { user } = useSessionUser();
-  const queryClient = useQueryClient();
+  const { signOut } = useCrmAuth();
   const groups = (brand ? brandNav : agencyNav).map(g => ({...g,items:g.items.filter(i=>!slug || demoPageAllowed(i.to,slug))})).filter(g=>g.items.length);
   const { alerts, clients, brandClientId, update, reset } = useDemo();
   const unread = alerts.filter((a) => !a.read).length;
@@ -129,7 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Popover>
             )}
             <ThemeToggle />
-            {user ? <Button variant="ghost" size="icon" className="size-8" aria-label="Sign out" title="Sign out" onClick={async()=>{await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();void navigate({to:'/agency-login',replace:true});}}><LogOut className="size-4"/></Button> : <Button variant="ghost" size="icon" className="size-8" aria-label="Agency sign in" title="Agency sign in" asChild><Link to="/agency-login"><LogIn className="size-4"/></Link></Button>}
+            {user ? <Button variant="ghost" size="icon" className="size-8" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut className="size-4"/></Button> : <Button variant="ghost" size="icon" className="size-8" aria-label="Agency sign in" title="Agency sign in" asChild><Link to="/login"><LogIn className="size-4"/></Link></Button>}
             <Button variant="ghost" size="icon" className="size-8" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
             <div className="hidden items-center gap-2 pl-1 md:flex">
               <Avatar name={slug ? `Demo ${slug}` : brand ? (brandClient?.contacts[0]?.name ?? "Brand User") : "Yakshith Shetty"} />

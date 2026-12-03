@@ -36,13 +36,14 @@ import { can } from "@/lib/brand/model";
 import { useBrandStore } from "@/lib/brand/store";
 import { useBrand } from "./useBrand";
 import { BrandActivityTracker } from "./BrandActivityTracker";
-import { useBrandAccount, BrandAccountProvider } from "./account";
+import { useBrandAccount } from "./account";
 import { Modal } from "./ui";
-import { supabase } from "@/integrations/supabase/client";
+import { useCrmAuth } from "@/components/auth/CrmAuth";
 import { cn } from "@/lib/utils";
 function BrandShellContent({ children }: { children: ReactNode }) {
   const b = useBrand(),
     account = useBrandAccount(),
+    crmAuth = useCrmAuth(),
     navigate = useNavigate(),
     path = useRouterState({ select: (r) => r.location.pathname });
   const [collapsed, setCollapsed] = useState(false),
@@ -252,11 +253,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             </Button>
             <ThemeToggle />
             {account.user ? (
-              <Button variant="ghost" size="icon" className="size-8" aria-label="Sign out" title="Sign out" onClick={async () => {
-                await supabase.auth.signOut();
-                await account.refresh();
-                void navigate({ to: "/brand/login" });
-              }}><LogOut className="size-4" /></Button>
+              <Button variant="ghost" size="icon" className="size-8" aria-label="Sign out" title="Sign out" onClick={() => void crmAuth.signOut()}><LogOut className="size-4" /></Button>
             ) : (
               <Button variant="ghost" size="icon" className="size-8" aria-label="Brand sign in" title="Brand sign in" asChild><Link to="/brand/login"><LogIn className="size-4" /></Link></Button>
             )}
@@ -343,9 +340,5 @@ function BrandShellContent({ children }: { children: ReactNode }) {
   );
 }
 export function BrandShell({ children }: { children: ReactNode }) {
-  return (
-    <BrandAccountProvider>
-      <BrandShellContent>{children}</BrandShellContent>
-    </BrandAccountProvider>
-  );
+  return <BrandShellContent>{children}</BrandShellContent>;
 }
