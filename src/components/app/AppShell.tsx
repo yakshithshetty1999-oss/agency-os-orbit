@@ -20,8 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useDemoAccess } from "@/components/demo-access/DemoAccess";
 import { demoHome, demoPageAllowed } from "@/lib/demo-access/model";
 import { useSessionUser } from "@/components/agency-assistant/useAgencyAI";
-import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useCrmAuth } from "@/components/auth/CrmAuth";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -75,7 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { slug } = useDemoAccess();
   const { user } = useSessionUser();
-  const queryClient = useQueryClient();
+  const { signOut } = useCrmAuth();
   const groups = (brand ? brandNav : agencyNav).map(g => ({...g,items:g.items.filter(i=>!slug || demoPageAllowed(i.to,slug))})).filter(g=>g.items.length);
   const { alerts, clients, employees, brandClientId, update, reset } = useDemo();
   const unread = alerts.filter((a) => !a.read).length;
@@ -150,8 +149,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Popover>
             )}
             <ThemeToggle />
-            {user ? <Button variant="ghost" size="icon" className="size-9" aria-label="Sign out" title="Sign out" onClick={async()=>{await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();void navigate({to:'/agency-login',replace:true});}}><LogOut className="size-4"/></Button> : <Button variant="ghost" size="icon" className="size-9" aria-label="Agency sign in" title="Agency sign in" asChild><Link to="/agency-login"><LogIn className="size-4"/></Link></Button>}
-            <Button variant="ghost" size="icon" className="size-9" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
+<<<<<<< HEAD
+            {user ? <Button variant="ghost" size="icon" className="size-8" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut className="size-4"/></Button> : <Button variant="ghost" size="icon" className="size-8" aria-label="Agency sign in" title="Agency sign in" asChild><Link to="/login"><LogIn className="size-4"/></Link></Button>}
+            <Button variant="ghost" size="icon" className="size-8" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
             <div className="hidden items-center gap-2 pl-1 md:flex">
               <Avatar name={profileName} />
               <div className="leading-tight"><p className="text-xs font-medium">{profileName}</p><p className="text-[10px] text-muted-foreground">{user?.email ?? (slug ? "Demo workspace" : brand ? `Brand user · ${brandClient?.name}` : "Agency Owner")}</p></div>
@@ -221,9 +221,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="px-2 text-xs text-muted-foreground">Account</DropdownMenuLabel>
               {user ? (
-                <DropdownMenuItem className="min-h-11" onSelect={async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); void navigate({ to: "/agency-login", replace: true }); }}><LogOut aria-hidden="true" />Sign Out</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onSelect={() => { void signOut(); void navigate({ to: "/login", replace: true }); }}><LogOut aria-hidden="true" />Sign Out</DropdownMenuItem>
               ) : (
-                <DropdownMenuItem asChild className="min-h-11"><Link to="/agency-login"><LogIn aria-hidden="true" />Sign In</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild className="min-h-11"><Link to="/login"><LogIn aria-hidden="true" />Sign In</Link></DropdownMenuItem>
               )}
             </DropdownMenuContent>
           </DropdownMenu>

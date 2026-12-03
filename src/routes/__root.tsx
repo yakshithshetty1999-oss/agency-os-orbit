@@ -10,6 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { Hexagon } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -18,6 +19,11 @@ import { BrandShell } from "@/components/brand/BrandShell";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DemoAccessProvider } from "@/components/demo-access/DemoAccess";
+import { CrmAuthProvider, useCrmAuth } from "@/components/auth/CrmAuth";
+import { CrmLoginPage } from "@/components/auth/CrmLoginPage";
+import { BrandAccountProvider, useBrandAccount } from "@/components/brand/account";
+import { authorisedHome, canOpenProduct, isBrandPath, isPublicAuthPath } from "@/lib/auth/access";
+import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
   return (
@@ -133,16 +139,47 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function AccessNotice({ title, description }: { title: string; description: string }) {
+  const auth = useCrmAuth();
+  return (
+    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-8">
+      <section className="w-full max-w-md rounded-xl border bg-card p-6 text-center">
+        <Hexagon className="mx-auto mb-4 size-7 text-primary" />
+        <h1 className="text-xl font-semibold">{title}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <Button asChild><Link to={authorisedHome(auth)}>{auth.brands.length && !auth.agencies.length ? "Open Brand OS" : auth.agencies.length ? "Open Agency OS" : "Set up Brand OS"}</Link></Button>
+          <Button variant="outline" onClick={() => void auth.signOut()}>Sign out</Button>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function CrmGate() {
+  const auth = useCrmAuth();
+  const account = useBrandAccount();
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  if (isPublicAuthPath(path)) return <Outlet />;
+  if (auth.loading || account.loading) return <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">Validating your CRM OS session…</div>;
+  if (!auth.user) return <CrmLoginPage />;
+  if (auth.error) return <AccessNotice title="We couldn’t verify your workspace" description="Your account is signed in, but workspace access could not be loaded. Please try again or sign out." />;
+  if (!canOpenProduct(path, auth)) {
+    const brand = isBrandPath(path);
+    return <AccessNotice title={brand ? "Brand OS isn’t available for this account" : "Agency OS isn’t available for this account"} description={brand ? "Your account has no Brand workspace membership. Agency and Brand access are granted separately." : "Your account has no Agency membership. Open an authorised Brand workspace or ask your agency administrator for access."} />;
+  }
+  const brand = isBrandPath(path);
+  return <DemoAccessProvider>{brand ? <BrandShell><Outlet /></BrandShell> : <AppShell><Outlet /></AppShell>}</DemoAccessProvider>;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const path = useRouterState({ select: (r) => r.location.pathname });
-  const brand = path === "/brand" || path.startsWith("/brand/") || path === "/reset-password";
-
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <TooltipProvider>
-        <DemoAccessProvider>{brand ? <BrandShell><Outlet /></BrandShell> : <AppShell><Outlet /></AppShell>}</DemoAccessProvider>
+        <CrmAuthProvider>
+          <BrandAccountProvider><CrmGate /></BrandAccountProvider>
+        </CrmAuthProvider>
         <Toaster position="bottom-right" />
       </TooltipProvider>
     </QueryClientProvider>

@@ -39,8 +39,15 @@
 - [x] Connect cards and record options to scoped data views without changing permissions
 - [x] Verify Brand OS interactions on desktop and mobile
 
+# Roadmap — CRM OS Part 2 authentication
+- [ ] Add unified CRM OS sign-in, validation, password visibility and recovery
+- [ ] Centralise persistent session handling and protect every CRM page
+- [ ] Enforce separate Agency and Brand memberships and product switching
+- [ ] Preserve demo accounts, profiles and role rules; isolate Brand demo data per account
+- [ ] Verify authentication, workspace access, desktop/mobile QA, tests and production build
+
 # Roadmap — Current fixes
-- [ ] Match the Brand OS header layout and controls to Agency OS and verify both products
+- [x] Match the Brand OS header layout and controls to Agency OS and verify both products
 - [x] Remove red from Agency OS page headers only
 - [x] Restore visible labelled demo entries in Agency OS All Logs and verify the page
 - [x] Remove the Workspace Brand OS header text and verify the product switcher remains

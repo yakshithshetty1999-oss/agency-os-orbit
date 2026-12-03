@@ -26,7 +26,13 @@ export function DemoAccessProvider({children}:{children:ReactNode}) {
       // Suspend writes before replacing in-memory data; never overwrite the preceding account's saved workspace.
       useDemo.persist.setOptions({storage:undefined});
       useDemo.setState({...seed,reset:()=>useDemo.setState(seed)});
-      useDemo.persist.setOptions({name:slug ? `agency-os-orbit-demo-${user?.id}` : 'agency-os-demo-v1',storage:createJSONStorage(()=>localStorage)});
+      const storageName=slug ? `agency-os-orbit-demo-${user?.id}` : `agency-os-demo-v1-${user?.id}`;
+      if(!slug){
+        const legacy=localStorage.getItem('agency-os-demo-v1');
+        if(legacy && !localStorage.getItem(storageName)) localStorage.setItem(storageName,legacy);
+        if(legacy) localStorage.removeItem('agency-os-demo-v1');
+      }
+      useDemo.persist.setOptions({name:storageName,storage:createJSONStorage(()=>localStorage)});
       await useDemo.persist.rehydrate();
       if(active) setState({userId:user?.id ?? null,slug,loading:false,error:false});
     })();

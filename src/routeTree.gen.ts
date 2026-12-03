@@ -24,6 +24,7 @@ import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as LeadsRouteImport } from './routes/leads'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as LogsRouteImport } from './routes/logs'
 import { Route as MeetingsRouteImport } from './routes/meetings'
 import { Route as PerformanceRouteImport } from './routes/performance'
@@ -196,6 +197,11 @@ const InvoicesRoute = InvoicesRouteImport.update({
 const LeadsRoute = LeadsRouteImport.update({
   id: '/leads',
   path: '/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LogsRoute = LogsRouteImport.update({
@@ -717,6 +723,7 @@ export interface FileRoutesByFullPath {
   '/integrations': typeof IntegrationsRoute
   '/invoices': typeof InvoicesRoute
   '/leads': typeof LeadsRoute
+  '/login': typeof LoginRoute
   '/logs': typeof LogsRoute
   '/meetings': typeof MeetingsRoute
   '/performance': typeof PerformanceRoute
@@ -832,6 +839,7 @@ export interface FileRoutesByTo {
   '/integrations': typeof IntegrationsRoute
   '/invoices': typeof InvoicesRoute
   '/leads': typeof LeadsRoute
+  '/login': typeof LoginRoute
   '/logs': typeof LogsRoute
   '/meetings': typeof MeetingsRoute
   '/performance': typeof PerformanceRoute
@@ -946,6 +954,7 @@ export interface FileRoutesById {
   '/integrations': typeof IntegrationsRoute
   '/invoices': typeof InvoicesRoute
   '/leads': typeof LeadsRoute
+  '/login': typeof LoginRoute
   '/logs': typeof LogsRoute
   '/meetings': typeof MeetingsRoute
   '/performance': typeof PerformanceRoute
@@ -1063,6 +1072,7 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/invoices'
     | '/leads'
+    | '/login'
     | '/logs'
     | '/meetings'
     | '/performance'
@@ -1178,6 +1188,7 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/invoices'
     | '/leads'
+    | '/login'
     | '/logs'
     | '/meetings'
     | '/performance'
@@ -1291,6 +1302,7 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/invoices'
     | '/leads'
+    | '/login'
     | '/logs'
     | '/meetings'
     | '/performance'
@@ -1407,6 +1419,7 @@ export interface RootRouteChildren {
   IntegrationsRoute: typeof IntegrationsRoute
   InvoicesRoute: typeof InvoicesRoute
   LeadsRoute: typeof LeadsRoute
+  LoginRoute: typeof LoginRoute
   LogsRoute: typeof LogsRoute
   MeetingsRoute: typeof MeetingsRoute
   PerformanceRoute: typeof PerformanceRoute
@@ -1600,6 +1613,13 @@ declare module '@tanstack/react-router' {
       path: '/leads'
       fullPath: '/leads'
       preLoaderRoute: typeof LeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/logs': {
@@ -2350,6 +2370,7 @@ const rootRouteChildren: RootRouteChildren = {
   IntegrationsRoute: IntegrationsRoute,
   InvoicesRoute: InvoicesRoute,
   LeadsRoute: LeadsRoute,
+  LoginRoute: LoginRoute,
   LogsRoute: LogsRoute,
   MeetingsRoute: MeetingsRoute,
   PerformanceRoute: PerformanceRoute,

@@ -1,54 +1,57 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { createJSONStorage } from "zustand/middleware";
 import type { Database } from "@/integrations/supabase/types";
+import { useCrmAuth } from "@/components/auth/CrmAuth";
+import { initialBrandState, useBrandStore } from "@/lib/brand/store";
+import { seedWorkspace } from "@/lib/brand/data";
+
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 const AccountContext = createContext<{
   user: User | null;
   profile: Profile | null;
   loading: boolean;
   recovery: boolean;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<unknown>;
 }>({ user: null, profile: null, loading: true, recovery: false, refresh: async () => {} });
+
 export function BrandAccountProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null),
-    [profile, setProfile] = useState<Profile | null>(null),
-    [loading, setLoading] = useState(true),
-    [recovery, setRecovery] = useState(false);
-  const refresh = async () => {
-    const { data } = await supabase.auth.getUser();
-    setUser(data.user);
-    if (data.user) {
-      const p = await supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
-      setProfile(p.data);
-    } else setProfile(null);
-    setLoading(false);
-  };
+  const auth = useCrmAuth();
+  const [storeLoading, setStoreLoading] = useState(true);
+
   useEffect(() => {
+    if (auth.loading) return;
+    if (!auth.user) {
+      setStoreLoading(false);
+      return;
+    }
     let active = true;
-    if (new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery")
-      setRecovery(true);
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setRecovery(true);
-      if (event === "SIGNED_OUT") setRecovery(false);
-      if (["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED", "PASSWORD_RECOVERY"].includes(event)) {
-        setTimeout(() => {
-          if (active) void refresh();
-        }, 0);
+    setStoreLoading(true);
+    const userId = auth.user.id;
+    void (async () => {
+      useBrandStore.persist.setOptions({ storage: undefined });
+      useBrandStore.setState(initialBrandState());
+      const storageName = `brand-os-demo-v1-${userId}`;
+      const legacy = localStorage.getItem("brand-os-demo-v1");
+      if (legacy && !localStorage.getItem(storageName)) localStorage.setItem(storageName, legacy);
+      if (legacy) localStorage.removeItem("brand-os-demo-v1");
+      useBrandStore.persist.setOptions({ name: storageName, storage: createJSONStorage(() => localStorage) });
+      await useBrandStore.persist.rehydrate();
+      if (!active) return;
+      if (auth.brands.length) {
+        useBrandStore.setState((state) => {
+          const workspaces = auth.brands.map((access) => state.workspaces.find((w) => w.id === access.id) ?? seedWorkspace(access.id, access.name));
+          const activeId = workspaces.some((w) => w.id === state.activeId) ? state.activeId : workspaces[0]!.id;
+          const role = auth.brands.find((brand) => brand.id === activeId)?.role ?? "Brand Manager";
+          return { workspaces, activeId, role };
+        });
       }
-    });
-    void refresh();
-    return () => {
-      active = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-  return (
-    <AccountContext.Provider value={{ user, profile, loading, recovery, refresh }}>
-      {children}
-    </AccountContext.Provider>
-  );
+      setStoreLoading(false);
+    })();
+    return () => { active = false; };
+  }, [auth.user, auth.brands, auth.loading]);
+
+  return <AccountContext.Provider value={{ user: auth.user, profile: auth.profile, loading: auth.loading || storeLoading, recovery: auth.recovery, refresh: auth.refresh }}>{children}</AccountContext.Provider>;
 }
+
 export const useBrandAccount = () => useContext(AccountContext);

@@ -7,21 +7,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { can } from "@/lib/brand/model";
-import { useBrandStore } from "@/lib/brand/store";
+import { useCrmAuth } from "@/components/auth/CrmAuth";
+import { canSwitchTo } from "@/lib/auth/access";
 
 export function OsSwitcher() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const access = useCrmAuth();
   const brand = path === "/brand" || path.startsWith("/brand/");
-  const role = useBrandStore((s) => s.role);
-  const canSwitchTo = (role: string) => can(role, "admin");
+  const agencyAllowed = canSwitchTo("agency", access);
+  const brandAllowed = canSwitchTo("brand", access);
   const item = (active: boolean) =>
     `flex min-h-9 items-center rounded px-2 text-sm font-medium transition-colors ${active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`;
   return (
     <>
       <div role="group" aria-label="Switch product" className="hidden shrink-0 items-center rounded-md border bg-secondary p-0.5 md:flex">
-        <Link to="/" className={item(!brand)} aria-current={!brand ? "page" : undefined}>Agency OS</Link>
-        {canSwitchTo(role) && <Link to="/brand" className={item(brand)} aria-current={brand ? "page" : undefined}>Brand OS</Link>}
+        {agencyAllowed && <Link to="/" className={item(!brand)} aria-current={!brand ? "page" : undefined}>Agency OS</Link>}
+        {brandAllowed && <Link to="/brand" className={item(brand)} aria-current={brand ? "page" : undefined}>Brand OS</Link>}
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -41,7 +42,7 @@ export function OsSwitcher() {
               Agency OS
             </Link>
           </DropdownMenuItem>
-          {canSwitchTo(role) && (
+          {brandAllowed && (
             <DropdownMenuItem asChild className="min-h-11">
               <Link to="/brand" aria-current={brand ? "page" : undefined}>
                 {brand ? <Check aria-hidden="true" /> : <span className="size-4" />}

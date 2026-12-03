@@ -11,6 +11,7 @@ import {
   CircleHelp,
   Hexagon,
   Home,
+  LogIn,
   Menu,
   Search,
   ArrowLeftRight,
@@ -38,9 +39,9 @@ import { can } from "@/lib/brand/model";
 import { useBrandStore } from "@/lib/brand/store";
 import { useBrand } from "./useBrand";
 import { BrandActivityTracker } from "./BrandActivityTracker";
-import { useBrandAccount, BrandAccountProvider } from "./account";
+import { useBrandAccount } from "./account";
 import { Modal } from "./ui";
-import { supabase } from "@/integrations/supabase/client";
+import { useCrmAuth } from "@/components/auth/CrmAuth";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -57,6 +58,7 @@ import {
 function BrandShellContent({ children }: { children: ReactNode }) {
   const b = useBrand(),
     account = useBrandAccount(),
+    crmAuth = useCrmAuth(),
     navigate = useNavigate(),
     path = useRouterState({ select: (r) => r.location.pathname });
   const [collapsed, setCollapsed] = useState(false),
@@ -307,6 +309,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
                 )}
               </Link>
             </Button>
+            <ThemeToggle />
             <Button
               variant="ghost"
               size="icon"
@@ -316,50 +319,19 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             >
               <CircleHelp />
             </Button>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="size-9" aria-label="Account menu">
-                  <Avatar name={account.profile?.display_name || b.workspace.profile.contact} />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="brand-scope w-60 p-2">
-                <Button variant="ghost" className="w-full justify-start" asChild>
-                  <Link to="/brand/settings/profile">Profile & settings</Link>
-                </Button>
-                <Button variant="ghost" className="w-full justify-start" asChild>
-                  <Link to="/">
-                    <ArrowLeftRight />
-                    Agency OS
-                  </Link>
-                </Button>
-                {account.user ? (
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start"
-                    onClick={async () => {
-                      await supabase.auth.signOut();
-                      await account.refresh();
-                      void navigate({ to: "/brand/login" });
-                    }}
-                  >
-                    <LogOut />
-                    Sign out
-                  </Button>
-                ) : (
-                  <Button variant="ghost" className="w-full justify-start" asChild>
-                    <Link to="/brand/login">Sign in</Link>
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start"
-                  onClick={() => setReset(true)}
-                >
-                  <RotateCcw />
-                  Reset Brand OS demo
-                </Button>
-              </PopoverContent>
-            </Popover>
+            {account.user ? (
+              <Button variant="ghost" size="icon" className="size-9" aria-label="Sign out" title="Sign out" onClick={() => void crmAuth.signOut()}><LogOut className="size-4" /></Button>
+            ) : (
+              <Button variant="ghost" size="icon" className="size-9" aria-label="Brand sign in" title="Brand sign in" asChild><Link to="/brand/login"><LogIn className="size-4" /></Link></Button>
+            )}
+            <Button variant="ghost" size="icon" className="size-9" aria-label="Reset demo data" title="Reset demo data" onClick={() => setReset(true)}><RotateCcw className="size-4" /></Button>
+            <div className="hidden items-center gap-2 pl-1 md:flex">
+              <Avatar name={account.profile?.display_name || b.workspace.profile.contact} />
+              <div className="leading-tight">
+                <p className="text-xs font-medium">{account.profile?.display_name || b.workspace.profile.contact}</p>
+                <p className="text-[10px] text-muted-foreground">{b.role} · {b.workspace.profile.name}</p>
+              </div>
+            </div>
           </div>
           {can(b.role, "ai") ? (
             <Button variant="default" size="icon" className="size-9 min-h-9 min-w-9 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90 min-[375px]:min-h-10 min-[375px]:min-w-10 md:hidden" aria-label="Open AI assistant" title="Ask AI assistant" asChild>

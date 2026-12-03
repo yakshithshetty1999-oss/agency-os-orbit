@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react";
-import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { useCrmAuth } from "@/components/auth/CrmAuth";
 import { useDemo } from "@/lib/demo/store";
 import { TODAY } from "@/lib/demo/data";
 import { agencyAiFeatures, authorisedClientIds, buildAgencyContext, canSeeFinance, evaluateAgencyAlerts, type Risk } from "@/lib/agency-assistant/engine";
@@ -8,12 +6,7 @@ import { aaid, useAgencyAssistant, type AgencyLog } from "@/lib/agency-assistant
 
 export const AGENCY_WORKSPACE = "agency-os";
 export function useSessionUser() {
-  const [user, setUser] = useState<User | null>(null), [loading, setLoading] = useState(true);
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setUser(data.session?.user ?? null); setLoading(false); });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
-    return () => subscription.unsubscribe();
-  }, []);
+  const { user, loading } = useCrmAuth();
   return { user, loading };
 }
 export function useAgencyAI() {

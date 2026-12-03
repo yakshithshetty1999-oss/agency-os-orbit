@@ -12,6 +12,7 @@ import { useBrand } from "./useBrand";
 import { FormField, Heading, EmptyState } from "./ui";
 import { ProfileFields, readProfile } from "./SettingsPages";
 import { seedWorkspace } from "@/lib/brand/data";
+import { brandId } from "@/lib/brand/store";
 const blankProfile = {
   ...seedWorkspace().profile,
   name: "",
@@ -235,7 +236,9 @@ export function OnboardingPage() {
     navigate = useNavigate();
   const [step, setStep] = useState(1),
     [profile, setProfile] = useState(blankProfile),
-    [logo, setLogo] = useState("");
+    [logo, setLogo] = useState(""),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
   useEffect(() => {
     const stored = sessionStorage.getItem("brand-os-onboarding-draft");
     if (stored) {
@@ -274,7 +277,7 @@ export function OnboardingPage() {
       <form
         className="space-y-5 border-y bg-card p-5"
         key={profile.contact + profile.email}
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const next = readProfile(new FormData(e.currentTarget), profile, logo);
           if (step === 1) {
@@ -282,10 +285,25 @@ export function OnboardingPage() {
             setStep(2);
             return;
           }
-          b.createWorkspace(next);
-          sessionStorage.removeItem("brand-os-onboarding-draft");
-          toast.success("New demo workspace created");
-          void navigate({ to: "/brand/dashboard" });
+          if (!a.user) return;
+          setBusy(true);
+          setError("");
+          try {
+            const id = brandId("workspace");
+            const { error: workspaceError } = await supabase.from("brand_workspaces").insert({ id, name: next.name, owner_id: a.user.id, is_demo: true });
+            if (workspaceError) throw workspaceError;
+            const { error: memberError } = await supabase.from("brand_members").insert({ workspace_id: id, user_id: a.user.id, role: "Brand Owner", display_name: next.contact });
+            if (memberError) throw memberError;
+            b.createWorkspace(next, id);
+            sessionStorage.removeItem("brand-os-onboarding-draft");
+            await a.refresh();
+            toast.success("New demo workspace created");
+            void navigate({ to: "/brand/dashboard" });
+          } catch (failure) {
+            setError(failure instanceof Error ? failure.message : "The workspace could not be created.");
+          } finally {
+            setBusy(false);
+          }
         }}
       >
         <ProfileFields profile={profile} logo={logo} setLogo={setLogo} />
@@ -295,6 +313,7 @@ export function OnboardingPage() {
             services will be connected automatically.
           </div>
         )}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="flex justify-between gap-3">
           {step === 2 ? (
             <Button type="button" variant="outline" onClick={() => setStep(1)}>
@@ -305,8 +324,8 @@ export function OnboardingPage() {
               <Link to="/brand/dashboard">Skip to sample workspace</Link>
             </Button>
           )}
-          <Button type="submit">
-            {step === 1 ? "Review workspace" : "Create demo workspace"}
+          <Button type="submit" disabled={busy}>
+            {busy ? "Creating workspace…" : step === 1 ? "Review workspace" : "Create demo workspace"}
             <ArrowRight />
           </Button>
         </div>
@@ -326,7 +345,7 @@ export function ResetPasswordPage() {
         <div className="mt-5">
           <p className="text-sm">Your password has been updated.</p>
           <Button className="mt-4" asChild>
-            <Link to="/brand/login">Return to sign in</Link>
+            <Link to="/login">Return to sign in</Link>
           </Button>
         </div>
       ) : !a.recovery || !a.user ? (
@@ -354,7 +373,10 @@ export function ResetPasswordPage() {
             });
             setBusy(false);
             if (error) setError(error.message);
-            else setComplete(true);
+            else {
+              await supabase.auth.signOut();
+              setComplete(true);
+            }
           }}
         >
           <FormField label="New password">

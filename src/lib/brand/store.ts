@@ -68,7 +68,7 @@ interface BrandStore {
   setActive: (id: string) => void;
   setRole: (role: BrandRole) => void;
   update: (fn: (w: Workspace) => Workspace, event?: string) => void;
-  createWorkspace: (profile: Workspace["profile"]) => void;
+  createWorkspace: (profile: Workspace["profile"], id?: string) => string;
   decide: (
     id: string,
     status: "Approved" | "Rejected" | "Changes requested",
@@ -76,7 +76,7 @@ interface BrandStore {
   ) => void;
   reset: () => void;
 }
-const initial = () => ({
+export const initialBrandState = () => ({
   workspaces: [seedWorkspace()],
   activeId: "evolving-apes",
   role: "Brand Owner" as BrandRole,
@@ -84,7 +84,7 @@ const initial = () => ({
 export const useBrandStore = create<BrandStore>()(
   persist(
     (set, get) => ({
-      ...initial(),
+      ...initialBrandState(),
       setActive: (activeId) => set({ activeId }),
       setRole: (role) => set({ role }),
       update: (fn, event) =>
@@ -111,9 +111,8 @@ export const useBrandStore = create<BrandStore>()(
               : next;
           }),
         })),
-      createWorkspace: (profile) => {
-        if (!can(get().role, "admin")) return;
-        const id = brandId("workspace");
+      createWorkspace: (profile, id = brandId("workspace")) => {
+        if (!can(get().role, "admin")) return "";
         const base = seedWorkspace(id, profile.name);
         const workspace: Workspace = {
           ...base,
@@ -150,6 +149,7 @@ export const useBrandStore = create<BrandStore>()(
           activeId: id,
           role: "Brand Owner",
         }));
+        return id;
       },
       decide: (id, status, comment) => {
         if (!can(get().role, "approve")) return;
@@ -157,7 +157,7 @@ export const useBrandStore = create<BrandStore>()(
           approvalDecision(w, id, status, comment, w.profile.contact, new Date().toISOString()),
         );
       },
-      reset: () => set(initial()),
+      reset: () => set(initialBrandState()),
     }),
     {
       name: "brand-os-demo-v1",
