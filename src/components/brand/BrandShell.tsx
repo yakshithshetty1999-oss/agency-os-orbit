@@ -2,7 +2,7 @@ import { useAssistantStore } from "@/lib/assistant/store";
 import { Bot, ShieldAlert } from "lucide-react";
 import { OsSwitcher } from "@/components/app/OsSwitcher";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react/router";
 import {
   Bell,
   ChevronDown,
