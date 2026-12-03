@@ -3,6 +3,7 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { getProfileInitials } from "@/lib/profileIdentity";
 
 export function DemoBadge({ className, label = "DEMO DATA" }: { className?: string; label?: string }) {
   return (
@@ -16,11 +17,11 @@ export function PageHeader({ title, description, actions, demo = true }: { title
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className="ds-page-title min-w-0 break-words font-semibold tracking-tight">{title}</h1>
           {demo && <DemoBadge />}
         </div>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1 max-w-2xl break-words text-sm text-muted-foreground">{description}</p>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -31,29 +32,29 @@ export function Panel({ title, description, action, children, className, bodyCla
   return (
     <section className={cn("rounded-lg border bg-card", className)}>
       {(title || action) && (
-        <header className="flex items-start justify-between gap-3 border-b px-4 py-3">
+        <header className="flex items-start justify-between gap-3 border-b px-5 py-4">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold">{title}</h2>
-            {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+            <h2 className="ds-card-title font-semibold">{title}</h2>
+            {description && <p className="mt-1 text-[13px] text-muted-foreground">{description}</p>}
           </div>
           {action}
         </header>
       )}
-      <div className={cn("p-4", bodyClass)}>{children}</div>
+      <div className={cn("p-5", bodyClass)}>{children}</div>
     </section>
   );
 }
 
-type KpiProps = { label: string; value: string; delta?: number; hint?: string; tag?: "Platform" | "Store" | "Calculated" | "Estimated"; invert?: boolean; to?: LinkProps["to"]; search?: LinkProps["search"] };
+type KpiProps = { label: string; value: string; delta?: number; hint?: string; tag?: "Platform" | "Store" | "Calculated" | "Estimated"; invert?: boolean; to?: LinkProps["to"]; search?: LinkProps["search"]; className?: string; labelClassName?: string };
 
-export function Kpi({ label, value, delta, hint, tag, invert, to, search }: KpiProps) {
+export function Kpi({ label, value, delta, hint, tag, invert, to, search, className, labelClassName }: KpiProps) {
   const good = delta === undefined ? null : invert ? delta < 0 : delta >= 0;
   const content = <>
     <div className="flex items-center justify-between gap-2">
-      <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+      <p className={cn("dashboard-kpi-label truncate text-[13px] font-medium text-muted-foreground", labelClassName)}>{label}</p>
       <span className="flex shrink-0 items-center gap-1">{tag && <MetricTag tag={tag} />}{to && <ChevronRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />}</span>
     </div>
-    <p className="mt-2 text-xl font-semibold tracking-tight tabular-nums">{value}</p>
+    <p className="dashboard-kpi-value ds-kpi-value mt-2 font-semibold tracking-tight tabular-nums">{value}</p>
     <div className="mt-1 flex items-center gap-1.5 text-xs">
       {delta !== undefined && (
         <span className={cn("inline-flex items-center font-medium", good ? "text-success" : "text-destructive")}>
@@ -64,8 +65,8 @@ export function Kpi({ label, value, delta, hint, tag, invert, to, search }: KpiP
       {hint && <span className="truncate text-muted-foreground">{hint}</span>}
     </div>
   </>;
-  if (to) return <Link to={to} {...(search !== undefined ? { search } : {})} aria-label={`Open ${label}`} className="group block cursor-pointer rounded-lg border bg-card p-4 transition hover:border-primary/40 hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{content}</Link>;
-  return <div className="rounded-lg border bg-card p-4">{content}</div>;
+  if (to) return <Link to={to} {...(search !== undefined ? { search } : {})} aria-label={`Open ${label}`} className={cn("group block min-w-0 cursor-pointer rounded-lg border bg-card p-5 transition hover:border-primary/40 hover:bg-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}>{content}</Link>;
+  return <div className={cn("min-w-0 rounded-lg border bg-card p-5", className)}>{content}</div>;
 }
 
 const tagStyle = { Platform: "bg-info/10 text-info", Store: "bg-success/10 text-success", Calculated: "bg-secondary text-muted-foreground", Estimated: "bg-warning/15 text-foreground/70" };
@@ -115,6 +116,14 @@ export function Avatar({ name, className }: { name: string; className?: string }
   return (
     <span className={cn("inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-secondary-foreground", className)}>
       {name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+    </span>
+  );
+}
+
+export function ProfileAvatar({ name, className }: { name: string; className?: string }) {
+  return (
+    <span className={cn("inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-[10px] font-semibold text-secondary-foreground", className)}>
+      {getProfileInitials(name)}
     </span>
   );
 }

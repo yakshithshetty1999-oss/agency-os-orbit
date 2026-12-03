@@ -10,7 +10,7 @@ import type { Meeting } from "@/lib/demo/data";
 
 export function MeetingDialog({ open, onOpenChange, clientId }: { open: boolean; onOpenChange: (o: boolean) => void; clientId?: string }) {
   const { update, clients, employees } = useDemo();
-  const blank = { title: "", clientId: clientId ?? "internal", date: "2026-11-27", time: "11:00", participants: [] as string[] };
+  const blank = { title: "", clientId: clientId ?? "internal", date: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }), time: "11:00", participants: [] as string[] };
   const [f, setF] = useState(blank);
   const [err, setErr] = useState<Record<string, string>>({});
   const submit = () => {

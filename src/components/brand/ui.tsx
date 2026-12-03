@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -53,13 +53,13 @@ export function Heading({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
+    <div className="mb-6 flex min-w-0 flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="min-w-0">
         {eyebrow && <p className="mb-1 text-xs font-medium text-muted-foreground">{eyebrow}</p>}
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
+        <h1 className="ds-page-title break-words font-semibold">{title}</h1>
+        <p className="mt-1.5 max-w-2xl break-words text-sm text-muted-foreground">{description}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">{actions}</div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>
     </div>
   );
 }
@@ -72,9 +72,11 @@ export function Metric({
   inverse = false,
   to,
   details,
+  className,
 }: {
   to?: string;
   details?: ReactNode;
+  className?: string;
   label: string;
   value: string;
   previous: string;
@@ -85,11 +87,11 @@ export function Metric({
   const [open, setOpen] = useState(false);
   const good = inverse ? change < 0 : change >= 0;
   return (
-    <div className={cn("brand-metric relative rounded-lg border bg-card p-4", (to || details) && "transition-colors hover:border-primary/50 hover:bg-accent/40 focus-within:ring-2 focus-within:ring-ring")}>
+    <div className={cn("brand-metric relative min-w-0 rounded-lg border bg-card p-5", (to || details) && "transition-colors hover:border-primary/50 hover:bg-accent/40 focus-within:ring-2 focus-within:ring-ring", className)}>
       {to && <Link to={to} aria-label={`Open ${label}`} className="absolute inset-0 z-0 rounded-lg outline-none" />}
       {!to && details && <Button variant="ghost" aria-label={`Open ${label}`} className="absolute inset-0 z-0 h-full w-full rounded-lg hover:bg-transparent" onClick={() => setOpen(true)} />}
       <div className="pointer-events-none relative flex items-center justify-between gap-2 [&_button]:pointer-events-auto">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <span className="dashboard-metric-label text-[13px] font-medium text-muted-foreground">{label}</span>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -104,7 +106,7 @@ export function Metric({
           <TooltipContent className="max-w-64">{definition}</TooltipContent>
         </Tooltip>
       </div>
-      <p className="pointer-events-none mt-2 text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="dashboard-metric-value ds-kpi-value pointer-events-none mt-2 font-semibold tabular-nums">{value}</p>
       <div className="pointer-events-none mt-3 flex items-end justify-between gap-2">
         <div>
           <span
@@ -120,7 +122,7 @@ export function Metric({
             )}
             {Math.abs(change).toFixed(1)}%
           </span>
-          <p className="mt-1 text-[10px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             vs {previous} · sample previous period
           </p>
         </div>
@@ -168,8 +170,8 @@ export function Block({
     <section className={cn("min-w-0 rounded-lg border bg-card", className)}>
       <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
         <div>
-          <h2 className="text-sm font-semibold">{title}</h2>
-          {subtitle && <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>}
+          <h2 className="ds-card-title font-semibold">{title}</h2>
+          {subtitle && <p className="mt-1 text-[13px] text-muted-foreground">{subtitle}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {action}
@@ -181,12 +183,28 @@ export function Block({
     </section>
   );
 }
-export function FormField({ label, children }: { label: string; children: ReactNode }) {
+export function FormField({ label, children, error }: { label: string; children: ReactNode; error?: string }) {
+  const generatedId = useId();
+  const childProps = isValidElement(children) ? children.props as { id?: string; className?: string; "aria-describedby"?: string } : undefined;
+  const controlId = childProps?.id ?? generatedId;
+  const errorId = `${controlId}-error`;
+  const isGroup = isValidElement(children) && children.type === "div";
+  const isNativeSelect = isValidElement(children) && children.type === NativeSelect;
+  const describedBy = [childProps?.["aria-describedby"], error ? errorId : undefined].filter(Boolean).join(" ") || undefined;
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        id: childProps?.id ?? controlId,
+        ...(isGroup ? { role: "group", "aria-labelledby": `${generatedId}-label` } : {}),
+        ...(error ? (isNativeSelect ? { invalid: true, describedBy } : { "aria-invalid": true, "aria-describedby": describedBy }) : {}),
+        ...(isGroup && error ? { className: cn("rounded-md border border-destructive/50 p-2 focus-within:ring-2 focus-within:ring-destructive/30", childProps?.className) } : {}),
+      })
+    : children;
   return (
-    <label className="grid gap-1.5 text-xs font-medium">
-      {label}
-      {children}
-    </label>
+    <div className="grid gap-2 ds-form-label text-[length:var(--ds-form-label)] font-medium">
+      <label id={`${generatedId}-label`} htmlFor={isGroup ? undefined : controlId}>{label}</label>
+      {control}
+      {error && <p id={errorId} className="text-xs font-normal text-destructive">{error}</p>}
+    </div>
   );
 }
 export function NativeSelect({
@@ -195,20 +213,29 @@ export function NativeSelect({
   options,
   label,
   className,
+  id,
+  describedBy,
+  invalid,
 }: {
   value: string;
   onChange: (v: string) => void;
   options: readonly string[];
   label: string;
   className?: string;
+  id?: string;
+  describedBy?: string;
+  invalid?: boolean;
 }) {
   return (
     <select
+      id={id}
       aria-label={label}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "h-9 min-w-0 rounded-md border border-input bg-card px-2 text-xs outline-none focus:ring-1 focus:ring-ring",
+        "min-h-11 min-w-0 rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 md:min-h-10 md:text-sm",
         className,
       )}
     >
@@ -297,6 +324,20 @@ export function DataTable<T extends { id: string }>({
     [direction, setDirection] = useState(1),
     [page, setPage] = useState(0);
   const [selected, setSelected] = useState<T | null>(null);
+  const tableViewport = useRef<HTMLDivElement>(null);
+  const [hasTableOverflow, setHasTableOverflow] = useState(false);
+  const tableHintId = useId();
+  useEffect(() => {
+    const element = tableViewport.current;
+    if (!element) return;
+    const measure = () => setHasTableOverflow(element.scrollWidth > element.clientWidth + 1);
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    observer?.observe(element);
+    if (element.firstElementChild) observer?.observe(element.firstElementChild);
+    window.addEventListener("resize", measure);
+    return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
+  }, [columns.length, sorted.length]);
   const openRecord = (row: T) => onOpen ? onOpen(row) : setSelected(row);
   const activeFilter = statusFilter ?? filter;
   const filtered = rows.filter(
@@ -347,8 +388,10 @@ export function DataTable<T extends { id: string }>({
         )}
       </div>
       {sorted.length ? (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <>
+          {hasTableOverflow && <p id={tableHintId} className="flex items-center gap-2 border-b px-3 py-2 text-xs text-muted-foreground"><span aria-hidden="true" className="text-sm">↔</span> Scroll horizontally to see all columns.</p>}
+          <div ref={tableViewport} className="max-w-full overflow-x-auto overscroll-x-contain" role="region" aria-label="Scrollable records table" aria-describedby={hasTableOverflow ? tableHintId : undefined} tabIndex={hasTableOverflow ? 0 : undefined}>
+          <table className="w-full min-w-max text-left text-[13px]">
             <thead>
               <tr className="border-b bg-muted/40">
                 {columns.map((c) => (
@@ -356,7 +399,7 @@ export function DataTable<T extends { id: string }>({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="-ml-3 h-7 text-xs"
+                      className="-ml-2"
                       onClick={() => {
                         setSort(c.key);
                         setDirection(sort === c.key ? -direction : 1);
@@ -379,7 +422,7 @@ export function DataTable<T extends { id: string }>({
                 <tr key={r.id} className="border-b last:border-0 hover:bg-muted/40">
                   {columns.map((c, index) => (
                     <td key={c.key} className="whitespace-nowrap px-4 py-3.5">
-                      {index === 0 ? <Button variant="link" className="h-auto justify-start p-0 text-left text-xs" onClick={() => openRecord(r)}>{c.render ? c.render(r) : c.value(r)}</Button> : c.render ? c.render(r) : c.value(r)}
+                      {index === 0 ? <Button variant="link" className="h-auto justify-start p-0 text-left text-[13px]" onClick={() => openRecord(r)}>{c.render ? c.render(r) : c.value(r)}</Button> : c.render ? c.render(r) : c.value(r)}
                     </td>
                   ))}
                   {(
@@ -398,13 +441,14 @@ export function DataTable<T extends { id: string }>({
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       ) : (
         <div className="p-6">
           <EmptyState title={empty} hint="Try changing your search or filters." />
         </div>
       )}
-      <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
+      <div className="flex items-center justify-between border-t px-4 py-3 text-[13px] text-muted-foreground">
         <span>
           {filtered.length} records · Page {current + 1} of {total}
         </span>
@@ -412,7 +456,7 @@ export function DataTable<T extends { id: string }>({
           <Button
             variant="outline"
             size="icon"
-            className="size-7"
+            className="size-9"
             aria-label="Previous page"
             disabled={current === 0}
             onClick={() => setPage(current - 1)}
@@ -422,7 +466,7 @@ export function DataTable<T extends { id: string }>({
           <Button
             variant="outline"
             size="icon"
-            className="size-7"
+            className="size-9"
             aria-label="Next page"
             disabled={current >= total - 1}
             onClick={() => setPage(current + 1)}

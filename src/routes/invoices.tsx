@@ -54,9 +54,9 @@ function Invoices() {
   const sum = (x: InvoiceStatus[]) => s.invoices.filter((i) => x.includes(i.status)).reduce((a, i) => a + i.amount, 0);
   return (
     <>
-      <PageHeader title="Invoices & Payments" description="Bill retainers and projects. Payments here are simulated — no payment gateway is connected." actions={<Button size="sm" onClick={() => openForm()}><Plus className="size-3.5" />Create invoice</Button>} />
+      <PageHeader title="Invoices & Payments" description="Demo invoice statuses only. Payments are simulated; Paid totals show invoices currently marked Paid, with no verified payment date or gateway." actions={<Button size="sm" onClick={() => openForm()}><Plus className="size-3.5" />Create invoice</Button>} />
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Collected (Nov)" value={inr(sum(["Paid"]))} /><Kpi label="Awaiting payment" value={inr(sum(["Sent"]))} /><Kpi label="Overdue" value={inr(sum(["Overdue"]))} /><Kpi label="Drafts" value={inr(sum(["Draft"]))} />
+        <Kpi label="Paid Invoices (Demo)" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(sum(["Paid"]))} hint="Current Paid status · no paid date recorded" /><Kpi label="Awaiting payment" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(sum(["Sent"]))} /><Kpi label="Overdue" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(sum(["Overdue"]))} /><Kpi label="Drafts" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(sum(["Draft"]))} />
       </div>
       <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center">
         <Tabs value={st} onValueChange={setSt}><TabsList>{["all", "Outstanding", "Draft", "Sent", "Paid", "Overdue", "Cancelled"].map((x) => <TabsTrigger key={x} value={x} className="text-xs">{x === "all" ? "All" : x}</TabsTrigger>)}</TabsList></Tabs>
