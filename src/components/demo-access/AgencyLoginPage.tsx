@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { useSessionUser } from '@/components/agency-assistant/useAgencyAI';
-import { DEMO_ROLES, demoEmail, demoHome, type DemoSlug } from '@/lib/demo-access/model';
+import { ACTIVE_DEMO_ROLES, demoEmail, demoHome, type DemoSlug } from '@/lib/demo-access/model';
 import { signInDemo, provisionDemoIdentities } from '@/lib/demo-access/accounts.functions';
 
 export function AgencyLoginPage() {
@@ -44,7 +44,7 @@ export function AgencyLoginPage() {
       <Button className="w-full" disabled={busy}><LogIn/>{busy ? 'Signing in…' : 'Login'}</Button>
     </form>
     <div className="mt-8 border-t pt-5"><h2 className="font-semibold">Explore Demo Accounts</h2><p className="mt-1 text-xs text-muted-foreground">Orbit Demo Agency · fictional records · no payments or live integrations</p>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">{DEMO_ROLES.map(role=><Button key={role.slug} type="button" disabled={busy} variant={slug===role.slug ? 'default' : 'outline'} className="h-auto min-h-10 justify-start whitespace-normal text-left" onClick={()=>{setSlug(role.slug);setEmail(demoEmail(role.slug));setPassword('');setError('');}}>Login as {role.label}</Button>)}</div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">{ACTIVE_DEMO_ROLES.map(role=><Button key={role.slug} type="button" disabled={busy} variant={slug===role.slug ? 'default' : 'outline'} className="h-auto min-h-10 justify-start whitespace-normal text-left" onClick={()=>{setSlug(role.slug);setEmail(demoEmail(role.slug));setPassword('');setError('');}}>Login as {role.label}</Button>)}</div>
     </div>
     {user && <details className="mt-6 text-xs text-muted-foreground"><summary>Demo account setup · environment provisioner only</summary><Button type="button" variant="outline" size="sm" className="mt-3" disabled={busy} onClick={async()=>{setBusy(true);setError('');try{setIdentities(await provision());}catch(failure){setError(failure instanceof Error ? failure.message : 'Setup failed.');}finally{setBusy(false);}}}>Create demo identities</Button>{identities !== null && <output data-demo-identities={JSON.stringify(identities)} className="mt-2 block">Demo identities created. Workspace activation is pending.</output>}</details>}
   </section>;

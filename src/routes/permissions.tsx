@@ -24,7 +24,7 @@ const base: Record<Role, Lvl[]> = {
   "Performance Marketer": ["view", "full", "full", "full", "view", "view", "none", "none", "full", "view", "view", "none"],
   "Creative Strategist": ["view", "full", "view", "view", "full", "view", "none", "none", "full", "none", "none", "none"],
   "Account Manager": ["full", "full", "view", "full", "full", "full", "none", "view", "full", "view", "none", "none"],
-  "Finance Manager": ["view", "none", "none", "view", "none", "none", "full", "full", "none", "none", "none", "view"],
+  "Finance Manager": ["view", "none", "none", "view", "none", "view", "full", "full", "view", "none", "none", "view"],
 };
 
 function Permissions() {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { seedWorkspace, plans } from "./data";
 import { totals, dailySeries, forecast, brandFinance, filteredCampaigns } from "./analytics";
 import { metrics, fmtRoas, marketingContribution } from "../format";
-import { can, agencyCanAccess, BRAND_ROLES } from "./model";
+import { can, agencyCanAccess, BRAND_ROLES, normalizeBrandRole } from "./model";
 import { approvalDecision, useBrandStore } from "./store";
 import { demoAnswer } from "./assistant";
 import { scopeWorkspace } from "./model";
@@ -62,7 +62,7 @@ describe("Brand OS sample business rules", () => {
 });
 describe("Brand OS demo access and audit rules", () => {
   it("finance content is omitted from every marketing-role workspace projection", () => {
-    const w = scopeWorkspace(seedWorkspace(), "Marketing Manager");
+    const w = scopeWorkspace(seedWorkspace(), "Brand Manager");
     expect(w.invoices).toEqual([]);
     expect(w.payments).toEqual([]);
     expect(w.expenses).toEqual([]);
@@ -94,24 +94,17 @@ describe("Brand OS demo access and audit rules", () => {
       ),
     ).toBe(true);
   });
-  it("Brand Admin manages team and agencies but does not receive finance access", () => {
-    expect(can("Brand Admin", "admin")).toBe(true);
-    expect(can("Brand Admin", "finance")).toBe(false);
+  it("Brand OS has exactly two roles", () => {
+    expect([...BRAND_ROLES]).toEqual(["Brand Owner", "Brand Manager"]);
   });
-  it("Marketing Manager accesses marketing and approvals, not finance or team administration", () => {
-    expect(can("Marketing Manager", "marketing")).toBe(true);
-    expect(can("Marketing Manager", "approve")).toBe(true);
-    expect(can("Marketing Manager", "finance")).toBe(false);
-    expect(can("Marketing Manager", "admin")).toBe(false);
+  it("Brand Manager uses marketing, communication, approvals and AI but not billing or settings", () => {
+    for (const p of ["overview", "marketing", "collaboration", "approve", "ai"] as const) expect(can("Brand Manager", p)).toBe(true);
+    expect(can("Brand Manager", "finance")).toBe(false);
+    expect(can("Brand Manager", "admin")).toBe(false);
   });
-  it("Marketing Member has collaboration view but cannot approve or read finance", () => {
-    expect(can("Marketing Member", "collaboration")).toBe(true);
-    expect(can("Marketing Member", "approve")).toBe(false);
-    expect(can("Marketing Member", "finance")).toBe(false);
-  });
-  it("Finance Manager has finance but no marketing approval rights", () => {
-    expect(can("Finance Manager", "finance")).toBe(true);
-    expect(can("Finance Manager", "approve")).toBe(false);
+  it("retired role names in saved data become Brand Manager, never Owner", () => {
+    for (const r of ["Brand Admin", "Marketing Manager", "Finance Manager", undefined]) expect(normalizeBrandRole(r)).toBe("Brand Manager");
+    expect(normalizeBrandRole("Brand Owner")).toBe("Brand Owner");
   });
   it("one agency never sees another agency records or finance", () => {
     const w = seedWorkspace();

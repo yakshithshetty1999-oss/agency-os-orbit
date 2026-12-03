@@ -1,3 +1,4 @@
+
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
@@ -155,3 +156,7 @@ Use `C:\Users\yaaks\Downloads\CRM-OS\qa-handoff` for generated reports and logs.
 - Use the external QA directory only for generated reports and logs.
 - Do not report `PASS` if tests or the build fail.
 - Separate existing failures from newly introduced failures.
+
+## Workspace roles (CRM OS Part 1)
+- Brand OS has exactly two roles (Brand Owner, Brand Manager); retired names in saved data map to Brand Manager via `normalizeBrandRole`, never Owner, so stale data cannot escalate.
+- Agency Admin and SEO Specialist are retired from active options; their demo accounts and history are kept but `signInDemo` rejects them (`isActiveDemoSlug`). Communication Hub and the AI Assistant are member-shared pages; Agency Owner opens every Agency OS page.

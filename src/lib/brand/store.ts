@@ -5,6 +5,7 @@ import {
   can,
   type Workspace,
   type BrandRole,
+  normalizeBrandRole,
   type Collection,
   type BrandApi,
   type Agency,
@@ -158,7 +159,23 @@ export const useBrandStore = create<BrandStore>()(
       },
       reset: () => set(initial()),
     }),
-    { name: "brand-os-demo-v1", version: 1, skipHydration: true },
+    {
+      name: "brand-os-demo-v1",
+      version: 2,
+      skipHydration: true,
+      // v2: only Brand Owner and Brand Manager remain; map retired roles in saved data.
+      migrate: (persisted) => {
+        const st = (persisted ?? {}) as { role?: unknown; workspaces?: { team?: { role?: unknown }[] }[] };
+        return {
+          ...st,
+          role: normalizeBrandRole(st.role),
+          workspaces: (st.workspaces ?? []).map((w) => ({
+            ...w,
+            team: (w.team ?? []).map((m) => ({ ...m, role: normalizeBrandRole(m.role) })),
+          })),
+        } as never;
+      },
+    },
   ),
 );
 // Clearly separated demo adapter: no external traffic, no OAuth success, no credentials.
