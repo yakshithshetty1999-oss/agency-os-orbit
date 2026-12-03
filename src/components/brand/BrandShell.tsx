@@ -409,7 +409,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
                 <DropdownMenuItem
                   className="min-h-11"
                   onSelect={async () => {
-                    await supabase.auth.signOut();
+                    await crmAuth.signOut();
                     await account.refresh();
                     void navigate({ to: "/brand/login" });
                   }}

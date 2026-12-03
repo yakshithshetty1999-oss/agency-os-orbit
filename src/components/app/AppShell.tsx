@@ -149,9 +149,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Popover>
             )}
             <ThemeToggle />
-<<<<<<< HEAD
-            {user ? <Button variant="ghost" size="icon" className="size-8" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut className="size-4"/></Button> : <Button variant="ghost" size="icon" className="size-8" aria-label="Agency sign in" title="Agency sign in" asChild><Link to="/login"><LogIn className="size-4"/></Link></Button>}
-            <Button variant="ghost" size="icon" className="size-8" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
+            {user ? <Button variant="ghost" size="icon" className="size-9" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut className="size-4"/></Button> : <Button variant="ghost" size="icon" className="size-9" aria-label="Agency sign in" title="Agency sign in" asChild><Link to="/login"><LogIn className="size-4"/></Link></Button>}
+            <Button variant="ghost" size="icon" className="size-9" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
             <div className="hidden items-center gap-2 pl-1 md:flex">
               <Avatar name={profileName} />
               <div className="leading-tight"><p className="text-xs font-medium">{profileName}</p><p className="text-[10px] text-muted-foreground">{user?.email ?? (slug ? "Demo workspace" : brand ? `Brand user · ${brandClient?.name}` : "Agency Owner")}</p></div>
