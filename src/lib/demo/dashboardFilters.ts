@@ -169,6 +169,10 @@ export function aggregateDemoTeamWorkload(employees: Employee[], tasks: Task[], 
     }
 
     const member = members[index];
+    if (!member) {
+      unmatchedTaskCount += 1;
+      return;
+    }
     member.assignedTasks += 1;
     if (Object.prototype.hasOwnProperty.call(member.statusCounts, task.status)) member.statusCounts[task.status] += 1;
     if (overdueTaskIds.has(task.id)) member.overdueTasks += 1;

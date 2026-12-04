@@ -3,11 +3,11 @@ import { alerts, clients, employees, findings as demoFindings, invoices, tasks, 
 import { activeDemoProjectNames, aggregateDemoTeamWorkload, buildDemoClientWatchlist, filterCriticalAlerts, filterDemoTasks, matchesClientStatus, matchesInvoiceStatus } from "./dashboardFilters";
 
 const watchlistInvoice = (id: string, clientId: string, status: Invoice["status"], amount = 100, due = "2026-11-20"): Invoice => ({
-  ...invoices[0], id, clientId, status, amount, due,
+  ...invoices[0]!, id, clientId, status, amount, due,
 });
 
 const watchlistFinding = (id: string, clientId: string, patch: Partial<Finding> = {}): Finding => ({
-  ...demoFindings[0], id, clientId, status: "Open", basis: "Evidence", severity: "High", ...patch,
+  ...demoFindings[0]!, id, clientId, status: "Open", basis: "Evidence", severity: "High", ...patch,
 });
 const allActiveClients = clients.map((client) => ({ ...client, status: "Active" as const }));
 
@@ -21,8 +21,8 @@ describe("Agency dashboard drill-down filters", () => {
     expect(rows.map((c) => c.id)).toEqual(clients.filter((c) => c.status === "Active").map((c) => c.id));
   });
   it("Overdue tasks ignores missing dates and excludes only Completed status", () => {
-    const missingDate = { ...tasks[0], id: "missing-date", due: "" };
-    const cancelled = { ...tasks[0], id: "cancelled-overdue", status: "Cancelled" as (typeof tasks)[number]["status"], due: "2026-11-20" };
+    const missingDate = { ...tasks[0]!, id: "missing-date", due: "" };
+    const cancelled = { ...tasks[0]!, id: "cancelled-overdue", status: "Cancelled" as (typeof tasks)[number]["status"], due: "2026-11-20" };
     expect(filterDemoTasks([...tasks, missingDate, cancelled], "overdue", TODAY).map((t) => t.id)).toEqual(["t5", "t7", "cancelled-overdue"]);
   });
   it("critical alerts excludes resolved alerts and other severities", () => {
@@ -45,36 +45,36 @@ describe("Agency dashboard drill-down filters", () => {
   it("matches assignments to employees by normalized assignee name only", () => {
     const neha = employees.filter((employee) => employee.name === "Neha Kulkarni");
     const workload = aggregateDemoTeamWorkload(neha, [
-      { ...tasks[0], assignee: "  nEha Kulkarni  " },
-      { ...tasks[1], id: "unmatched", assignee: "Unknown Employee" },
+      { ...tasks[0]!, assignee: "  nEha Kulkarni  " },
+      { ...tasks[1]!, id: "unmatched", assignee: "Unknown Employee" },
     ], TODAY);
 
-    expect(workload.members[0].assignedTasks).toBe(1);
+    expect(workload.members[0]!.assignedTasks).toBe(1);
     expect(workload.unmatchedTaskCount).toBe(1);
   });
 
   it("keeps all four exact task statuses separate", () => {
     const workload = aggregateDemoTeamWorkload(employees.filter((employee) => employee.name === "Neha Kulkarni"), [
-      { ...tasks[0], status: "Not Started" },
-      { ...tasks[0], id: "in-progress", status: "In Progress" },
-      { ...tasks[0], id: "review", status: "Review" },
-      { ...tasks[0], id: "completed", status: "Completed" },
+      { ...tasks[0]!, status: "Not Started" },
+      { ...tasks[0]!, id: "in-progress", status: "In Progress" },
+      { ...tasks[0]!, id: "review", status: "Review" },
+      { ...tasks[0]!, id: "completed", status: "Completed" },
     ], TODAY);
 
-    expect(workload.members[0].statusCounts).toEqual({ "Not Started": 1, "In Progress": 1, Review: 1, Completed: 1 });
+    expect(workload.members[0]!.statusCounts).toEqual({ "Not Started": 1, "In Progress": 1, Review: 1, Completed: 1 });
   });
 
   it("uses the dashboard snapshot for overdue counts and keeps overdue work in its status bucket", () => {
     const workload = aggregateDemoTeamWorkload(employees.filter((employee) => employee.name === "Neha Kulkarni"), [
-      { ...tasks[0], due: "2026-11-20", status: "In Progress" },
-      { ...tasks[0], id: "due-today", due: TODAY, status: "Review" },
-      { ...tasks[0], id: "completed-overdue", due: "2026-11-20", status: "Completed" },
-      { ...tasks[0], id: "missing-due", due: "", status: "Not Started" },
+      { ...tasks[0]!, due: "2026-11-20", status: "In Progress" },
+      { ...tasks[0]!, id: "due-today", due: TODAY, status: "Review" },
+      { ...tasks[0]!, id: "completed-overdue", due: "2026-11-20", status: "Completed" },
+      { ...tasks[0]!, id: "missing-due", due: "", status: "Not Started" },
     ], TODAY);
 
-    expect(workload.members[0].overdueTasks).toBe(1);
-    expect(workload.members[0].statusCounts["In Progress"]).toBe(1);
-    expect(workload.members[0].statusCounts.Completed).toBe(1);
+    expect(workload.members[0]!.overdueTasks).toBe(1);
+    expect(workload.members[0]!.statusCounts["In Progress"]).toBe(1);
+    expect(workload.members[0]!.statusCounts.Completed).toBe(1);
   });
 
   it("includes employees with no tasks and assigns zero workload share safely", () => {
@@ -87,7 +87,7 @@ describe("Agency dashboard drill-down filters", () => {
   });
 
   it("handles no employees without division by zero and leaves tasks unattributed", () => {
-    const workload = aggregateDemoTeamWorkload([], [tasks[0]], TODAY);
+    const workload = aggregateDemoTeamWorkload([], [tasks[0]!], TODAY);
 
     expect(workload.members).toEqual([]);
     expect(workload.totalAssignedTasks).toBe(0);
@@ -98,9 +98,9 @@ describe("Agency dashboard drill-down filters", () => {
     const neha = employees.find((employee) => employee.name === "Neha Kulkarni")!;
     const zoya = employees.find((employee) => employee.name === "Zoya Khan")!;
     const workload = aggregateDemoTeamWorkload([neha, zoya], [
-      { ...tasks[0], assignee: neha.name },
-      { ...tasks[1], assignee: neha.name },
-      { ...tasks[2], assignee: zoya.name },
+      { ...tasks[0]!, assignee: neha.name },
+      { ...tasks[1]!, assignee: neha.name },
+      { ...tasks[2]!, assignee: zoya.name },
     ], TODAY);
 
     expect(workload.totalAssignedTasks).toBe(3);
@@ -108,8 +108,8 @@ describe("Agency dashboard drill-down filters", () => {
   });
 
   it("does not attribute tasks when employee names are ambiguous", () => {
-    const duplicateName = { ...employees[0], id: "duplicate", name: employees[0].name.toUpperCase() };
-    const workload = aggregateDemoTeamWorkload([employees[0], duplicateName], [tasks[0]], TODAY);
+    const duplicateName = { ...employees[0]!, id: "duplicate", name: employees[0]!.name.toUpperCase() };
+    const workload = aggregateDemoTeamWorkload([employees[0]!, duplicateName], [tasks[0]!], TODAY);
 
     expect(workload.members.every((member) => member.assignedTasks === 0)).toBe(true);
     expect(workload.unmatchedTaskCount).toBe(1);
@@ -118,8 +118,8 @@ describe("Agency dashboard drill-down filters", () => {
   it("includes only exact Overdue invoices and matches them by clientId", () => {
     const rows = buildDemoClientWatchlist(allActiveClients, [watchlistInvoice("due", "gut-odos", "Overdue")], []).rows;
     expect(rows).toHaveLength(1);
-    expect(rows[0].client.id).toBe("gut-odos");
-    expect(rows[0].overdueInvoices).toHaveLength(1);
+    expect(rows[0]!.client.id).toBe("gut-odos");
+    expect(rows[0]!.overdueInvoices).toHaveLength(1);
   });
 
   it("excludes Sent, Paid, Draft and Cancelled invoices", () => {
@@ -139,16 +139,16 @@ describe("Agency dashboard drill-down filters", () => {
       watchlistInvoice("earlier", "gut-odos", "Overdue", 750, "2026-11-10"),
     ], []);
     expect(result.rows).toHaveLength(1);
-    expect(result.rows[0].overdueInvoices).toHaveLength(2);
-    expect(result.rows[0].overdueInvoiceAmount).toBe(1000);
-    expect(result.rows[0].earliestOverdueDue).toBe("2026-11-10");
-    expect(result.rows[0].overdueInvoices.map((invoice) => invoice.id)).toEqual(["earlier", "later"]);
+    expect(result.rows[0]!.overdueInvoices).toHaveLength(2);
+    expect(result.rows[0]!.overdueInvoiceAmount).toBe(1000);
+    expect(result.rows[0]!.earliestOverdueDue).toBe("2026-11-10");
+    expect(result.rows[0]!.overdueInvoices.map((invoice) => invoice.id)).toEqual(["earlier", "later"]);
   });
 
   it("includes only exact Churn risk status as a standalone status reason", () => {
     const result = buildDemoClientWatchlist(clients, [], []);
     expect(result.rows.map((row) => row.client.id)).toEqual(["gut-odos"]);
-    expect(result.rows[0].churnRisk).toBe(true);
+    expect(result.rows[0]!.churnRisk).toBe(true);
   });
 
   it("does not include Paused or Onboarding clients solely by status", () => {
@@ -182,8 +182,8 @@ describe("Agency dashboard drill-down filters", () => {
     const result = buildDemoClientWatchlist(clients, [watchlistInvoice("due", "gut-odos", "Overdue", 500)], [watchlistFinding("finding", "gut-odos")]);
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]).toMatchObject({ churnRisk: true, overdueInvoiceAmount: 500 });
-    expect(result.rows[0].overdueInvoices).toHaveLength(1);
-    expect(result.rows[0].findings.map((finding) => finding.id)).toEqual(["finding"]);
+    expect(result.rows[0]!.overdueInvoices).toHaveLength(1);
+    expect(result.rows[0]!.findings.map((finding) => finding.id)).toEqual(["finding"]);
   });
 
   it("orders overdue clients by oldest due date before other attention categories", () => {
@@ -212,7 +212,7 @@ describe("Agency dashboard drill-down filters", () => {
       watchlistFinding("medium", "evolving-apes", { severity: "Medium" }),
       watchlistFinding("critical", "evolving-apes", { severity: "Critical" }),
     ]);
-    expect(result.rows[0].findings.map((finding) => finding.severity)).toEqual(["Critical", "Medium"]);
+    expect(result.rows[0]!.findings.map((finding) => finding.severity)).toEqual(["Critical", "Medium"]);
   });
 
   it("reports unmatched Evidence findings without attributing them to a client", () => {

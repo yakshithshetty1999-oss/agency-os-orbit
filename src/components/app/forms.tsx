@@ -189,7 +189,7 @@ export function ClientDialog({ open, onOpenChange, client }: { open: boolean; on
                       value={contact.name}
                       onChange={(e) => {
                         const contacts = [...f.contacts];
-                        contacts[idx] = { ...contacts[idx], name: e.target.value };
+                        contacts[idx] = { ...contacts[idx]!, name: e.target.value };
                         setF({ ...f, contacts });
                       }}
                       placeholder="Contact name"
@@ -201,7 +201,7 @@ export function ClientDialog({ open, onOpenChange, client }: { open: boolean; on
                       value={contact.role}
                       onChange={(e) => {
                         const contacts = [...f.contacts];
-                        contacts[idx] = { ...contacts[idx], role: e.target.value };
+                        contacts[idx] = { ...contacts[idx]!, role: e.target.value };
                         setF({ ...f, contacts });
                       }}
                       placeholder="Primary contact"
@@ -213,7 +213,7 @@ export function ClientDialog({ open, onOpenChange, client }: { open: boolean; on
                       value={contact.email}
                       onChange={(e) => {
                         const contacts = [...f.contacts];
-                        contacts[idx] = { ...contacts[idx], email: e.target.value };
+                        contacts[idx] = { ...contacts[idx]!, email: e.target.value };
                         setF({ ...f, contacts });
                       }}
                       placeholder="name@brand.in"

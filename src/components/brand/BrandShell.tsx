@@ -2,7 +2,7 @@ import { useAssistantStore } from "@/lib/assistant/store";
 import { Bot, ShieldAlert } from "lucide-react";
 import { OsSwitcher } from "@/components/app/OsSwitcher";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react/router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
   ChevronDown,
@@ -39,7 +39,7 @@ import { can } from "@/lib/brand/model";
 import { useBrandStore } from "@/lib/brand/store";
 import { useBrand } from "./useBrand";
 import { BrandActivityTracker } from "./BrandActivityTracker";
-import { useBrandAccount } from "./account";
+import { BrandAccountProvider, useBrandAccount } from "./account";
 import { Modal } from "./ui";
 import { useCrmAuth } from "@/components/auth/CrmAuth";
 import { cn } from "@/lib/utils";
@@ -88,7 +88,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
   const nav = brandNavigation
     .map((g) => ({ ...g, items: g.items.filter((i) => can(b.role, i.permission)) }))
     .filter((g) => g.items.length);
-  const profileName = resolveProfileName(account.profile?.display_name, account.user?.user_metadata?.display_name, account.user?.user_metadata?.full_name, account.user?.user_metadata?.name, account.user?.email?.split("@")[0], b.workspace.profile.contact, "Brand user");
+  const profileName = resolveProfileName(account.profile?.display_name, account.user?.user_metadata?.['display_name'], account.user?.user_metadata?.['full_name'], account.user?.user_metadata?.['name'], account.user?.email?.split("@")[0], b.workspace.profile.contact, "Brand user");
   const themeMode = useThemeMode();
   const sidebar = (mini: boolean) => (
     <div className="flex h-full flex-col">

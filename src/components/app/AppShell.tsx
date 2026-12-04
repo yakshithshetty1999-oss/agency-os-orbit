@@ -81,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const brandClient = clients.find((c) => c.id === brandClientId);
   const demoUser = employees.find((employee) => employee.role === "Agency Owner") ?? employees[0];
   const profileName = user
-    ? resolveProfileName(user.user_metadata?.display_name, user.user_metadata?.full_name, user.user_metadata?.name, user.email?.split("@")[0], "Signed-in user")
+    ? resolveProfileName(user.user_metadata?.['display_name'], user.user_metadata?.['full_name'], user.user_metadata?.['name'], user.email?.split("@")[0], "Signed-in user")
     : slug
       ? resolveProfileName(`Demo ${slug}`)
       : resolveProfileName(demoUser?.name, "Agency user");

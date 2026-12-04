@@ -337,7 +337,7 @@ export function DataTable<T extends { id: string }>({
     if (element.firstElementChild) observer?.observe(element.firstElementChild);
     window.addEventListener("resize", measure);
     return () => { observer?.disconnect(); window.removeEventListener("resize", measure); };
-  }, [columns.length, sorted.length]);
+  }, [columns.length, rows.length, q, page]);
   const openRecord = (row: T) => onOpen ? onOpen(row) : setSelected(row);
   const activeFilter = statusFilter ?? filter;
   const filtered = rows.filter(
