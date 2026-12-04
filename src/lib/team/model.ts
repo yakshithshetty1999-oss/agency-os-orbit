@@ -2,7 +2,82 @@
 export const TASK_STATUSES = ["To Do", "In Progress", "Review", "Revision Required", "Approved", "Completed", "Blocked", "Cancelled"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 export const PRIORITIES = ["Low", "Medium", "High", "Urgent"] as const;
+export type ProjectPriority = (typeof PRIORITIES)[number];
 export const PROJECT_STATUSES = ["Planning", "Active", "On Hold", "Delivered", "Cancelled"] as const;
+export const MILESTONE_STATUSES = ["Not Started", "In Progress", "Completed"] as const;
+export type MilestoneStatus = (typeof MILESTONE_STATUSES)[number];
+
+export function isProjectPriority(value: unknown): value is ProjectPriority {
+  return typeof value === "string" && PRIORITIES.some((priority) => priority === value);
+}
+
+export type ProjectFilters = {
+  status?: string | undefined;
+  priority?: string | undefined;
+  startDateFrom?: string | undefined;
+  startDateTo?: string | undefined;
+};
+
+type FilterableProject = {
+  status: string;
+  priority: string;
+  start_date: string | null;
+};
+
+export function projectsForFilters<T extends FilterableProject>(
+  projects: T[],
+  filters: ProjectFilters,
+): T[] {
+  const priority = isProjectPriority(filters.priority) ? filters.priority : undefined;
+
+  return projects.filter((project) => {
+    if (
+      filters.status === "active" &&
+      !["Active", "Planning"].includes(project.status)
+    ) {
+      return false;
+    }
+    if (
+      filters.status === "open" &&
+      ["Delivered", "Cancelled"].includes(project.status)
+    ) {
+      return false;
+    }
+    if (priority && project.priority !== priority) return false;
+    if (
+      filters.startDateFrom &&
+      (!project.start_date || project.start_date < filters.startDateFrom)
+    ) {
+      return false;
+    }
+    if (
+      filters.startDateTo &&
+      (!project.start_date || project.start_date > filters.startDateTo)
+    ) {
+      return false;
+    }
+    return true;
+  });
+}
+
+export function isMilestoneStatus(value: unknown): value is MilestoneStatus {
+  return typeof value === "string" && MILESTONE_STATUSES.some((status) => status === value);
+}
+
+/** Reads the new status column while retaining compatibility with older done-only rows. */
+export function milestoneStatusFromValues(status: unknown, done: boolean): MilestoneStatus {
+  if (isMilestoneStatus(status)) return status;
+  return done ? "Completed" : "Not Started";
+}
+
+export function milestoneDoneFromStatus(status: MilestoneStatus): boolean {
+  return status === "Completed";
+}
+
+export function milestoneStatusUpdate(status: MilestoneStatus) {
+  return { status };
+}
+
 export const PERMISSIONS: { key: string; label: string }[] = [
   { key: "team.manage", label: "Manage members, invites and roles" },
   { key: "projects.manage", label: "Create and manage projects" },

@@ -1553,29 +1553,35 @@ export type Database = {
         Row: {
           agency_id: string
           created_at: string
+          description: string
           done: boolean
           due: string | null
           id: string
           project_id: string
+          status: string
           title: string
         }
         ComputedFields: never
         Insert: {
           agency_id: string
           created_at?: string
+          description?: string
           done?: boolean
           due?: string | null
           id?: string
           project_id: string
+          status?: string
           title: string
         }
         Update: {
           agency_id?: string
           created_at?: string
+          description?: string
           done?: boolean
           due?: string | null
           id?: string
           project_id?: string
+          status?: string
           title?: string
         }
         Relationships: [
@@ -1588,10 +1594,10 @@ export type Database = {
           },
           {
             foreignKeyName: "team_milestones_project_id_fkey"
-            columns: ["project_id"]
+            columns: ["project_id", "agency_id"]
             isOneToOne: false
             referencedRelation: "team_projects"
-            referencedColumns: ["id"]
+            referencedColumns: ["id", "agency_id"]
           },
         ]
       }
@@ -1642,7 +1648,10 @@ export type Database = {
           member_ids: string[]
           name: string
           owner_id: string
+          priority: string
+          start_date: string | null
           status: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -1657,7 +1666,10 @@ export type Database = {
           member_ids?: string[]
           name: string
           owner_id: string
+          priority?: string
+          start_date?: string | null
           status?: string
+          updated_at?: string
         }
         Update: {
           agency_id?: string
@@ -1671,7 +1683,10 @@ export type Database = {
           member_ids?: string[]
           name?: string
           owner_id?: string
+          priority?: string
+          start_date?: string | null
           status?: string
+          updated_at?: string
         }
         Relationships: [
           {
