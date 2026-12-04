@@ -28,9 +28,9 @@ function Revenue() {
   const opex = tot.employee + tot.software + tot.other + overhead;
   return (
     <>
-      <PageHeader title="Demo Revenue & Cost Estimates" description="Seeded retainer amounts and allocated direct costs; these estimates are not verified accounting or net income." />
+      <PageHeader title="Demo Revenue & Cost Estimates" description="Retainer values are nominal amounts, not revenue collected. Project and overhead figures are explicit demo assumptions; estimates are not verified accounting or net income." />
       <div className="grid grid-cols-1 gap-3 min-[24rem]:grid-cols-2 md:grid-cols-4">
-        <Kpi label="Estimated Demo Revenue" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(rec + extra)} hint={`Non-paused retainers + assumed ${inr(extra)} project amount`} />
+        <Kpi label="Retainers + Assumed Project Amount (Demo)" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(rec + extra)} hint={`Projection only · includes assumed ${inr(extra)} project amount, not collected cash`} />
         <Kpi label="Monthly Retainers (Demo)" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(rec)} hint="Nominal retainers for non-paused clients" />
         <Kpi label="Non-paused Retainer Clients" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={String(clients.filter((c) => c.status !== "Paused").length)} />
         <Kpi label="Outstanding Payments" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(outstanding)} hint="Demo invoice-status balance · Sent + Overdue" />

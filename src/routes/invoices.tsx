@@ -54,7 +54,7 @@ function Invoices() {
   const sum = (x: InvoiceStatus[]) => s.invoices.filter((i) => x.includes(i.status)).reduce((a, i) => a + i.amount, 0);
   return (
     <>
-      <PageHeader title="Invoices & Payments" description="Demo invoice statuses only. Payments are simulated; Paid totals show invoices currently marked Paid, with no verified payment date or gateway." actions={<Button size="sm" onClick={() => openForm()}><Plus className="size-3.5" />Create invoice</Button>} />
+      <PageHeader title="Invoices & Payments" description="Demo invoice statuses only. Paid totals include invoices currently marked Paid; payments are simulated, with no paid date or payment gateway connected. This is not verified cash collection for any month." actions={<Button size="sm" onClick={() => openForm()}><Plus className="size-3.5" />Create invoice</Button>} />
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="Paid Invoices (Demo)" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(sum(["Paid"]))} hint="Current Paid status · no paid date recorded" /><Kpi label="Awaiting payment" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(sum(["Sent"]))} /><Kpi label="Overdue" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(sum(["Overdue"]))} /><Kpi label="Drafts" labelClassName="min-w-0 whitespace-normal break-words leading-tight" value={inr(sum(["Draft"]))} />
       </div>

@@ -1,4 +1,4 @@
-import type { Alert, Client, ClientStatus, Employee, Finding, Invoice, InvoiceStatus, Task, TaskStatus } from "./data";
+import type { Alert, Client, ClientStatus, Employee, Finding, Invoice, InvoiceStatus, Message, Task, TaskStatus } from "./data";
 
 /** The lowercase "active" filter remains a legacy not-paused view; exact status values match only that status. */
 export function matchesClientStatus(status: ClientStatus, filter: string) {
@@ -16,6 +16,32 @@ export function matchesInvoiceStatus(status: InvoiceStatus, filter: string) {
 
 export function filterCriticalAlerts<T extends Pick<Alert, "severity" | "resolved">>(alerts: T[]): T[] {
   return alerts.filter((alert) => !alert.resolved && alert.severity === "critical");
+}
+
+export type DemoRecentActivity =
+  | { kind: "message"; id: string; at: string; clientId: string; channel: Message["channel"]; actor: string; summary: string }
+  | { kind: "alert"; id: string; at: string; title: string; summary: string };
+
+/** Uses only timestamped messages and alerts already present in the Agency demo store. */
+export function buildDemoRecentActivity(messages: Message[], alerts: Alert[], limit = 5): DemoRecentActivity[] {
+  return [
+    ...messages.map((message): DemoRecentActivity => ({
+      kind: "message",
+      id: message.id,
+      at: message.at,
+      clientId: message.clientId,
+      channel: message.channel,
+      actor: message.from,
+      summary: message.text,
+    })),
+    ...alerts.map((alert): DemoRecentActivity => ({
+      kind: "alert",
+      id: alert.id,
+      at: alert.at,
+      title: alert.title,
+      summary: alert.detail,
+    })),
+  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
 }
 
 export interface DemoClientWatchlistRow {

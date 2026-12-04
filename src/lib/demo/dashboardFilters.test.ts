@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { alerts, clients, employees, findings as demoFindings, invoices, tasks, TODAY, type Finding, type Invoice } from "./data";
-import { activeDemoProjectNames, aggregateDemoTeamWorkload, buildDemoClientWatchlist, filterCriticalAlerts, filterDemoTasks, matchesClientStatus, matchesInvoiceStatus } from "./dashboardFilters";
+import { alerts, clients, employees, findings as demoFindings, invoices, messages, tasks, TODAY, type Finding, type Invoice } from "./data";
+import { activeDemoProjectNames, aggregateDemoTeamWorkload, buildDemoClientWatchlist, buildDemoRecentActivity, filterCriticalAlerts, filterDemoTasks, matchesClientStatus, matchesInvoiceStatus } from "./dashboardFilters";
 
 const watchlistInvoice = (id: string, clientId: string, status: Invoice["status"], amount = 100, due = "2026-11-20"): Invoice => ({
   ...invoices[0]!, id, clientId, status, amount, due,
@@ -27,6 +27,13 @@ describe("Agency dashboard drill-down filters", () => {
   });
   it("critical alerts excludes resolved alerts and other severities", () => {
     expect(filterCriticalAlerts(alerts).map((a) => a.id)).toEqual(alerts.filter((a) => a.severity === "critical" && !a.resolved).map((a) => a.id));
+  });
+  it("builds recent activity from existing messages and alerts in timestamp order", () => {
+    const activity = buildDemoRecentActivity(messages, alerts, 3);
+
+    expect(activity.map((item) => item.id)).toEqual(["al1", "ms1", "al2"]);
+    expect(activity[1]).toMatchObject({ kind: "message", clientId: "evolving-apes", actor: "Rohan Mehta" });
+    expect(buildDemoRecentActivity([], [], 3)).toEqual([]);
   });
   it("Overdue invoice filtering excludes Sent invoices", () => {
     const rows = invoices.filter((i) => matchesInvoiceStatus(i.status, "Overdue"));

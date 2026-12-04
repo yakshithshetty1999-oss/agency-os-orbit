@@ -115,7 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
           {!slug && <div className="hidden shrink-0 md:block"><OsSwitcher /></div>}
           <div className="ml-auto hidden shrink-0 items-center gap-1.5 md:flex">
-            {!brand && !slug && path !== "/ai" && (
+            {!brand && path !== "/ai" && (!slug || demoPageAllowed("/ai", slug)) && (
               <Button variant="default" size="icon" className="size-9 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
                 <Link to="/ai"><BotIcon className="size-4" /></Link>
               </Button>
@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
               </Select>
             )}
-            {!brand && !slug && (
+            {!brand && (!slug || demoPageAllowed("/alerts", slug)) && (
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="ghost" size="icon" className="relative size-9" aria-label="Notifications">
@@ -156,13 +156,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="leading-tight"><p className="text-xs font-medium">{profileName}</p><p className="text-[10px] text-muted-foreground">{user?.email ?? (slug ? "Demo workspace" : brand ? `Brand user · ${brandClient?.name}` : "Agency Owner")}</p></div>
             </div>
           </div>
-          {!brand && !slug && (
+          {!brand && (!slug || demoPageAllowed("/ai", slug)) && path !== "/ai" && (
             <Button variant="default" size="icon" className="size-9 min-h-9 min-w-9 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90 min-[375px]:min-h-10 min-[375px]:min-w-10 md:hidden" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
               <Link to="/ai"><BotIcon className="size-4" /></Link>
             </Button>
           )}
           <Button variant="ghost" size="icon" className="size-9 min-h-9 min-w-9 shrink-0 min-[375px]:min-h-10 min-[375px]:min-w-10 md:hidden" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
-          {!brand && !slug && (
+          {!brand && (!slug || demoPageAllowed("/alerts", slug)) && (
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative size-9 min-h-9 min-w-9 shrink-0 min-[375px]:min-h-10 min-[375px]:min-w-10 md:hidden" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
@@ -195,6 +195,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <ProfileAvatar name={profileName} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{getProfileFirstName(profileName)}</p>
+                  {user?.email && <p className="truncate text-xs text-muted-foreground">{user.email}</p>}
                 </div>
               </div>
               <DropdownMenuSeparator />
