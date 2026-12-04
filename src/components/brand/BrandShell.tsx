@@ -46,7 +46,6 @@ import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -194,6 +193,18 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           </div>
         ))}
       </nav>
+      <div className="shrink-0 border-t px-3 py-2">
+        <Button
+          variant="ghost"
+          className={cn("w-full justify-start", mini && "justify-center px-2")}
+          aria-label="Brand OS help"
+          title={mini ? "Help" : undefined}
+          onClick={() => { setMobile(false); setHelp(true); }}
+        >
+          <CircleHelp className="size-4 shrink-0" />
+          {!mini && <span>Help</span>}
+        </Button>
+      </div>
       <div className="shrink-0 border-t p-3">
         <div className={cn("flex items-center gap-2", mini && "flex-col justify-center")}>
           <Avatar name={account.profile?.display_name || b.workspace.profile.contact} />
@@ -294,7 +305,6 @@ function BrandShellContent({ children }: { children: ReactNode }) {
                 </Link>
               </Button>
             )}
-            <ThemeToggle />
             <Button
               variant="ghost"
               size="icon"
@@ -376,17 +386,9 @@ function BrandShellContent({ children }: { children: ReactNode }) {
                 <ProfileAvatar name={profileName} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{getProfileFirstName(profileName)}</p>
+                  {account.user?.email && <p className="truncate text-xs text-muted-foreground">{account.user.email}</p>}
                 </div>
               </div>
-              <DropdownMenuGroup className="grid grid-cols-2 gap-1">
-                <DropdownMenuItem asChild className="min-h-8 justify-center px-1 text-[11px]">
-                  <Link to="/brand/settings/profile">Profile &amp; settings</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="min-h-8 justify-center px-1 text-[11px]" onSelect={() => setHelp(true)}>
-                  <CircleHelp aria-hidden="true" className="size-3.5" />
-                  Help
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="px-2 text-xs text-muted-foreground">Workspace</DropdownMenuLabel>
               <DropdownMenuRadioGroup value="brand" aria-label="Workspace" onValueChange={(value) => { if (value === "agency") void navigate({ to: "/" }); else if (value === "brand") void navigate({ to: "/brand/dashboard" }); }}>
