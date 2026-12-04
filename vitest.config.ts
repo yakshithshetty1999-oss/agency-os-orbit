@@ -9,19 +9,10 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
-    resolve: {
-      alias: {
-        "@": path.resolve(__dirname, "./src"),
-        "@tanstack/react/router": path.resolve(__dirname, "./node_modules/@tanstack/react-router/dist/esm/index.js"),
-      },
-      tsconfigPaths: true,
-    },
   },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "@tanstack/react/router": path.resolve(__dirname, "./node_modules/@tanstack/react-router/dist/esm/index.js"),
     },
-    tsconfigPaths: true,
   },
 });
