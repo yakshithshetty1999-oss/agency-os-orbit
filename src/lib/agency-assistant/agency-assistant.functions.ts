@@ -10,6 +10,8 @@ export const askAgencyAssistant = createServerFn({ method: "POST" })
   .inputValidator(z.object({ messages: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(12000) })).min(1).max(40), context: z.string().max(120000), mode: z.string().max(20), attachments: z.array(z.object({ name: z.string().max(200), mime: z.string().max(100), kind: z.enum(["image", "pdf", "text"]), data: z.string().max(9_000_000) })).max(5).optional() }))
   .handler(async ({ data, context }) => {
     await requireNonDemoAccount(context.supabase);
+    const { requireAiQuota, recordAiUsage } = await import("@/lib/ai-quota.server");
+    await requireAiQuota(context.supabase, "agency-assistant");
     const { runAgencyAssistant } = await import("./agency-assistant.server");
     const { retrieve, knowledgeContext } = await import("@/lib/knowledge/rag.server");
     // Retrieval runs as the signed-in user (RLS + auth.uid() in match_kb_chunks): only this agency's own documents.
@@ -20,7 +22,7 @@ export const askAgencyAssistant = createServerFn({ method: "POST" })
     const { teamContext } = await import("@/lib/team/context.server");
     let team = ""; try { team = await teamContext(context.supabase, context.userId); } catch (e) { team = `TEAM WORKSPACE: unavailable (${(e as Error).message}).`; }
     const res = await runAgencyAssistant({ ...data, knowledge: `${knowledge}\n\n${team}` });
-    if (res.ok && res.usage) await context.supabase.from("ai_usage").insert({ feature: "agency-assistant", model: "openai/gpt-6-astra", input_tokens: res.usage.input, output_tokens: res.usage.output });
+    if (res.ok) await recordAiUsage(context.supabase, "agency-assistant", "openai/gpt-6-astra", res.usage?.input ?? 0, res.usage?.output ?? 0);
     const cited = res.ok ? new Set(res.reply.sources.map((x) => x.replace(/[^\d]/g, ""))) : new Set<string>();
     const citations = hits.filter((h) => cited.has(String(h.n))).map((h) => ({ n: h.n, documentId: h.document_id, fileName: h.file_name, page: h.page, section: h.section, excerpt: h.content.slice(0, 400), similarity: Math.round(h.similarity * 100) / 100 }));
     return { ...res, citations, retrieved: hits.length, kbError };

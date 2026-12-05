@@ -16,6 +16,10 @@ export const askAssistant = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await requireNonDemoAccount(context.supabase);
+    const { requireAiQuota, recordAiUsage } = await import("@/lib/ai-quota.server");
+    await requireAiQuota(context.supabase, "brand-assistant");
     const { runAssistant } = await import("./assistant.server");
-    return runAssistant(data);
+    const res = await runAssistant(data);
+    if (res.ok) await recordAiUsage(context.supabase, "brand-assistant", "assistant");
+    return res;
   });
