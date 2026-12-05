@@ -190,6 +190,13 @@
       "when": 1796429394544,
       "tag": "0026_activity_events_internal_path",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796430043073,
+      "tag": "0027_projects_tasks_brand_roles_activities_hardening",
+      "breakpoints": true
     }
   ]
 }
