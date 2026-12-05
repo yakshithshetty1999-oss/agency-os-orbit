@@ -1,0 +1,1 @@
+ALTER TABLE public.activity_events ADD CONSTRAINT activity_events_internal_path CHECK (path = '' OR path ~ '^/[^/\\]' OR path = '/') NOT VALID;

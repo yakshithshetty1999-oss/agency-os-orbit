@@ -15,6 +15,11 @@ export const demoEmail = (slug: DemoSlug) => `${slug}@agencyos.demo`;
 export function isDemoSlug(value: unknown): value is DemoSlug {
   return DEMO_ROLES.some(role => role.slug === value);
 }
+/** Owner-level demo access is never self-service: anyone could otherwise take the owner role. */
+export const PUBLIC_DEMO_ROLES = ACTIVE_DEMO_ROLES.filter(r => r.slug !== 'owner');
+export function isPublicDemoSlug(value: unknown): value is DemoSlug {
+  return PUBLIC_DEMO_ROLES.some(r => r.slug === value);
+}
 export function isActiveDemoSlug(value: unknown): value is DemoSlug {
   return ACTIVE_DEMO_ROLES.some(role => role.slug === value);
 }

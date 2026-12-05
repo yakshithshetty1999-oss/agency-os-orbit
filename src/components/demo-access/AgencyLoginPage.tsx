@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { useSessionUser } from '@/components/agency-assistant/useAgencyAI';
-import { ACTIVE_DEMO_ROLES, demoEmail, demoHome, type DemoSlug } from '@/lib/demo-access/model';
+import { PUBLIC_DEMO_ROLES as ACTIVE_DEMO_ROLES, demoEmail, demoHome, type DemoSlug } from '@/lib/demo-access/model';
 import { signInDemo, provisionDemoIdentities } from '@/lib/demo-access/accounts.functions';
 
 export function AgencyLoginPage() {
