@@ -6,7 +6,7 @@ import { SortHead } from "@/components/app/SortHead";
 import { useSort } from "@/components/app/sort";
 import { Table, TableBody, TableCell, TableFooter, TableHeader, TableRow } from "@/components/ui/table";
 import { useDemo } from "@/lib/demo/store";
-import { revenueTrend } from "@/lib/demo/data";
+import { useDemo as useRevenueDemo } from "@/lib/demo/store";
 import { inr, contribution, contributionMargin, pct } from "@/lib/format";
 import { seo } from "@/lib/seo";
 
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/revenue")({
 });
 
 function Revenue() {
+  const revenueTrend = useRevenueDemo((s) => s.revenueTrend);
   const { clients, invoices } = useDemo();
   const rows = clients.map((c) => { const direct = c.costs.employee + c.costs.software + c.costs.other; return { id: c.id, name: c.name, color: c.color, retainer: c.retainer, employee: c.costs.employee, software: c.costs.software, other: c.costs.other, contribution: contribution(c.retainer, direct), margin: contributionMargin(c.retainer, direct) }; });
   const s = useSort(rows, "margin");

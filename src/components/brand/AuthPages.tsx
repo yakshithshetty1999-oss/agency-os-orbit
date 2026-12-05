@@ -11,10 +11,10 @@ import { useBrandAccount } from "./account";
 import { useBrand } from "./useBrand";
 import { FormField, Heading, EmptyState } from "./ui";
 import { ProfileFields, readProfile } from "./SettingsPages";
-import { seedWorkspace } from "@/lib/brand/data";
+import { emptyWorkspace } from "@/lib/brand/data";
 import { brandId } from "@/lib/brand/store";
 const blankProfile = {
-  ...seedWorkspace().profile,
+  ...emptyWorkspace().profile,
   name: "",
   website: "",
   industry: "",

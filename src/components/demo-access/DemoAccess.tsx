@@ -3,7 +3,8 @@ import { useRouterState, Link } from '@tanstack/react-router';
 import { createJSONStorage } from 'zustand/middleware';
 import { supabase } from '@/integrations/supabase/client';
 import { useSessionUser } from '@/components/agency-assistant/useAgencyAI';
-import { initialDemoState, useDemo } from '@/lib/demo/store';
+import { initialDemoState, loadAgencySeed, useDemo } from '@/lib/demo/store';
+import { getAgencySeed } from '@/lib/demo/seed.functions';
 import { orbitDemoState } from '@/lib/demo-access/fixtures';
 import { demoHome, demoPageAllowed, isDemoSlug, type DemoSlug } from '@/lib/demo-access/model';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,8 @@ export function DemoAccessProvider({children}:{children:ReactNode}) {
       if(!active) return;
       if(registration.error){setState({userId:user?.id ?? null,slug:null,loading:false,error:true});return;}
       const slug=isDemoSlug(registration.data?.slug) ? registration.data.slug : null;
-      const seed=slug ? orbitDemoState(slug) : initialDemoState();
+      const seed=slug ? orbitDemoState(slug,(await getAgencySeed().catch(()=>({clients:[]}))).clients) : initialDemoState();
+      if(!active) return;
       // Suspend writes before replacing in-memory data; never overwrite the preceding account's saved workspace.
       useDemo.persist.setOptions({storage:undefined});
       useDemo.setState({...seed,reset:()=>useDemo.setState(seed)});
@@ -34,6 +36,7 @@ export function DemoAccessProvider({children}:{children:ReactNode}) {
       }
       useDemo.persist.setOptions({name:storageName,storage:createJSONStorage(()=>localStorage)});
       await useDemo.persist.rehydrate();
+      if(!slug && user) await loadAgencySeed();
       if(active) setState({userId:user?.id ?? null,slug,loading:false,error:false});
     })();
     return ()=>{active=false;};

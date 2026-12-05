@@ -1,12 +1,16 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import * as D from "./data";
+import type * as D from "./data";
+import { getAgencySeed } from "./seed.functions";
 
 export const initialDemoState = () => ({
-  clients: D.clients, employees: D.employees, tasks: D.tasks, campaigns: D.campaigns,
-  approvals: D.approvals, invoices: D.invoices, alerts: D.alerts, meetings: D.meetings,
-  reports: D.reports, messages: D.messages, automations: D.automations, integrations: D.integrations,
-  documents: D.documents, findings: D.findings,
+  clients: [] as D.Client[], employees: [] as D.Employee[], tasks: [] as D.Task[], campaigns: [] as D.Campaign[],
+  approvals: [] as D.Approval[], invoices: [] as D.Invoice[], alerts: [] as D.Alert[], meetings: [] as D.Meeting[],
+  reports: [] as D.Report[], messages: [] as D.Message[], automations: [] as D.Automation[], integrations: [] as D.Integration[],
+  documents: [] as D.Doc[], findings: [] as D.Finding[],
+  revenueTrend: [] as { month: string; revenue: number; expenses: number; profit: number }[],
+  // Sample records are fetched after sign-in; false until they arrive.
+  seeded: false,
   plan: "growth" as string,
   brandClientId: "evolving-apes",
   profile: { name: "Northwind Growth Co.", website: "northwind.agency", email: "hello@northwind.agency", phone: "+91 80 4567 8900", address: "3rd Floor, 12 Residency Road, Bengaluru 560025", currency: "INR", timezone: "Asia/Kolkata (IST)", brandColor: "Teal", notifyEmail: true, notifyWhatsapp: false, notifyDigest: true, twoFactor: true, sso: false },
@@ -37,7 +41,7 @@ export const useDemo = create<Store>()(
     (set) => ({
       ...initialDemoState(),
       update: (key, fn) => set((s) => ({ [key]: fn(s[key]) }) as Partial<Store>),
-      reset: () => set(initialDemoState()),
+      reset: () => { set(initialDemoState()); void loadAgencySeed(true); },
     }),
     { name: "agency-os-demo-v1", version: 2, migrate: (state) => migratePersisted(state) as DemoState, skipHydration: true },
   ),
@@ -48,3 +52,13 @@ export const useClientName = () => {
   const clients = useDemo((s) => s.clients);
   return (id?: string) => clients.find((c) => c.id === id)?.name ?? "Internal";
 };
+
+/** Fill an empty workspace with the signed-in sample records; never overwrites saved work. */
+export async function loadAgencySeed(force = false) {
+  const s = useDemo.getState();
+  if (!force && (s.seeded || s.clients.length || s.employees.length)) {
+    if (!s.revenueTrend?.length) { try { const seed = await getAgencySeed(); useDemo.setState({ revenueTrend: seed.revenueTrend }); } catch { /* signed out */ } }
+    return;
+  }
+  try { const seed = await getAgencySeed(); useDemo.setState({ ...seed, seeded: true }); } catch { /* signed out: keep empty */ }
+}

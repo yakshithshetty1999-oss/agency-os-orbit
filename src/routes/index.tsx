@@ -8,7 +8,7 @@ import { ClientDialog, TaskDialog } from "@/components/app/forms";
 import { Button } from "@/components/ui/button";
 import { DemoTeamWorkloadPanel } from "@/components/app/DemoTeamWorkloadPanel";
 import { useDemo, uid } from "@/lib/demo/store";
-import { revenueTrend, TODAY } from "@/lib/demo/data";
+import { TODAY } from "@/lib/demo/data";
 import { buildDemoClientWatchlist, buildDemoRecentActivity, filterCriticalAlerts, filterDemoTasks } from "@/lib/demo/dashboardFilters";
 import { inr, fmtRoas, roas, fmtDate } from "@/lib/format";
 import { getProfileFirstName, resolveProfileName } from "@/lib/profileIdentity";
@@ -123,7 +123,7 @@ function Overview() {
         <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <Panel className="min-w-0" title="Sample Monthly Revenue vs Expenses" description="Seeded demo values; not derived from reconciled invoices or expense records. Month labels do not include years.">
             <Link to="/revenue" aria-label="Open sample revenue and expense trend details" className="block min-w-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <MultiChart data={revenueTrend} x="month" money ariaSummary="Sample chart comparing seeded demo revenue and expenses across 12 monthly points. Month labels do not include years; values are not derived from reconciled transactions." series={[{ key: "revenue", label: "Sample revenue", type: "area" }, { key: "expenses", label: "Sample expenses", type: "line" }]} />
+              <MultiChart data={s.revenueTrend} x="month" money ariaSummary="Sample chart comparing seeded demo revenue and expenses across 12 monthly points. Month labels do not include years; values are not derived from reconciled transactions." series={[{ key: "revenue", label: "Sample revenue", type: "area" }, { key: "expenses", label: "Sample expenses", type: "line" }]} />
             </Link>
           </Panel>
           <Panel className="min-w-0" title="Client Performance (Demo)" description="Client ad spend, platform-attributed revenue and calculated ROAS. Reporting dates are not stored." bodyClass="p-0">

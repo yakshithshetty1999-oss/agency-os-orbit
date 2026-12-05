@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { alerts, clients, employees, findings as demoFindings, invoices, messages, tasks, TODAY, type Finding, type Invoice } from "./data";
+import { TODAY, type Finding, type Invoice } from "./data";
+import { alerts, clients, employees, findings as demoFindings, invoices, messages, tasks } from "./seed.server";
 import { activeDemoProjectNames, aggregateDemoTeamWorkload, buildDemoClientWatchlist, buildDemoRecentActivity, filterCriticalAlerts, filterDemoTasks, matchesClientStatus, matchesInvoiceStatus } from "./dashboardFilters";
 
 const watchlistInvoice = (id: string, clientId: string, status: Invoice["status"], amount = 100, due = "2026-11-20"): Invoice => ({

@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import { useAdData } from "@/lib/demo/derived";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Bot, FileUp, Lock, Plus, Trash2, Eye, RefreshCw, CheckCircle2, BellRing, Phone, MessageCircle, Mail, Mic, Copy } from "lucide-react";
@@ -176,6 +177,7 @@ export function ClientIntelPage() {
 export function CreativeIntelPage() {
   const a = useAgencyAI();
   const start = useStartAgencyChat();
+  const adData = useAdData();
   const mine = a.demo.clients.filter((c) => a.allowed.includes(c.id));
   const [id, setId] = useState(mine[0]?.id ?? "");
   // Ad-level sample data from the Agency OS performance module (derived from campaigns).
@@ -183,8 +185,8 @@ export function CreativeIntelPage() {
   const load = async () => {
     const D = await import("@/lib/demo/data");
     const camp = new Set(a.demo.campaigns.filter((c) => c.clientId === id).map((c) => c.id));
-    const sets = new Set(D.adSets.filter((s) => camp.has(s.campaignId)).map((s) => s.id));
-    setAds(D.ads.filter((x) => sets.has(x.adSetId)).map((x) => ({ name: x.name, format: x.format, hook: x.hook, spend: x.spend, ctr: x.impressions ? (x.clicks / x.impressions) * 100 : 0, roas: x.spend ? x.revenue / x.spend : 0, purchases: x.purchases })).sort((p, q) => q.roas - p.roas));
+    const sets = new Set(adData.adSets.filter((s) => camp.has(s.campaignId)).map((s) => s.id));
+    setAds(adData.ads.filter((x) => sets.has(x.adSetId)).map((x) => ({ name: x.name, format: x.format, hook: x.hook, spend: x.spend, ctr: x.impressions ? (x.clicks / x.impressions) * 100 : 0, roas: x.spend ? x.revenue / x.spend : 0, purchases: x.purchases })).sort((p, q) => q.roas - p.roas));
   };
   const byFormat = Object.entries((ads ?? []).reduce<Record<string, { spend: number; rev: number }>>((m, x) => { const f = (m[x.format] ??= { spend: 0, rev: 0 }); f.spend += x.spend; f.rev += x.roas * x.spend; return m; }, {}));
   return (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedWorkspace } from "@/lib/brand/data";
+import { seedWorkspace } from "@/lib/brand/seed.server";
 import { aiFeatures, ACTION_RISK, goalProgress, evaluateAlerts, retrieve, buildContext, currentMetric, type KnowledgeDoc } from "./engine";
 
 const w = seedWorkspace();

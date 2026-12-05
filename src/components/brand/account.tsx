@@ -3,8 +3,8 @@ import type { User } from "@supabase/supabase-js";
 import { createJSONStorage } from "zustand/middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { useCrmAuth } from "@/components/auth/CrmAuth";
-import { initialBrandState, useBrandStore } from "@/lib/brand/store";
-import { seedWorkspace } from "@/lib/brand/data";
+import { initialBrandState, loadBrandSeeds, useBrandStore } from "@/lib/brand/store";
+import { emptyWorkspace } from "@/lib/brand/data";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 const AccountContext = createContext<{
@@ -40,12 +40,14 @@ export function BrandAccountProvider({ children }: { children: ReactNode }) {
       if (!active) return;
       if (auth.brands.length) {
         useBrandStore.setState((state) => {
-          const workspaces = auth.brands.map((access) => state.workspaces.find((w) => w.id === access.id) ?? seedWorkspace(access.id, access.name));
+          const workspaces = auth.brands.map((access) => state.workspaces.find((w) => w.id === access.id) ?? emptyWorkspace(access.id, access.name));
           const activeId = workspaces.some((w) => w.id === state.activeId) ? state.activeId : workspaces[0]!.id;
           const role = auth.brands.find((brand) => brand.id === activeId)?.role ?? "Brand Manager";
           return { workspaces, activeId, role };
         });
       }
+      await loadBrandSeeds();
+      if (!active) return;
       setStoreLoading(false);
     })();
     return () => { active = false; };

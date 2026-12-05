@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { seedWorkspace } from "./data";
+import { emptyWorkspace } from "./data";
+import { getBrandSeed } from "@/lib/demo/seed.functions";
 import {
   can,
   type Workspace,
@@ -77,7 +78,7 @@ interface BrandStore {
   reset: () => void;
 }
 export const initialBrandState = () => ({
-  workspaces: [seedWorkspace()],
+  workspaces: [emptyWorkspace()],
   activeId: "evolving-apes",
   role: "Brand Owner" as BrandRole,
 });
@@ -113,7 +114,7 @@ export const useBrandStore = create<BrandStore>()(
         })),
       createWorkspace: (profile, id = brandId("workspace")) => {
         if (!can(get().role, "admin")) return "";
-        const base = seedWorkspace(id, profile.name);
+        const base = emptyWorkspace(id, profile.name);
         const workspace: Workspace = {
           ...base,
           profile,
@@ -157,7 +158,7 @@ export const useBrandStore = create<BrandStore>()(
           approvalDecision(w, id, status, comment, w.profile.contact, new Date().toISOString()),
         );
       },
-      reset: () => set(initialBrandState()),
+      reset: () => { set(initialBrandState()); void loadBrandSeeds(); },
     }),
     {
       name: "brand-os-demo-v1",
@@ -221,4 +222,16 @@ export function updateRecord(
   patch: Partial<Workspace[Collection][number]>,
 ): Workspace {
   return { ...w, [collection]: w[collection].map((r) => (r.id === id ? { ...r, ...patch } : r)) };
+}
+
+const isBlankShell = (w: Workspace) => !w.profile.website && !w.campaigns.length && !w.team.length;
+/** Replace blank workspace shells with the signed-in sample workspace; saved work is never overwritten. */
+export async function loadBrandSeeds() {
+  const blanks = useBrandStore.getState().workspaces.filter(isBlankShell);
+  for (const w of blanks) {
+    try {
+      const seed = await getBrandSeed({ data: { id: w.id, name: w.profile.name || "Brand workspace" } });
+      useBrandStore.setState((s) => ({ workspaces: s.workspaces.map((x) => (x.id === w.id && isBlankShell(x) ? seed : x)) }));
+    } catch { /* signed out: keep the blank shell */ }
+  }
 }

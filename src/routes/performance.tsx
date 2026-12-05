@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { useDemo } from "@/lib/demo/store";
-import { adSets, ads, daily } from "@/lib/demo/data";
+import { daily } from "@/lib/demo/data";
+import { useAdData } from "@/lib/demo/derived";
 import { inr, num, pct, fmtRoas, metrics, compact } from "@/lib/format";
 import { seo } from "@/lib/seo";
 
@@ -42,6 +43,7 @@ function Performance() {
   const [range, setRange] = useState("30");
   const client = search.client ?? "all";
   const [account, setAccount] = useState("all");
+  const { adSets, ads } = useAdData();
   const [camp, setCamp] = useState("all");
   const [platform, setPlatform] = useState("all");
   const [compare, setCompare] = useState(true);

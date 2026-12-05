@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { seedWorkspace, plans } from "./data";
+import { plans } from "./data";
+import { seedWorkspace } from "./seed.server";
 import { totals, dailySeries, forecast, brandFinance, filteredCampaigns } from "./analytics";
 import { metrics, fmtRoas, marketingContribution } from "../format";
 import { can, agencyCanAccess, BRAND_ROLES, normalizeBrandRole } from "./model";
@@ -142,6 +143,7 @@ describe("Brand OS demo access and audit rules", () => {
   });
   it("demo workspaces isolate reads and writes", () => {
     useBrandStore.getState().reset();
+    useBrandStore.setState({ workspaces: [seedWorkspace()] }); // sample data now arrives from the server after sign-in
     const profile = { ...seedWorkspace().profile, name: "New Brand" };
     useBrandStore.getState().createWorkspace(profile);
     const state = useBrandStore.getState();

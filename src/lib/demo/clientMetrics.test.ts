@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clients, findings, invoices, TODAY, type Client } from "./data";
+import { TODAY, type Client } from "./data";
+import { clients, findings, invoices } from "./seed.server";
 import { buildDemoClientWatchlist } from "./dashboardFilters";
 import {
   collectClientManagers,

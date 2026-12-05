@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedWorkspace } from "./data";
+import { seedWorkspace } from "./seed.server";
 import { readBrandDrilldownSearch, overviewDestinations, recordsForDrilldown } from "./drilldown";
 import { BRAND_ROLES, can } from "./model";
 import { brandRoutePermission } from "./nav";

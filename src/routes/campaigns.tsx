@@ -12,7 +12,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDemo } from "@/lib/demo/store";
-import { adSets, ads, type Ad } from "@/lib/demo/data";
+import type { Ad } from "@/lib/demo/data";
+import { useAdData } from "@/lib/demo/derived";
 import { inr, num, compact, fmtRoas, metrics, pct } from "@/lib/format";
 import { seo } from "@/lib/seo";
 
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/campaigns")({
 function Campaigns() {
   const { campaigns, clients, update } = useDemo();
   const [q, setQ] = useState("");
+  const { adSets, ads } = useAdData();
   const [client, setClient] = useState("all");
   const [status, setStatus] = useState("all");
   const [cmp, setCmp] = useState<string[]>([]);

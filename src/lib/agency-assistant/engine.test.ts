@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import * as D from "@/lib/demo/data";
+import * as D0 from "@/lib/demo/data";
+import * as S from "@/lib/demo/seed.server";
+import { deriveAdSets, deriveAds } from "@/lib/demo/derived";
+const adSets = deriveAdSets(S.campaigns);
+const D = { ...D0, ...S, adSets, ads: deriveAds(adSets) };
 import { authorisedClientIds, scopeClientIds, buildAgencyContext, clientHealth, agencyAiFeatures, AGENCY_ACTION_RISK, evaluateAgencyAlerts, detectAgencyScope } from "./engine";
 import type { DemoState } from "@/lib/demo/store";
 

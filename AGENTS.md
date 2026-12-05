@@ -31,7 +31,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Agency OS architecture
-- Demo state lives in one persisted zustand store (`src/lib/demo/store.ts`) seeded from `src/lib/demo/data.ts`; pages read/write only through it so a real backend can replace it later.
+- Demo state lives in one persisted zustand store (`src/lib/demo/store.ts`) seeded after sign-in from server-only `src/lib/demo/seed.server.ts` (and `src/lib/brand/seed.server.ts`) via `seed.functions.ts`, so sample records never ship in the public bundle; `data.ts` keeps only types and constants; pages read/write only through it so a real backend can replace it later.
 - Brand Portal pages under `/brand/*` must read data only via `useBrand()` (`src/components/app/brand.ts`), which scopes to one client and strips internal notes, costs and drafts.
 - Money/metric formulas (ROAS, contribution, margin) live in `src/lib/format.ts` with tests; never inline them in pages.
 - Shared UI building blocks are in `src/components/app/`; route files export only `Route`.

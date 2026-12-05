@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDemo } from "@/lib/demo/store";
-import { adSets, ads } from "@/lib/demo/data";
+import { useAdData } from "@/lib/demo/derived";
 import { compact, fmtRoas, inr, num, pct } from "@/lib/format";
 import { deriveMetrics, hasAnyData, periodDelta, sampleDailySeries, type DerivedMetrics, type RawMetrics } from "@/lib/marketing/model";
 import { useMarketing } from "./useMarketing";
@@ -47,6 +47,7 @@ export function MarketingReportsPage() {
   const navigate = useNavigate();
   const campaigns = useDemo((s) => s.campaigns);
   const integrations = useDemo((s) => s.integrations);
+  const { adSets, ads } = useAdData();
   const [range, setRange] = useState("30");
   const [compare, setCompare] = useState(false);
   const [level, setLevel] = useState<"campaign" | "adSet" | "ad">("campaign");
