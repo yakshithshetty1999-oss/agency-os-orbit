@@ -9,8 +9,9 @@ describe('isolated demo role access',()=>{
   it('Agency Owner can open every Agency OS page, billing and settings included',()=>{for(const p of ['/billing','/settings','/permissions','/team-members','/integrations']) expect(demoPageAllowed(p,'owner')).toBe(true);});
   it('members cannot open owner settings or billing',()=>{for(const r of ['manager','marketer','designer'] as const) for(const p of ['/billing','/permissions','/settings']) expect(demoPageAllowed(p,r)).toBe(false);});
   it('every active member can open Communication Hub and the AI Assistant',()=>{for(const r of ACTIVE_DEMO_ROLES){expect(demoPageAllowed('/communication',r.slug)).toBe(true);expect(demoPageAllowed('/ai',r.slug)).toBe(true);}});
-  it('blocks Brand OS for every role',()=>{for(const r of ACTIVE_DEMO_ROLES) expect(demoPageAllowed('/brand/dashboard',r.slug)).toBe(false);});
+  it('Agency Owner and Manager can open Brand OS',()=>{expect(demoPageAllowed('/brand/dashboard','owner')).toBe(true);expect(demoPageAllowed('/brand/dashboard','manager')).toBe(true);});
+  it('Marketer, Designer and retired roles cannot open Brand OS',()=>{for(const r of ['marketer','designer','admin','seo'] as const) expect(demoPageAllowed('/brand/dashboard',r)).toBe(false);});
   it('prevents designers opening marketing reports',()=>expect(demoPageAllowed('/my-marketing/reports','designer')).toBe(false));
   it('permits marketers to open reporting',()=>expect(demoPageAllowed('/my-marketing/reports','marketer')).toBe(true));
-  it('the owner demo cannot be entered from the public sign-in',()=>{expect(isPublicDemoSlug('owner')).toBe(false);expect(isPublicDemoSlug('manager')).toBe(true);expect(PUBLIC_DEMO_ROLES.some(r=>(r.slug as string)==='owner')).toBe(false);});
+  it('offers the Agency Owner demo on the sign-in page, but never retired roles',()=>{expect(isPublicDemoSlug('owner')).toBe(true);expect(isPublicDemoSlug('manager')).toBe(true);expect(isPublicDemoSlug('admin')).toBe(false);expect(PUBLIC_DEMO_ROLES.some(r=>r.slug==='owner')).toBe(true);});
 });
