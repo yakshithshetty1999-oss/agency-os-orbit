@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { ACTIVE_DEMO_ROLES,demoPageAllowed,demoHome,isDemoSlug,isActiveDemoSlug } from './model';
+import { PUBLIC_DEMO_ROLES,isPublicDemoSlug,ACTIVE_DEMO_ROLES,demoPageAllowed,demoHome,isDemoSlug,isActiveDemoSlug } from './model';
 describe('isolated demo role access',()=>{
   it('no longer offers Agency Admin or SEO Specialist',()=>expect(ACTIVE_DEMO_ROLES.map(r=>r.label)).toEqual(['Agency Owner','Manager','Performance Marketer','Designer']));
   it('retired accounts cannot sign in or open pages',()=>{expect(isActiveDemoSlug('admin')).toBe(false);expect(demoPageAllowed('/','seo')).toBe(false);});
@@ -12,4 +12,5 @@ describe('isolated demo role access',()=>{
   it('blocks Brand OS for every role',()=>{for(const r of ACTIVE_DEMO_ROLES) expect(demoPageAllowed('/brand/dashboard',r.slug)).toBe(false);});
   it('prevents designers opening marketing reports',()=>expect(demoPageAllowed('/my-marketing/reports','designer')).toBe(false));
   it('permits marketers to open reporting',()=>expect(demoPageAllowed('/my-marketing/reports','marketer')).toBe(true));
+  it('the owner demo cannot be entered from the public sign-in',()=>{expect(isPublicDemoSlug('owner')).toBe(false);expect(isPublicDemoSlug('manager')).toBe(true);expect(PUBLIC_DEMO_ROLES.some(r=>(r.slug as string)==='owner')).toBe(false);});
 });

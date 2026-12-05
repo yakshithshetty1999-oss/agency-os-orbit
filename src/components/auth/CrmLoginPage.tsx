@@ -6,7 +6,7 @@ import { Eye, EyeOff, Hexagon, LoaderCircle, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { ACTIVE_DEMO_ROLES, demoEmail, demoHome, type DemoSlug } from "@/lib/demo-access/model";
+import { PUBLIC_DEMO_ROLES, demoEmail, demoHome, type DemoSlug } from "@/lib/demo-access/model";
 import { signInDemo } from "@/lib/demo-access/accounts.functions";
 import { authorisedHome } from "@/lib/auth/access";
 import { useCrmAuth } from "./CrmAuth";
@@ -93,7 +93,7 @@ export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) 
           )}
           {!forgot && !sent && <>
             <div className="my-6 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground"><span className="h-px flex-1 bg-border" />Demo accounts<span className="h-px flex-1 bg-border" /></div>
-            <div className="grid gap-2 sm:grid-cols-2">{ACTIVE_DEMO_ROLES.map((role) => <Button key={role.slug} type="button" disabled={busy} variant={slug === role.slug ? "default" : "outline"} className="h-auto min-h-10 justify-start whitespace-normal px-3 text-left text-xs" onClick={() => { setSlug(role.slug); setEmail(demoEmail(role.slug)); setPassword(""); setError(""); }}>Login as {role.label}</Button>)}</div>
+            <div className="grid gap-2 sm:grid-cols-2">{PUBLIC_DEMO_ROLES.map((role) => <Button key={role.slug} type="button" disabled={busy} variant={slug === role.slug ? "default" : "outline"} className="h-auto min-h-10 justify-start whitespace-normal px-3 text-left text-xs" onClick={() => { setSlug(role.slug); setEmail(demoEmail(role.slug)); setPassword(""); setError(""); }}>Login as {role.label}</Button>)}</div>
             <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">Fictional Orbit Demo Agency records. No payments, live integrations or paid AI.</p>
           </>}
         </section>

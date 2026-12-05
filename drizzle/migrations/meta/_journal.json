@@ -183,6 +183,13 @@
       "when": 1796256411361,
       "tag": "0025_allow_owner_demo_brand_workspace_creation",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796429394544,
+      "tag": "0026_activity_events_internal_path",
+      "breakpoints": true
     }
   ]
 }
