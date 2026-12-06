@@ -113,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button onClick={() => setCmd(true)} className="mr-3 flex h-10 min-w-10 flex-1 items-center gap-1 rounded-md border bg-card px-1 text-left text-[11px] text-muted-foreground hover:bg-secondary md:hidden" aria-label="Search pages and clients" title="Search pages and clients">
             <Search className="size-4 shrink-0" /><span className="hidden min-w-0 truncate min-[360px]:inline">Search</span>
           </button>
-          {!slug && <div className="hidden shrink-0 md:block"><OsSwitcher /></div>}
+          {(!slug || demoPageAllowed("/brand", slug)) && <div className="hidden shrink-0 md:block"><OsSwitcher /></div>}
           <div className="ml-auto hidden shrink-0 items-center gap-1.5 md:flex">
             {!brand && path !== "/ai" && (!slug || demoPageAllowed("/ai", slug)) && (
               <Button variant="default" size="icon" className="size-9 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
@@ -199,10 +199,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
               </div>
               <DropdownMenuSeparator />
-              {!slug && (
+              {(!slug || demoPageAllowed("/brand", slug)) && (
                 <>
                   <DropdownMenuLabel className="px-2 text-xs text-muted-foreground">Workspace</DropdownMenuLabel>
-                  <DropdownMenuRadioGroup value={brand ? "brand" : "agency"} aria-label="Workspace" onValueChange={(value) => { if (value === "brand") void navigate({ to: "/brand/dashboard" }); else if (value === "agency") void navigate({ to: "/" }); }}>
+                  <DropdownMenuRadioGroup value={brand ? "brand" : "agency"} aria-label="Workspace" onValueChange={(value) => { if (value === "brand") void navigate({ to: "/brand/dashboard" }); else if (value === "agency") void navigate({ to: slug ? demoHome(slug) : "/" }); }}>
                     <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1">
                       <DropdownMenuRadioItem value="agency" className="min-h-9 justify-center rounded-md px-2 py-1.5 pl-2 text-xs data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-sm [&>span]:hidden">Agency OS</DropdownMenuRadioItem>
                       <DropdownMenuRadioItem value="brand" className="min-h-9 justify-center rounded-md px-2 py-1.5 pl-2 text-xs data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-sm [&>span]:hidden">Brand OS</DropdownMenuRadioItem>

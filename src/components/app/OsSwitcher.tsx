@@ -9,6 +9,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { useCrmAuth } from "@/components/auth/CrmAuth";
 import { canSwitchTo } from "@/lib/auth/access";
+import { useDemoAccess } from "@/components/demo-access/DemoAccess";
+import { demoHome } from "@/lib/demo-access/model";
 
 export function OsSwitcher() {
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -16,12 +18,14 @@ export function OsSwitcher() {
   const brand = path === "/brand" || path.startsWith("/brand/");
   const agencyAllowed = canSwitchTo("agency", access);
   const brandAllowed = canSwitchTo("brand", access);
+  const { slug } = useDemoAccess();
+  const agencyHome = slug ? demoHome(slug) : "/";
   const item = (active: boolean) =>
     `flex min-h-9 items-center rounded px-2 text-sm font-medium transition-colors ${active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`;
   return (
     <>
       <div role="group" aria-label="Switch product" className="hidden shrink-0 items-center rounded-md border bg-secondary p-0.5 md:flex">
-        {agencyAllowed && <Link to="/" className={item(!brand)} aria-current={!brand ? "page" : undefined}>Agency OS</Link>}
+        {agencyAllowed && <Link to={agencyHome} className={item(!brand)} aria-current={!brand ? "page" : undefined}>Agency OS</Link>}
         {brandAllowed && <Link to="/brand" className={item(brand)} aria-current={brand ? "page" : undefined}>Brand OS</Link>}
       </div>
       <DropdownMenu>
@@ -37,7 +41,7 @@ export function OsSwitcher() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="min-w-44">
           <DropdownMenuItem asChild className="min-h-11">
-            <Link to="/" aria-current={!brand ? "page" : undefined}>
+            <Link to={agencyHome} aria-current={!brand ? "page" : undefined}>
               {brand ? <span className="size-4" /> : <Check aria-hidden="true" />}
               Agency OS
             </Link>
