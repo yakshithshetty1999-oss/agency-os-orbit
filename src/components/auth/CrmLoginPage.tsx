@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Hexagon, LoaderCircle, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { PUBLIC_DEMO_ROLES, demoEmail, demoHome, type DemoSlug } from "@/lib/demo-access/model";
-import { signInDemo } from "@/lib/demo-access/accounts.functions";
 import { authorisedHome } from "@/lib/auth/access";
 import { useCrmAuth } from "./CrmAuth";
 
@@ -15,8 +12,6 @@ export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) 
   const auth = useCrmAuth();
   const navigate = useNavigate();
   const queries = useQueryClient();
-  const loginDemo = useServerFn(signInDemo);
-  const [slug, setSlug] = useState<DemoSlug | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -38,18 +33,10 @@ export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) 
       }
       await queries.cancelQueries();
       queries.clear();
-      if (slug) {
-        const tokens = await loginDemo({ data: { slug } });
-        const { error: failure } = await supabase.auth.setSession(tokens);
-        if (failure) throw failure;
-        await auth.refresh();
-        void navigate({ to: demoHome(slug), replace: true });
-      } else {
-        const { error: failure } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (failure) throw failure;
-        const access = await auth.refresh();
-        void navigate({ to: authorisedHome(access), replace: true });
-      }
+      const { error: failure } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (failure) throw failure;
+      const access = await auth.refresh();
+      void navigate({ to: authorisedHome(access), replace: true });
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "We couldn’t complete that request. Please try again.");
     } finally {
@@ -78,12 +65,12 @@ export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) 
           ) : (
             <form className="mt-6 space-y-4" onSubmit={submit}>
               <label className="block space-y-1.5 text-sm font-medium">Email
-                <Input type="email" required value={email} onChange={(event) => { setEmail(event.target.value); setSlug(null); }} autoComplete="username" placeholder="you@company.com" disabled={busy} />
+                <Input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" placeholder="you@company.com" disabled={busy} />
               </label>
               {!forgot && <label className="block space-y-1.5 text-sm font-medium">Password
                 <span className="relative block">
-                  <Input type={showPassword ? "text" : "password"} required={!slug} disabled={busy || !!slug} value={slug ? "" : password} placeholder={slug ? "Protected demo password" : "Your password"} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" className="pr-10" />
-                  {!slug && <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1 size-7" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} title={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</Button>}
+                  <Input type={showPassword ? "text" : "password"} required disabled={busy} value={password} placeholder="Your password" onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" className="pr-10" />
+                  <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1 size-7" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} title={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</Button>
                 </span>
               </label>}
               {!forgot && <div className="flex justify-end"><Link to="/brand/forgot-password" className="text-xs font-medium text-primary hover:underline">Forgot password?</Link></div>}
@@ -91,11 +78,6 @@ export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) 
               <Button type="submit" className="w-full" disabled={busy}>{busy ? <LoaderCircle className="animate-spin" /> : <LockKeyhole />}{busy ? "Please wait…" : forgot ? "Send reset link" : "Sign in"}</Button>
             </form>
           )}
-          {!forgot && !sent && <>
-            <div className="my-6 flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground"><span className="h-px flex-1 bg-border" />Demo accounts<span className="h-px flex-1 bg-border" /></div>
-            <div className="grid gap-2 sm:grid-cols-2">{PUBLIC_DEMO_ROLES.map((role) => <Button key={role.slug} type="button" disabled={busy} variant={slug === role.slug ? "default" : "outline"} className="h-auto min-h-10 justify-start whitespace-normal px-3 text-left text-xs" onClick={() => { setSlug(role.slug); setEmail(demoEmail(role.slug)); setPassword(""); setError(""); }}>Login as {role.label}</Button>)}</div>
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">Fictional Orbit Demo Agency records. No payments, live integrations or paid AI.</p>
-          </>}
         </section>
         <div className="mt-5 flex items-center justify-center gap-4 text-xs text-muted-foreground">
           <Link to="/brand/register" className="hover:text-foreground">Create a Brand account</Link>
