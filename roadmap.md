@@ -47,6 +47,8 @@
 - [ ] Verify authentication, workspace access, desktop/mobile QA, tests and production build
 
 # Roadmap — Current fixes
+- [x] Restrict demo Brand OS access and product switching to Agency Owner only
+- [ ] Verify Owner switching and Manager denial on desktop and mobile (blocked: demo sign-in controls are retired)
 - [x] Match the Brand OS header layout and controls to Agency OS and verify both products
 - [x] Remove red from Agency OS page headers only
 - [x] Restore visible labelled demo entries in Agency OS All Logs and verify the page
