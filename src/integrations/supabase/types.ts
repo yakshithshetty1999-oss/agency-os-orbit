@@ -14,6 +14,199 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_request_events: {
+        Row: {
+          actor_id: string | null
+          admin_note: string
+          approved_brand_role: string | null
+          approved_product: string | null
+          approved_role_id: string | null
+          approved_workspace_id: string | null
+          created_at: string
+          event_type: string
+          id: string
+          new_status: string | null
+          previous_status: string | null
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          admin_note?: string
+          approved_brand_role?: string | null
+          approved_product?: string | null
+          approved_role_id?: string | null
+          approved_workspace_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          request_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          admin_note?: string
+          approved_brand_role?: string | null
+          approved_product?: string | null
+          approved_role_id?: string | null
+          approved_workspace_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          new_status?: string | null
+          previous_status?: string | null
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_request_events_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "access_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      access_request_identity_cache: {
+        Row: {
+          created_at: string
+          normalized_email: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          normalized_email: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          normalized_email?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      access_request_rate_limit_secret: {
+        Row: {
+          created_at: string
+          id: boolean
+          secret: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: boolean
+          secret: string
+        }
+        Update: {
+          created_at?: string
+          id?: boolean
+          secret?: string
+        }
+        Relationships: []
+      }
+      access_request_submission_attempts: {
+        Row: {
+          attempted_at: string
+          email_fingerprint: string
+          id: string
+          ip_fingerprint: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at?: string
+          email_fingerprint: string
+          id?: string
+          ip_fingerprint?: string
+        }
+        Update: {
+          attempted_at?: string
+          email_fingerprint?: string
+          id?: string
+          ip_fingerprint?: string
+        }
+        Relationships: []
+      }
+      access_requests: {
+        Row: {
+          admin_note: string
+          approved_brand_role: string | null
+          approved_product: string | null
+          approved_role_id: string | null
+          approved_workspace_id: string | null
+          company_name: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          intended_use: string
+          normalized_email: string
+          operational_challenge: string | null
+          other_challenge: string | null
+          previous_status: string | null
+          provisioned_at: string | null
+          provisioned_user_id: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_at: string
+          submitter_ip_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string
+          approved_brand_role?: string | null
+          approved_product?: string | null
+          approved_role_id?: string | null
+          approved_workspace_id?: string | null
+          company_name?: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          intended_use: string
+          normalized_email: string
+          operational_challenge?: string | null
+          other_challenge?: string | null
+          previous_status?: string | null
+          provisioned_at?: string | null
+          provisioned_user_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string
+          submitter_ip_hash?: string
+        }
+        Update: {
+          admin_note?: string
+          approved_brand_role?: string | null
+          approved_product?: string | null
+          approved_role_id?: string | null
+          approved_workspace_id?: string | null
+          company_name?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          intended_use?: string
+          normalized_email?: string
+          operational_challenge?: string | null
+          other_challenge?: string | null
+          previous_status?: string | null
+          provisioned_at?: string | null
+          provisioned_user_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string
+          submitter_ip_hash?: string
+        }
+        Relationships: []
+      }
       activity_events: {
         Row: {
           actor_id: string | null
@@ -1420,6 +1613,25 @@ export type Database = {
           },
         ]
       }
+      platform_admins: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string
@@ -1890,6 +2102,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       marketing_can_review: { Args: { _agency: string }; Returns: boolean }
       marketing_can_see_client: {
         Args: { _agency: string; _client: string }
@@ -1912,6 +2125,17 @@ export type Database = {
           section: string
           similarity: number
         }[]
+      }
+      submit_access_request: {
+        Args: {
+          _company_name: string
+          _email: string
+          _full_name: string
+          _intended_use: string
+          _operational_challenge: string
+          _other_challenge: string
+        }
+        Returns: boolean
       }
       team_accept_invites: { Args: { _display_name: string }; Returns: number }
       team_can_see_project: { Args: { _project: string }; Returns: boolean }

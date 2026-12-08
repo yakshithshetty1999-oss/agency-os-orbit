@@ -18,8 +18,8 @@ export const demoEmail = (slug: DemoSlug) => `${slug}@agencyos.demo`;
 export function isDemoSlug(value: unknown): value is DemoSlug {
   return DEMO_ROLES.some(role => role.slug === value);
 }
-/** Demo roles that also see the sample Brand workspace. */
-export const BRAND_DEMO_SLUGS = ['owner', 'manager'] as const;
+/** Only the Agency Owner demo role can open the sample Brand workspace. */
+export const BRAND_DEMO_SLUGS = ['owner'] as const;
 
 export function isActiveDemoSlug(value: unknown): value is DemoSlug {
   return ACTIVE_DEMO_ROLES.some(role => role.slug === value);
