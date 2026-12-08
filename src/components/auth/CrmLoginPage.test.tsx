@@ -55,6 +55,13 @@ describe("Agency OS sign-in page", () => {
     expect(screen.queryByRole("button", { name: /demo/i })).toBeNull();
   });
 
+  it("no longer offers Brand OS self-registration and points new visitors to Account Setup", () => {
+    render(<CrmLoginPage />);
+    expect(screen.queryByRole("link", { name: /create a brand account/i })).toBeNull();
+    const request = screen.getByRole("link", { name: /request access to OR-E/i }) as HTMLAnchorElement;
+    expect(request.getAttribute("href")).toBe("/account-setup");
+  });
+
   it("requires a manually entered email and password", () => {
     render(<CrmLoginPage />);
     expect(screen.getByPlaceholderText("you@company.com")).toBeInTheDocument();

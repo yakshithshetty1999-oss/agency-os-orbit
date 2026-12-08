@@ -1,0 +1,75 @@
+-- OR-E Phase 2.1 - one-time platform administrator bootstrap.
+--
+-- THIS IS NOT A MIGRATION.
+-- It is deliberately NOT registered in drizzle/migrations/meta/_journal.json, because it
+-- is an operator action that needs the verified Auth UUID of the OR-E platform owner
+-- and must never run automatically with the schema migrations.
+--
+-- Nothing in this repository executes this file and no SQL was run against the live
+-- database while preparing it.
+--
+-- Why it is needed:
+--   public.is_platform_admin() only returns true for a user that is listed in
+--   public.platform_admins. Until the first administrator is added, the review console
+--   fails closed: no one can read or review an application. That is intentional, the
+--   waitlist must not be readable by any tenant by accident.
+--
+-- Step 1 - verify the Auth UUID of the OR-E platform owner (read only).
+--   In the Supabase dashboard: Authentication -> Users -> open the verified platform
+--   owner -> copy the UUID (the "User UID" value).
+--   Or run this read only query in the SQL editor:
+--
+--     SELECT id, email, created_at, last_sign_in_at
+--     FROM auth.users
+--     WHERE email = 'owner@example.com';
+--
+--   Replace the email above with the verified platform owner address. Never guess it
+--   and never use a UUID from an unrelated account.
+--
+-- Step 2 - make sure the identity is real and the address is confirmed.
+--   The platform owner must already exist in Supabase Auth and must have confirmed
+--   the email address, otherwise they cannot sign in to the review console.
+--
+-- Step 3 - add the administrator (run once, with the verified UUID).
+--
+--     INSERT INTO public.platform_admins (user_id)
+--     VALUES ('<verified-auth-uuid>');
+--
+--   To also record who granted the access:
+--
+--     INSERT INTO public.platform_admins (user_id, created_by)
+--     VALUES ('<verified-auth-uuid>', '<granting-admin-uuid>');
+--
+-- Step 4 - verify the result.
+--
+--   In the SQL Editor, verify that the expected Auth UUID is present:
+--
+--     SELECT user_id, created_at, created_by
+--     FROM public.platform_admins
+--     WHERE user_id = '<verified-auth-uuid>';
+--
+--   IMPORTANT: Do not use SELECT public.is_platform_admin() in the SQL Editor as
+--   the verification. The SQL Editor normally runs with a database-owner context,
+--   not the application's signed-in user's Auth JWT, so auth.uid() may be NULL.
+--
+--   Instead, sign in to OR-E as the bootstrapped user and open /access-requests.
+--   The console should load for that user. For an authenticated application-side
+--   RPC check, run this in the browser/app while signed in as that user:
+--
+--     const { data, error } = await supabase.rpc('is_platform_admin');
+--     // Expected: data === true and error === null
+--
+-- Adding a second administrator: repeat step 3 with that person's verified UUID.
+--
+-- Removing an administrator:
+--
+--     DELETE FROM public.platform_admins WHERE user_id = '<verified-auth-uuid>';
+--
+-- Notes:
+--   * public.platform_admins has no grant for anon or authenticated, so only the
+--     database owner and the server side service role can read or write it.
+--   * Do not seed this table from agency_members or agency_roles. Agency ownership is
+--     a tenant scoped permission and must never imply platform wide access to the
+--     personal data of other applicants.
+--   * The review console stays locked until this bootstrap has been performed. That is
+--     the intended fail closed behaviour, not a bug.

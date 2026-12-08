@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { authorisedHome, canOpenProduct, canSwitchTo, isPublicAuthPath } from "./access";
+import {
+  authorisedHome,
+  brandSignInDestination,
+  canOpenProduct,
+  canSwitchTo,
+  isAgencyOwner,
+  isPublicAuthPath,
+} from "./access";
 
 const both = {
   agencies: [{ id: "a1", name: "Agency", role: "Agency Owner", permissions: ["team.manage"] }],
@@ -7,11 +14,11 @@ const both = {
 };
 
 describe("CRM OS authentication access", () => {
-  it.each(["/login", "/agency-login", "/brand/login", "/brand/register", "/brand/forgot-password", "/reset-password", "/brand/reset-password"])("keeps %s public", (path) => {
+  it.each(["/login", "/agency-login", "/account-setup", "/brand/login", "/brand/register", "/brand/forgot-password", "/reset-password", "/brand/reset-password"])("keeps %s public", (path) => {
     expect(isPublicAuthPath(path)).toBe(true);
   });
 
-  it.each(["/", "/clients", "/projects", "/communication", "/ai", "/settings", "/brand/dashboard", "/brand/documents"])("protects %s", (path) => {
+  it.each(["/", "/clients", "/projects", "/communication", "/ai", "/settings", "/access-requests", "/brand/dashboard", "/brand/documents"])("protects %s", (path) => {
     expect(isPublicAuthPath(path)).toBe(false);
   });
 
@@ -37,5 +44,27 @@ describe("CRM OS authentication access", () => {
   it("lets a signed-in user without membership open only Brand onboarding", () => {
     expect(canOpenProduct("/brand/onboarding", { agencies: [], brands: [] })).toBe(true);
     expect(canOpenProduct("/brand/reports", { agencies: [], brands: [] })).toBe(false);
+  });
+
+  it("sends a brand new identity to Account Setup instead of granting access", () => {
+    expect(brandSignInDestination({ agencies: [], brands: [] })).toBe("/account-setup");
+  });
+
+  it("keeps the existing onboarding for members with an approved membership", () => {
+    expect(brandSignInDestination({ agencies: both.agencies, brands: [] })).toBe("/brand/onboarding");
+    expect(brandSignInDestination({ agencies: [], brands: both.brands })).toBe("/brand/onboarding");
+  });
+
+  it("recognises the authorised Agency Owner", () => {
+    expect(isAgencyOwner(both)).toBe(true);
+    expect(
+      isAgencyOwner({ agencies: [{ id: "a2", name: "Agency", role: "Marketing Manager", permissions: [] }], brands: [] }),
+    ).toBe(false);
+    expect(
+      isAgencyOwner({
+        agencies: [{ id: "a3", name: "Agency", role: "Operations Manager", permissions: ["team.manage"] }],
+        brands: [],
+      }),
+    ).toBe(true);
   });
 });

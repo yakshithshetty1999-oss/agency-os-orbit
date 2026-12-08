@@ -79,8 +79,8 @@ export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) 
             </form>
           )}
         </section>
-        <div className="mt-5 flex items-center justify-center gap-4 text-xs text-muted-foreground">
-          <Link to="/brand/register" className="hover:text-foreground">Create a Brand account</Link>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
+          <Link to="/account-setup" className="font-medium text-primary hover:underline">Request access to OR-E</Link>
           {forgot && <Link to="/login" className="hover:text-foreground">Back to sign in</Link>}
         </div>
       </div>

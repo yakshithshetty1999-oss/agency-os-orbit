@@ -2,10 +2,10 @@ import { UserPlus, UserCircle, UserCog, FolderKanban, Activity, Upload,
   LayoutDashboard, Building2, Users, KanbanSquare, LineChart, Megaphone, ClipboardCheck, FileText,
   MessagesSquare, CheckCircle2, CalendarDays, Bell, IndianRupee, Receipt, Sparkles, Workflow,
   Plug, ShieldCheck, Settings, CreditCard, FolderOpen, Bot, MessageSquareText, Gauge, Contact, Palette, BookOpen, ListTodo, Send, Target, Siren, ScrollText, SlidersHorizontal,
-  Briefcase, FileBarChart2, Lightbulb, type LucideIcon,
+  Briefcase, FileBarChart2, Lightbulb, ClipboardList, type LucideIcon,
 } from "lucide-react";
 
-export interface NavItem { title: string; to: string; icon: LucideIcon; soon?: boolean; isNew?: boolean }
+export interface NavItem { title: string; to: string; icon: LucideIcon; soon?: boolean; isNew?: boolean; /** Only the authorised Agency Owner sees this entry. */ ownerOnly?: boolean }
 /** Agency OS navigation only — never rendered inside Brand OS (see src/lib/brand/nav.ts). */
 export const agencyNav: { label: string; items: NavItem[] }[] = [
   { label: "Dashboard", items: [
@@ -61,6 +61,7 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
     { title: "Invoices & Payments", to: "/invoices", icon: Receipt },
   ] },
   { label: "Team Management", items: [
+    { title: "Access Requests", to: "/access-requests", icon: ClipboardList, isNew: true, ownerOnly: true },
     { title: "Members & Roles", to: "/team-members", icon: UserCog, isNew: true },
     { title: "Team", to: "/team", icon: Users },
     { title: "Roles & Permissions", to: "/permissions", icon: ShieldCheck },

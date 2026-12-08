@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useBrandAccount } from "./account";
+import { useCrmAuth } from "@/components/auth/CrmAuth";
+import { brandSignInDestination } from "@/lib/auth/access";
 import { useBrand } from "./useBrand";
 import { FormField, Heading, EmptyState } from "./ui";
 import { ProfileFields, readProfile } from "./SettingsPages";
@@ -44,18 +46,20 @@ function GoogleMark() {
     </svg>
   );
 }
-export function AuthPage({ mode = "login" }: { mode?: "login" | "register" | "forgot" }) {
+export function AuthPage({ mode = "login" }: { mode?: "login" | "forgot" }) {
   const a = useBrandAccount(),
-    navigate = useNavigate();
+    navigate = useNavigate(),
+    crm = useCrmAuth();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [sent, setSent] = useState(false),
-    [logo, setLogo] = useState("");
-  const register = mode === "register",
-    forgot = mode === "forgot";
+    [sent, setSent] = useState(false);
+  const forgot = mode === "forgot";
+  /** Members keep the existing Brand OS onboarding. A brand new identity has no workspace
+   * membership yet, so it is sent to Account Setup instead of receiving access. */
+  const destination = brandSignInDestination(crm);
   useEffect(() => {
-    if (a.user && !forgot && !sent) void navigate({ to: "/brand/onboarding" });
-  }, [a.user, forgot, sent, navigate]);
+    if (a.user && !forgot && !sent) void navigate({ to: destination });
+  }, [a.user, forgot, sent, navigate, destination]);
   async function social(provider: "google" | "lovable") {
     setBusy(true);
     setError("");
@@ -68,8 +72,8 @@ export function AuthPage({ mode = "login" }: { mode?: "login" | "register" | "fo
       return;
     }
     if (result.redirected) return;
-    await a.refresh();
-    void navigate({ to: "/brand/onboarding" });
+    const access = await crm.refresh();
+    void navigate({ to: brandSignInDestination(access) });
   }
   return (
     <div className="mx-auto w-full max-w-2xl px-5 py-8">
@@ -79,23 +83,17 @@ export function AuthPage({ mode = "login" }: { mode?: "login" | "register" | "fo
         </span>
         Brand OS
       </div>
-      <h1 className="text-2xl font-semibold">
-        {register ? "Create your brand account" : forgot ? "Reset your password" : "Welcome back"}
-      </h1>
+      <h1 className="text-2xl font-semibold">{forgot ? "Reset your password" : "Welcome back"}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        {register
-          ? "Real account identity. A separate demo workspace to explore."
-          : forgot
-            ? "We’ll email a secure password-reset link."
-            : "Sign in to your account, or explore the sample workspace."}
+        {forgot
+          ? "We’ll email a secure password-reset link."
+          : "Sign in to your account, or explore the sample workspace."}
       </p>
       {sent ? (
         <div className="mt-7 rounded-md border bg-accent p-5">
           <h2 className="font-semibold">Check your email</h2>
           <p className="mt-2 text-sm">
-            {forgot
-              ? "If an account exists, a reset link has been requested. Open it to set a new password."
-              : "Confirm your email before signing in. Your personal profile is created automatically."}
+            If an account exists, a reset link has been requested. Open it to set a new password.
           </p>
           <Button variant="outline" className="mt-4" asChild>
             <Link to="/brand/login">Back to sign in</Link>
@@ -112,25 +110,7 @@ export function AuthPage({ mode = "login" }: { mode?: "login" | "register" | "fo
               email = String(f.get("email")),
               password = String(f.get("password"));
             try {
-              if (register) {
-                const profile = readProfile(f, blankProfile, logo);
-                const { data, error } = await supabase.auth.signUp({
-                  email,
-                  password,
-                  options: {
-                    emailRedirectTo: window.location.origin + "/brand/login",
-                    data: { display_name: profile.contact },
-                  },
-                });
-                if (error) throw error;
-                sessionStorage.setItem("brand-os-onboarding-draft", JSON.stringify(profile));
-                if (!data.session) {
-                  setSent(true);
-                } else {
-                  await a.refresh();
-                  void navigate({ to: "/brand/onboarding" });
-                }
-              } else if (forgot) {
+              if (forgot) {
                 const { error } = await supabase.auth.resetPasswordForEmail(email, {
                   redirectTo: window.location.origin + "/reset-password",
                 });
@@ -139,8 +119,8 @@ export function AuthPage({ mode = "login" }: { mode?: "login" | "register" | "fo
               } else {
                 const { error } = await supabase.auth.signInWithPassword({ email, password });
                 if (error) throw error;
-                await a.refresh();
-                void navigate({ to: "/brand/onboarding" });
+                const access = await crm.refresh();
+                void navigate({ to: brandSignInDestination(access) });
               }
             } catch (error) {
               setError(error instanceof Error ? error.message : "Could not complete this request");
@@ -149,20 +129,16 @@ export function AuthPage({ mode = "login" }: { mode?: "login" | "register" | "fo
             }
           }}
         >
-          {register ? (
-            <ProfileFields profile={blankProfile} logo={logo} setLogo={setLogo} />
-          ) : (
-            <FormField label="Email">
-              <Input name="email" type="email" autoComplete="email" required />
-            </FormField>
-          )}
+          <FormField label="Email">
+            <Input name="email" type="email" autoComplete="email" required />
+          </FormField>
           {!forgot && (
             <FormField label="Password">
               <Input
                 name="password"
                 type="password"
-                minLength={register ? 8 : 1}
-                autoComplete={register ? "new-password" : "current-password"}
+                minLength={1}
+                autoComplete="current-password"
                 required
               />
             </FormField>
@@ -173,13 +149,7 @@ export function AuthPage({ mode = "login" }: { mode?: "login" | "register" | "fo
             </p>
           )}
           <Button type="submit" className="w-full" disabled={busy}>
-            {busy
-              ? "Please wait…"
-              : register
-                ? "Create account"
-                : forgot
-                  ? "Send reset link"
-                  : "Sign in"}
+            {busy ? "Please wait…" : forgot ? "Send reset link" : "Sign in"}
             <ArrowRight />
           </Button>
         </form>
@@ -214,8 +184,8 @@ export function AuthPage({ mode = "login" }: { mode?: "login" | "register" | "fo
         </>
       )}
       <div className="mt-5 flex flex-wrap gap-4 text-xs">
-        <Link to={register ? "/brand/login" : "/brand/register"} className="text-primary">
-          {register ? "Already have an account? Sign in" : "Create an account"}
+        <Link to="/account-setup" className="text-primary">
+          Request access to OR-E
         </Link>
         {!forgot && (
           <Link to="/brand/forgot-password" className="text-muted-foreground">

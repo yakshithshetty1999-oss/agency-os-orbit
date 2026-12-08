@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccessRequestsRouteImport } from './routes/access-requests'
+import { Route as AccountSetupRouteImport } from './routes/account-setup'
 import { Route as ActivitiesRouteImport } from './routes/activities'
 import { Route as AgencyLoginRouteImport } from './routes/agency-login'
 import { Route as AiRouteImport } from './routes/ai'
@@ -127,6 +129,16 @@ import { Route as BrandAiAssistantChatThreadIdRouteImport } from './routes/brand
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccessRequestsRoute = AccessRequestsRouteImport.update({
+  id: '/access-requests',
+  path: '/access-requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSetupRoute = AccountSetupRouteImport.update({
+  id: '/account-setup',
+  path: '/account-setup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ActivitiesRoute = ActivitiesRouteImport.update({
@@ -709,6 +721,8 @@ const BrandAiAssistantChatThreadIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/access-requests': typeof AccessRequestsRoute
+  '/account-setup': typeof AccountSetupRoute
   '/activities': typeof ActivitiesRoute
   '/agency-login': typeof AgencyLoginRoute
   '/ai': typeof AiRoute
@@ -825,6 +839,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/access-requests': typeof AccessRequestsRoute
+  '/account-setup': typeof AccountSetupRoute
   '/activities': typeof ActivitiesRoute
   '/agency-login': typeof AgencyLoginRoute
   '/ai': typeof AiRoute
@@ -940,6 +956,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/access-requests': typeof AccessRequestsRoute
+  '/account-setup': typeof AccountSetupRoute
   '/activities': typeof ActivitiesRoute
   '/agency-login': typeof AgencyLoginRoute
   '/ai': typeof AiRoute
@@ -1058,6 +1076,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/access-requests'
+    | '/account-setup'
     | '/activities'
     | '/agency-login'
     | '/ai'
@@ -1174,6 +1194,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/access-requests'
+    | '/account-setup'
     | '/activities'
     | '/agency-login'
     | '/ai'
@@ -1288,6 +1310,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/access-requests'
+    | '/account-setup'
     | '/activities'
     | '/agency-login'
     | '/ai'
@@ -1405,6 +1429,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccessRequestsRoute: typeof AccessRequestsRoute
+  AccountSetupRoute: typeof AccountSetupRoute
   ActivitiesRoute: typeof ActivitiesRoute
   AgencyLoginRoute: typeof AgencyLoginRoute
   AiRoute: typeof AiRoute
@@ -1515,6 +1541,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/access-requests': {
+      id: '/access-requests'
+      path: '/access-requests'
+      fullPath: '/access-requests'
+      preLoaderRoute: typeof AccessRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-setup': {
+      id: '/account-setup'
+      path: '/account-setup'
+      fullPath: '/account-setup'
+      preLoaderRoute: typeof AccountSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/activities': {
@@ -2356,6 +2396,8 @@ const BrandSettingsRouteWithChildren = BrandSettingsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccessRequestsRoute: AccessRequestsRoute,
+  AccountSetupRoute: AccountSetupRoute,
   ActivitiesRoute: ActivitiesRoute,
   AgencyLoginRoute: AgencyLoginRoute,
   AiRoute: AiRoute,

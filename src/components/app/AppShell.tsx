@@ -19,6 +19,7 @@ import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, C
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDemoAccess } from "@/components/demo-access/DemoAccess";
 import { demoHome, demoPageAllowed } from "@/lib/demo-access/model";
+import { isAgencyOwner } from "@/lib/auth/access";
 import { useSessionUser } from "@/components/agency-assistant/useAgencyAI";
 import { useCrmAuth } from "@/components/auth/CrmAuth";
 import {
@@ -35,7 +36,9 @@ import {
 function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => void }) {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { slug } = useDemoAccess();
-  const groups = (brand ? brandNav : agencyNav).map(g => ({...g,items:g.items.filter(i=>!slug || demoPageAllowed(i.to,slug))})).filter(g=>g.items.length);
+  const auth = useCrmAuth();
+  const owner = isAgencyOwner(auth) || slug === "owner";
+  const groups = (brand ? brandNav : agencyNav).map(g => ({...g,items:g.items.filter(i=>(!slug || demoPageAllowed(i.to,slug)) && (!i.ownerOnly || owner))})).filter(g=>g.items.length);
   const isActive = (to: string) => (to === "/" || to === "/brand" || to === "/assistant" ? path === to : path === to || path.startsWith(to + "/"));
   const client = useDemo((s) => s.clients.find((c) => c.id === s.brandClientId));
   const agency = useDemo((s) => s.profile.name);
@@ -75,7 +78,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { slug } = useDemoAccess();
   const { user } = useSessionUser();
   const { signOut } = useCrmAuth();
-  const groups = (brand ? brandNav : agencyNav).map(g => ({...g,items:g.items.filter(i=>!slug || demoPageAllowed(i.to,slug))})).filter(g=>g.items.length);
+  const auth = useCrmAuth();
+  const owner = isAgencyOwner(auth) || slug === "owner";
+  const groups = (brand ? brandNav : agencyNav).map(g => ({...g,items:g.items.filter(i=>(!slug || demoPageAllowed(i.to,slug)) && (!i.ownerOnly || owner))})).filter(g=>g.items.length);
   const { alerts, clients, employees, brandClientId, update, reset } = useDemo();
   const unread = alerts.filter((a) => !a.read).length;
   const brandClient = clients.find((c) => c.id === brandClientId);
