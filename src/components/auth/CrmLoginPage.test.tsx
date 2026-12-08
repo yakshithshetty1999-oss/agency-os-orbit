@@ -58,22 +58,22 @@ describe("Agency OS sign-in page", () => {
   it("no longer offers Brand OS self-registration and points new visitors to Account Setup", () => {
     render(<CrmLoginPage />);
     expect(screen.queryByRole("link", { name: /create a brand account/i })).toBeNull();
-    const request = screen.getByRole("link", { name: /request access to OR-E/i }) as HTMLAnchorElement;
+    const request = screen.getByRole("link", { name: "Request access" }) as HTMLAnchorElement;
     expect(request.getAttribute("href")).toBe("/account-setup");
   });
 
   it("requires a manually entered email and password", () => {
     render(<CrmLoginPage />);
-    expect(screen.getByPlaceholderText("you@company.com")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Your password")).toBeInTheDocument();
+    expect(screen.getByLabelText("Work email")).toBeInTheDocument();
+    expect(screen.getByLabelText("Password")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /show password/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /forgot password/i })).toBeInTheDocument();
   });
 
   it("signs in with the credentials the user typed", async () => {
     render(<CrmLoginPage />);
-    fireEvent.change(screen.getByPlaceholderText("you@company.com"), { target: { value: " owner@example.com " } });
-    fireEvent.change(screen.getByPlaceholderText("Your password"), { target: { value: "correct horse" } });
+    fireEvent.change(screen.getByLabelText("Work email"), { target: { value: " owner@example.com " } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct horse" } });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /^sign in$/i }));
     });
@@ -85,8 +85,8 @@ describe("Agency OS sign-in page", () => {
   it("shows the authentication error and keeps manual sign-in available", async () => {
     signInWithPassword.mockResolvedValue({ error: new Error("Invalid login credentials") });
     render(<CrmLoginPage />);
-    fireEvent.change(screen.getByPlaceholderText("you@company.com"), { target: { value: "owner@example.com" } });
-    fireEvent.change(screen.getByPlaceholderText("Your password"), { target: { value: "wrong" } });
+    fireEvent.change(screen.getByLabelText("Work email"), { target: { value: "owner@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong" } });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /^sign in$/i }));
     });
@@ -95,14 +95,14 @@ describe("Agency OS sign-in page", () => {
 
   it("keeps the password visibility toggle working", () => {
     render(<CrmLoginPage />);
-    expect(screen.getByPlaceholderText("Your password")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
     fireEvent.click(screen.getByRole("button", { name: /show password/i }));
-    expect(screen.getByPlaceholderText("Your password")).toHaveAttribute("type", "text");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
   });
 
   it("requests a password reset link for a manually entered email", async () => {
     render(<CrmLoginPage mode="forgot" />);
-    fireEvent.change(screen.getByPlaceholderText("you@company.com"), { target: { value: "owner@example.com" } });
+    fireEvent.change(screen.getByLabelText("Work email"), { target: { value: "owner@example.com" } });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /send reset link/i }));
     });

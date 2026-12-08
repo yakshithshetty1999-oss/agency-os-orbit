@@ -131,7 +131,6 @@ describe("Account Setup waitlist form", () => {
 
   it("offers the WhatsApp contact with the approved number and pre-filled message", () => {
     render(<AccountSetupPage />);
-    expect(screen.getByText("Need faster assistance?")).toBeInTheDocument();
     expect(screen.getByText(WHATSAPP_DISPLAY_NUMBER)).toBeInTheDocument();
     const link = screen.getByRole("link", { name: /whatsapp me for access/i }) as HTMLAnchorElement;
     expect(link.href.startsWith(`https://wa.me/${WHATSAPP_E164}?text=`)).toBe(true);

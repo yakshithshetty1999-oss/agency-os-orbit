@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Hexagon, LoaderCircle, LockKeyhole } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { authorisedHome } from "@/lib/auth/access";
 import { useCrmAuth } from "./CrmAuth";
+import { AuthLighting, OrELogo } from "./OrEAuthVisuals";
+
+const authField =
+  "h-12 rounded-full border-auth-border bg-auth-input pl-11 text-sm text-auth-foreground shadow-none placeholder:text-auth-muted focus-visible:border-auth-border-strong focus-visible:ring-auth-ring/30 focus-visible:ring-offset-auth-card";
 
 export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) {
   const auth = useCrmAuth();
@@ -45,43 +49,129 @@ export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) 
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-8 text-foreground sm:px-6">
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center justify-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-md bg-foreground text-background"><Hexagon className="size-5" /></span>
-          <span className="text-xl font-semibold tracking-tight">CRM OS</span>
-        </div>
-        <section className="rounded-xl border bg-card p-5 shadow-sm sm:p-7">
-          <div className="text-center">
-            <h1 className="text-2xl font-semibold tracking-tight">{forgot ? "Reset your password" : "Welcome back"}</h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{forgot ? "Enter your registered email and we’ll request a secure recovery link." : "One secure sign-in for your authorised Agency OS and Brand OS workspaces."}</p>
-          </div>
-          {sent ? (
-            <div className="mt-6 rounded-md border bg-accent p-4 text-center">
-              <h2 className="text-sm font-semibold">Check your email</h2>
-              <p className="mt-2 text-sm text-muted-foreground">If an account exists for that email, a password-reset link has been requested.</p>
-              <Button variant="outline" className="mt-4" asChild><Link to="/login">Back to sign in</Link></Button>
+    <main className="auth-scene relative min-h-dvh overflow-x-hidden bg-auth-background text-auth-foreground">
+      <AuthLighting />
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1500px] items-center px-5 py-10 sm:px-8 lg:px-12 xl:px-16">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1.15fr)] lg:gap-10 xl:gap-16">
+          <section className="mx-auto w-full max-w-[520px] lg:mx-0 lg:pl-[clamp(0rem,2vw,2rem)]" aria-label="OR-E introduction">
+            <OrELogo className="w-[290px] max-w-full sm:w-[340px]" />
+            <div className="mt-10 sm:mt-14 lg:mt-20">
+              <p className="text-3xl font-semibold leading-[1.15] tracking-tight sm:text-4xl xl:text-[44px]">
+                The Marketing<br />Operating System
+              </p>
+              <p className="mt-5 text-base leading-relaxed text-auth-muted sm:text-lg">
+                Agency CRM, Brand CRM and an<br className="hidden sm:block" /> AI Marketing Copilot.
+              </p>
             </div>
-          ) : (
-            <form className="mt-6 space-y-4" onSubmit={submit}>
-              <label className="block space-y-1.5 text-sm font-medium">Email
-                <Input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" placeholder="you@company.com" disabled={busy} />
-              </label>
-              {!forgot && <label className="block space-y-1.5 text-sm font-medium">Password
-                <span className="relative block">
-                  <Input type={showPassword ? "text" : "password"} required disabled={busy} value={password} placeholder="Your password" onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" className="pr-10" />
-                  <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1 size-7" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} title={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</Button>
-                </span>
-              </label>}
-              {!forgot && <div className="flex justify-end"><Link to="/brand/forgot-password" className="text-xs font-medium text-primary hover:underline">Forgot password?</Link></div>}
-              {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-              <Button type="submit" className="w-full" disabled={busy}>{busy ? <LoaderCircle className="animate-spin" /> : <LockKeyhole />}{busy ? "Please wait…" : forgot ? "Send reset link" : "Sign in"}</Button>
-            </form>
-          )}
-        </section>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
-          <Link to="/account-setup" className="font-medium text-primary hover:underline">Request access to OR-E</Link>
-          {forgot && <Link to="/login" className="hover:text-foreground">Back to sign in</Link>}
+          </section>
+
+          <div aria-hidden="true" className="hidden h-[560px] w-px bg-auth-divider lg:block" />
+
+          <section className="mx-auto w-full max-w-[620px] rounded-[22px] border border-auth-border bg-auth-card p-6 shadow-auth-card sm:p-8 lg:p-9" aria-label={forgot ? "Password recovery" : "Sign in"}>
+            <div className="text-center">
+              <OrELogo className="mx-auto w-[270px] sm:w-[310px]" />
+              <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-[34px]">{forgot ? "Reset your password" : "Welcome back"}</h1>
+              <p className="mt-2 text-sm leading-relaxed text-auth-muted sm:text-base">
+                {forgot ? "Enter your registered email and we’ll request a secure recovery link." : "Sign in to your workspace"}
+              </p>
+            </div>
+
+            {sent ? (
+              <div className="mt-8 rounded-xl border border-auth-border bg-auth-input p-5 text-center">
+                <h2 className="text-base font-semibold">Check your email</h2>
+                <p className="mt-2 text-sm leading-relaxed text-auth-muted">If an account exists for that email, a password-reset link has been requested.</p>
+                <Button variant="outline" className="mt-5 rounded-full border-auth-border bg-auth-card text-auth-foreground hover:bg-auth-input hover:text-auth-foreground" asChild>
+                  <Link to="/login">Back to sign in</Link>
+                </Button>
+              </div>
+            ) : (
+              <form className="mt-8 space-y-4" onSubmit={submit}>
+                <div>
+                  <label className="sr-only" htmlFor="login-email">Work email</label>
+                  <div className="relative">
+                    <Mail aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-auth-muted" strokeWidth={1.5} />
+                    <Input
+                      id="login-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      autoComplete="username"
+                      placeholder="Work email"
+                      disabled={busy}
+                      className={authField}
+                    />
+                  </div>
+                </div>
+
+                {!forgot && (
+                  <div>
+                    <label className="sr-only" htmlFor="login-password">Password</label>
+                    <div className="relative">
+                      <LockKeyhole aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-auth-muted" strokeWidth={1.5} />
+                      <Input
+                        id="login-password"
+                        type={showPassword ? "text" : "password"}
+                        required
+                        disabled={busy}
+                        value={password}
+                        placeholder="Password"
+                        onChange={(event) => setPassword(event.target.value)}
+                        autoComplete="current-password"
+                        className={`${authField} pr-12`}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-1.5 top-1/2 size-9 min-h-9 min-w-9 -translate-y-1/2 rounded-full text-auth-muted hover:bg-auth-input hover:text-auth-foreground"
+                        onClick={() => setShowPassword((value) => !value)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        title={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                      </Button>
+                    </div>
+                    <div className="mt-3 flex justify-end">
+                      <Link to="/brand/forgot-password" className="text-xs font-medium text-auth-foreground underline underline-offset-4 hover:text-auth-muted">Forgot password?</Link>
+                    </div>
+                  </div>
+                )}
+
+                {error && <p role="alert" className="rounded-xl border border-auth-error/30 bg-auth-error-surface px-4 py-3 text-sm text-auth-error">{error}</p>}
+
+                <Button
+                  type="submit"
+                  className="h-12 w-full rounded-full bg-auth-primary text-base font-semibold text-auth-primary-foreground shadow-none hover:bg-auth-primary-hover focus-visible:ring-auth-ring focus-visible:ring-offset-auth-card"
+                  disabled={busy}
+                >
+                  {busy ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : null}
+                  <span>{busy ? "Please wait…" : forgot ? "Send reset link" : "Sign in"}</span>
+                  {!busy && <ArrowRight aria-hidden="true" className="size-4" />}
+                </Button>
+              </form>
+            )}
+
+            {!forgot && (
+              <>
+                <div className="mt-7 flex items-center gap-4" aria-hidden="true">
+                  <span className="h-px flex-1 bg-auth-divider" />
+                  <span className="text-xs text-auth-muted">or continue with</span>
+                  <span className="h-px flex-1 bg-auth-divider" />
+                </div>
+                <p className="mt-7 text-center text-sm text-auth-muted">
+                  Need access to OR-E?{" "}
+                  <Link to="/account-setup" className="ml-2 font-medium text-auth-foreground underline underline-offset-4 hover:text-auth-muted">Request access</Link>
+                </p>
+              </>
+            )}
+
+            {forgot && !sent && (
+              <p className="mt-7 text-center text-sm text-auth-muted">
+                <Link to="/login" className="font-medium text-auth-foreground underline underline-offset-4 hover:text-auth-muted">Back to sign in</Link>
+              </p>
+            )}
+          </section>
         </div>
       </div>
     </main>
