@@ -161,3 +161,127 @@ export function projectProgress(tasks: Task[], projectId: string) {
 export function parseMentions(body: string, members: { user_id: string; display_name: string }[]) {
   return members.filter((m) => m.display_name && body.toLowerCase().includes("@" + m.display_name.toLowerCase())).map((m) => m.user_id);
 }
+
+/** Board column architecture for Kanban view. */
+export type BoardColumnId = "todo" | "in-progress" | "in-review" | "completed" | "blocked";
+
+export const BOARD_COLUMNS = [
+  { id: "todo", title: "To Do", statuses: ["To Do"] as TaskStatus[] },
+  { id: "in-progress", title: "In Progress", statuses: ["In Progress", "Revision Required"] as TaskStatus[] },
+  { id: "in-review", title: "In Review", statuses: ["Review", "Approved"] as TaskStatus[] },
+  { id: "completed", title: "Completed", statuses: ["Completed"] as TaskStatus[] },
+  { id: "blocked", title: "Blocked", statuses: ["Blocked"] as TaskStatus[] },
+] as const;
+
+/** Returns the board column ID for a given stored task status.
+ * Returns null for Cancelled (no board column). */
+export function getColumnForStatus(status: string): BoardColumnId | null {
+  for (const col of BOARD_COLUMNS) {
+    if (col.statuses.includes(status as TaskStatus)) return col.id;
+  }
+  return null;
+}
+
+/** Returns the stored statuses that belong to a board column. */
+export function getStatusesForColumn(columnId: BoardColumnId): TaskStatus[] {
+  const col = BOARD_COLUMNS.find((c) => c.id === columnId);
+  return col?.statuses ?? [];
+}
+
+/** Safe mapping from board column to single target status for drag resolution. */
+const COLUMN_TARGET_MAP: Partial<Record<BoardColumnId, TaskStatus>> = {
+  "todo": "To Do",
+  "in-progress": "In Progress",
+  "in-review": "Review",
+  "completed": "Completed",
+  "blocked": "Blocked",
+};
+
+/** Returns the target status for a board column, or null if invalid. */
+function getTargetStatusForColumn(column: BoardColumnId): TaskStatus | null {
+  return COLUMN_TARGET_MAP[column] ?? null;
+}
+
+/** Drag eligibility: returns board columns that are valid drop targets for a task.
+ * Pure function — no side effects, no window access.
+ * Revision Required, Completed, Cancelled: zero destinations.
+ * Reviewer-only (non-assignee): zero destinations.
+ * Manager uses existing "tasks.create_any" proxy for authorization. */
+export function getDragTargets(
+  task: Pick<Task, "status" | "reviewer_id">,
+  who: { isAssignee: boolean; isReviewer: boolean; isManager: boolean }
+): BoardColumnId[] {
+  const work = who.isAssignee || who.isManager;
+  const targets: BoardColumnId[] = [];
+
+  if (!work) return [];
+
+  // Revision Required: ZERO drag destinations
+  if (task.status === "Revision Required") return [];
+
+  // Terminal states: ZERO drag destinations
+  if (task.status === "Completed" || task.status === "Cancelled") return [];
+
+  switch (task.status) {
+    case "To Do":
+      targets.push("in-progress");
+      targets.push("blocked");
+      break;
+
+    case "In Progress":
+      if (task.reviewer_id) targets.push("in-review");
+      else targets.push("completed");
+      targets.push("blocked");
+      break;
+
+    case "Review":
+      targets.push("blocked"); // No Completed (explicit reviewer action)
+      break;
+
+    case "Approved":
+      targets.push("completed");
+      targets.push("blocked");
+      break;
+
+    case "Blocked":
+      targets.push("in-progress"); // No self-transition
+      break;
+  }
+
+  // Manager can drag to Blocked from eligible non-terminal statuses
+  if (who.isManager && !["Completed", "Cancelled", "Blocked", "Revision Required"].includes(task.status)) {
+    if (!targets.includes("blocked")) targets.push("blocked");
+  }
+
+  return targets;
+}
+
+/** Resolves a drag-and-drop action to a single stored status.
+ * Returns null for invalid/no-op drops.
+ * Consistency: verifies against getDragTargets() and nextStatuses(). */
+export function resolveDragTarget(
+  task: Pick<Task, "status" | "reviewer_id" | "approval_status">,
+  targetColumn: BoardColumnId,
+  who: { isAssignee: boolean; isReviewer: boolean; isManager: boolean }
+): TaskStatus | null {
+  const currentColumn = getColumnForStatus(task.status);
+  if (currentColumn === targetColumn) return null; // Same-column = no-op
+
+  if (task.status === "Revision Required") return null;
+  if (task.status === "Completed" || task.status === "Cancelled") return null;
+
+  const work = who.isAssignee || who.isManager;
+  if (!work) return null;
+
+  const targetStatus = getTargetStatusForColumn(targetColumn);
+  if (!targetStatus) return null;
+
+  // CRITICAL: Verify against getDragTargets to ensure consistency
+  const allowedTargets = getDragTargets(task, who);
+  if (!allowedTargets.includes(targetColumn)) return null;
+
+  const validNext = nextStatuses(task, who);
+  if (!validNext.includes(targetStatus)) return null;
+
+  return targetStatus;
+}

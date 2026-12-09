@@ -753,7 +753,7 @@ function ProjectDetail({ team, project }: { team: ReturnType<typeof useTeam>; pr
         <div className="grid gap-2 md:grid-cols-3">
           {tasks.map((task) => (
             <div key={task.id}>
-              <TaskCard t={task} team={team} onOpen={() => setOpenTaskId(task.id)} />
+              <TaskCard t={task} team={team} onOpen={() => setOpenTaskId(task.id)} dragProps={{}} />
               <p className="mt-0.5 text-[10px] text-muted-foreground">{task.status}</p>
             </div>
           ))}
