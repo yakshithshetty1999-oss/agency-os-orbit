@@ -1,9 +1,9 @@
 # Roadmap — OR-E authentication UI redesign
 - [x] Inspect existing Login, Account Setup, logo assets and preserved form behaviour
-- [ ] Apply the supplied monochrome OR-E design to the existing Login page only
-- [ ] Apply the supplied monochrome OR-E design to the existing Account Setup page only
-- [ ] Verify sign-in, recovery, request navigation, waitlist submission and WhatsApp behaviour
-- [ ] Review laptop and mobile layouts, run tests and record QA limitations
+- [x] Apply the supplied monochrome OR-E design to the existing Login page only
+- [x] Apply the supplied monochrome OR-E design to the existing Account Setup page only
+- [x] Verify sign-in, recovery, request navigation, waitlist submission and WhatsApp behaviour
+- [x] Review laptop and mobile layouts, run tests and record QA limitations
 
 # Roadmap — Brand OS Personal AI Assistant (Product C)
 - [x] Assistant engine (plans, risk, goals, alerts, retrieval, context) + tests

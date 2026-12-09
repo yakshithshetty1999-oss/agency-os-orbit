@@ -1,0 +1,1 @@
+- Login and Account Setup share `OrEAuthVisuals.tsx` and the scoped `.auth-scene` monochrome tokens so both stay on-brand regardless of app theme.

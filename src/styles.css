@@ -381,8 +381,8 @@ html:has(.brand-scope) { overflow-x: clip; }
 .auth-arc {
   position: absolute;
   display: block;
-  width: min(82rem, 105vw);
-  height: min(42rem, 58vw);
+  width: min(60rem, 75vw);
+  height: min(30rem, 38vw);
   border: 1px solid var(--auth-arc);
   border-radius: 50%;
   box-shadow: var(--auth-arc-shadow);
@@ -398,14 +398,14 @@ html:has(.brand-scope) { overflow-x: clip; }
 }
 
 .auth-arc-top {
-  top: min(-31rem, -36vw);
-  right: min(-37rem, -42vw);
+  top: min(-22rem, -26vw);
+  right: min(-30rem, -34vw);
   transform: rotate(-28deg);
 }
 
 .auth-arc-bottom {
-  bottom: min(-31rem, -36vw);
-  left: min(-37rem, -42vw);
+  bottom: min(-22rem, -26vw);
+  left: min(-30rem, -34vw);
   transform: rotate(-28deg);
 }
 
