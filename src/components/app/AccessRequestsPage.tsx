@@ -142,7 +142,7 @@ export function AccessRequestsPage() {
   if (loadError) {
     return (
       <div>
-        <PageHeader title="Access Requests" description="Review OR-E waitlist applications." demo={false} />
+        <PageHeader title="OR-E Waitlist Request" description="Review OR-E waitlist applications." demo={false} />
         <Panel title="Not available">
           <EmptyState title="Access requests unavailable" hint={loadError} />
         </Panel>
@@ -153,7 +153,7 @@ export function AccessRequestsPage() {
   return (
     <div>
       <PageHeader
-        title="Access Requests"
+        title="OR-E Waitlist Request"
         description="Review waitlist applications and grant access. Only an OR-E platform administrator can open this queue, and an account is only created after you approve it."
         demo={false}
         actions={

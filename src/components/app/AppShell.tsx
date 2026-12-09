@@ -57,8 +57,9 @@ function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => 
             <p className="px-2 pb-1 font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground">{g.label}</p>
             {g.items.map((i) => (
               <Link key={i.to} to={i.to} onClick={onNavigate}
-                className={cn("flex min-h-9 items-center gap-2.5 rounded-md px-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent", isActive(i.to) && "bg-sidebar-accent font-medium text-sidebar-accent-foreground")}>
-                <i.icon className={cn("size-4 text-muted-foreground", isActive(i.to) && "text-primary")} /><span className={cn("isNew" in i && i.isNew && "font-medium")}>{i.title}</span>
+                className={cn("relative flex min-h-9 items-center gap-2.5 rounded-md px-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent", isActive(i.to) && "bg-sidebar-accent font-medium text-sidebar-accent-foreground", i.highlight && "bg-gradient-to-r from-waitlist-from/22 via-waitlist-via/18 to-waitlist-to/22 font-semibold text-sidebar-accent-foreground hover:from-waitlist-from/32 hover:via-waitlist-via/26 hover:to-waitlist-to/32")}>
+                {i.highlight && <span aria-hidden="true" className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-gradient-to-b from-waitlist-from via-waitlist-via to-waitlist-to" />}
+                <i.icon className={cn("size-4 text-muted-foreground", isActive(i.to) && "text-primary", i.highlight && "text-waitlist-via")} /><span className={cn("isNew" in i && i.isNew && "font-medium")}>{i.title}</span>
               </Link>
             ))}
           </div>
