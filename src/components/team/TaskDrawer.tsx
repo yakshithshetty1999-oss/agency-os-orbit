@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Paperclip, Send, Check, X, RotateCcw, Share2, Trash2, Loader2 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -21,15 +21,23 @@ export function TaskDrawer({ team, task, onClose }: { team: Team; task: TTask | 
   const [msgs, setMsgs] = useState<Tables<"team_messages">[]>([]), [files, setFiles] = useState<Tables<"team_task_files">[]>([]), [acts, setActs] = useState<Tables<"team_task_activity">[]>([]);
   const [comment, setComment] = useState(""), [newItem, setNewItem] = useState(""), [feedback, setFeedback] = useState(""), [busy, setBusy] = useState(false);
   const clients = useDemo((s) => s.clients), updateDemo = useDemo((s) => s.update);
-  const loadSide = async (id: string) => {
+  const loadSide = useCallback(async (id: string) => {
     const [m, f, a] = await Promise.all([
       supabase.from("team_messages").select("*").eq("task_id", id).order("created_at"),
       supabase.from("team_task_files").select("*").eq("task_id", id).order("created_at", { ascending: false }),
       supabase.from("team_task_activity").select("*").eq("task_id", id).order("created_at", { ascending: false }),
     ]);
-    setMsgs(m.data ?? []); setFiles(f.data ?? []); setActs(a.data ?? []);
-  };
-  useEffect(() => { if (task) void loadSide(task.id); }, [task?.id]);
+
+    setMsgs(m.data ?? []);
+    setFiles(f.data ?? []);
+    setActs(a.data ?? []);
+  }, []);
+
+  const taskId = task?.id;
+
+  useEffect(() => {
+    if (taskId) void loadSide(taskId);
+  }, [taskId, loadSide]);
   if (!task) return null;
   const isAssignee = task.assignee_id === me, isReviewer = task.reviewer_id === me, isManager = team.can("tasks.create_any");
   const canEdit = isManager || task.created_by === me || isAssignee;
@@ -86,7 +94,25 @@ export function TaskDrawer({ team, task, onClose }: { team: Team; task: TTask | 
             <p>Project: <b>{d.projects.find((p) => p.id === task.project_id)?.name ?? "—"}</b></p>
             <p>Created by: <b>{team.nameOf(task.created_by)}</b></p><p>Start: <b>{task.start_date ?? "—"}</b> · Est. {String(task.estimate_hours)}h</p>
           </div>
-          {next.length > 0 && <div className="flex flex-wrap gap-2">{next.map((s) => <Button key={s} size="sm" variant={s === "Review" || s === "Completed" ? "default" : "outline"} disabled={busy} onClick={() => void patch({ status: s }, `Moved to ${s}`)}>{s === "Review" ? "Submit for review" : `Mark ${s}`}</Button>)}</div>}
+          {next.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {next.map((s) => {
+                const isResumeWork = task.status === "Revision Required" && s === "In Progress";
+                const label = isResumeWork ? "Resume Work" : s === "Review" ? "Submit for review" : `Mark ${s}`;
+                return (
+                  <Button
+                    key={s}
+                    size="sm"
+                    variant={s === "Review" || s === "Completed" ? "default" : "outline"}
+                    disabled={busy}
+                    onClick={() => void patch({ status: s }, `Moved to ${s}`)}
+                  >
+                    {label}
+                  </Button>
+                );
+              })}
+            </div>
+          )}
           {task.status === "Review" && (isReviewer || team.can("tasks.review")) && (
             <div className="space-y-2 rounded-md border border-new/40 p-3">
               <p className="text-xs font-medium">Review v{task.version}</p>

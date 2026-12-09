@@ -3,6 +3,7 @@ import { Bar, Kpi, Panel, StatusBadge } from "@/components/app/ui-bits";
 import { isOverdue, personalStats, projectProgress, workload } from "@/lib/team/model";
 import { useTeam, today, weekStart } from "./useTeam";
 import { NewHeader, TeamGate } from "./TeamGate";
+import { WorkspaceNav } from "./WorkspaceNav";
 
 export function TeamDashboardPage() {
   const team = useTeam(); const d = team.data; const t0 = today();
@@ -17,6 +18,7 @@ export function TeamDashboardPage() {
   const depts = [...new Set(members.map((m) => m.department))].map((dep) => { const ids = members.filter((m) => m.department === dep).map((m) => m.user_id); const s = ids.map((id) => personalStats(tasks, id, weekStart())); const rated = s.filter((x) => x.onTimeRate != null); return { dep, people: ids.length, open: s.reduce((a, x) => a + x.open, 0), week: s.reduce((a, x) => a + x.completedThisWeek, 0), onTime: rated.length ? Math.round(rated.reduce((a, x) => a + x.onTimeRate!, 0) / rated.length) : null }; });
   return (
     <TeamGate team={team} title="Team Dashboard">
+      <WorkspaceNav active="workload" />
       <NewHeader title={manager ? "Team Dashboard" : "My Dashboard"} description={manager ? "Capacity, workload, delivery and approvals across your team — calculated only from recorded tasks." : "Your own workload and metrics. Team-wide figures are visible to managers."} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="Open tasks" value={String(tasks.filter((t) => !["Completed", "Cancelled", "Approved"].includes(t.status)).length)} to="/team-tasks" search={{ scope: manager ? "all" : "mine", view: "open" }} /><Kpi label="Overdue" value={String(overdue.length)} to="/team-tasks" search={{ scope: manager ? "all" : "mine", view: "overdue" }} />
