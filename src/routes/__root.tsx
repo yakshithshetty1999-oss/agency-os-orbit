@@ -20,6 +20,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DemoAccessProvider } from "@/components/demo-access/DemoAccess";
 import { CrmAuthProvider, useCrmAuth } from "@/components/auth/CrmAuth";
+import { OrEStartupScreen } from "@/components/auth/OrEStartupScreen";
 import { CrmLoginPage } from "@/components/auth/CrmLoginPage";
 import { BrandAccountProvider, useBrandAccount } from "@/components/brand/account";
 import { authorisedHome, canOpenProduct, isBrandPath, isPublicAuthPath } from "@/lib/auth/access";
@@ -161,7 +162,7 @@ function CrmGate() {
   const account = useBrandAccount();
   const path = useRouterState({ select: (r) => r.location.pathname });
   if (isPublicAuthPath(path)) return <Outlet />;
-  if (auth.loading || account.loading) return <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">Validating your CRM OS session…</div>;
+  if (auth.loading || account.loading) return <OrEStartupScreen />;
   if (!auth.user) return <CrmLoginPage />;
   if (auth.error) return <AccessNotice title="We couldn’t verify your workspace" description="Your account is signed in, but workspace access could not be loaded. Please try again or sign out." />;
   if (!canOpenProduct(path, auth)) {

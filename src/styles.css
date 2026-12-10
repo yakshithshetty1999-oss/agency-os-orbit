@@ -435,3 +435,64 @@ html:has(.brand-scope) { overflow-x: clip; }
   }
 }
 
+
+/* OR-E startup splash (session validation). */
+.ore-startup {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  animation: ore-startup-in 240ms ease-out both;
+}
+.ore-startup-lockup { position: relative; display: flex; flex-direction: column; align-items: center; }
+.ore-startup-logo { width: min(22rem, 58vw); height: auto; user-select: none; filter: drop-shadow(0 0 14px oklch(1 0 0 / 22%)); }
+.ore-startup-tagline {
+  margin-top: clamp(1rem, 2.4vw, 1.5rem);
+  color: #fff;
+  font-size: clamp(0.62rem, 1.6vw, 0.9rem);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+.ore-startup-track {
+  position: relative;
+  margin-top: clamp(4rem, 14vh, 9rem);
+  width: min(20rem, 64vw);
+  height: 3px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: oklch(0.3 0 0);
+}
+.ore-startup-runner {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 40%;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 10px oklch(1 0 0 / 85%);
+  animation: ore-startup-run 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes ore-startup-run {
+  0% { transform: translateX(-100%); opacity: 0.4; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(250%); opacity: 0.4; }
+}
+@keyframes ore-startup-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ore-startup-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .ore-startup-track { margin-top: 2.5rem; }
+  .ore-startup-logo { width: min(16rem, 40vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ore-startup { animation: none; }
+  .ore-startup-runner { left: 30%; transform: none; animation: ore-startup-pulse 2.4s ease-in-out infinite; }
+}
