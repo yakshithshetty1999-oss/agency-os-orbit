@@ -1,4 +1,4 @@
-import orELogo from "@/assets/or-e-logo-clean.png.asset.json";
+import orELogo from "@/assets/or-e-web-logo.png.asset.json";
 import { cn } from "@/lib/utils";
 
 export function OrELogo({ className }: { className?: string }) {
