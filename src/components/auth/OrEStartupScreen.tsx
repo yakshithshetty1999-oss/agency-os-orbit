@@ -1,4 +1,4 @@
-import startupLogo from "@/assets/or-e-web-logo.png.asset.json";
+import startupLogo from "@/assets/or-e-startup-transparent.png.asset.json";
 import { AuthLighting } from "./OrEAuthVisuals";
 
 /** Visual-only startup splash shown while the existing session check runs. */
