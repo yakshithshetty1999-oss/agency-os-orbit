@@ -1,0 +1,1 @@
+- Public website pages use the scoped `auth-scene` monochrome tokens and reusable components in this directory; navigation stays limited to Product, About and Contact Developer, and public copy must only describe implemented capabilities without exposing protected data.

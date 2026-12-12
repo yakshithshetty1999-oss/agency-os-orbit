@@ -26,10 +26,17 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to, ...rest }: { children: ReactNode; to: string } & Record<string, unknown>) => (
-    <a href={to} {...rest}>{children}</a>
+  Link: ({ children, to, hash, activeProps: _activeProps, activeOptions: _activeOptions, ...rest }: {
+    children: ReactNode;
+    to: string;
+    hash?: string;
+    activeProps?: Record<string, unknown>;
+    activeOptions?: Record<string, unknown>;
+  } & Record<string, unknown>) => (
+    <a href={`${to}${hash ? `#${hash}` : ""}`} {...rest}>{children}</a>
   ),
   useNavigate: () => navigate,
+  useRouterState: () => "/login",
 }));
 
 vi.mock("@tanstack/react-query", () => ({

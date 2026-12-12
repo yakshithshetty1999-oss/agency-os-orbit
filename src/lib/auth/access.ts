@@ -25,6 +25,9 @@ const PUBLIC_AUTH_PATHS = new Set([
   "/brand/forgot-password",
   "/reset-password",
   "/brand/reset-password",
+  "/product",
+  "/about",
+  "/contact",
 ]);
 
 export function isPublicAuthPath(path: string) {

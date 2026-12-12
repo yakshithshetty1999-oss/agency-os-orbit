@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccessRequestsRouteImport } from './routes/access-requests'
 import { Route as AccountSetupRouteImport } from './routes/account-setup'
 import { Route as ActivitiesRouteImport } from './routes/activities'
@@ -22,6 +23,7 @@ import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as BillingRouteImport } from './routes/billing'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as CommunicationRouteImport } from './routes/communication'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InvoicesRouteImport } from './routes/invoices'
@@ -31,6 +33,7 @@ import { Route as LogsRouteImport } from './routes/logs'
 import { Route as MeetingsRouteImport } from './routes/meetings'
 import { Route as PerformanceRouteImport } from './routes/performance'
 import { Route as PermissionsRouteImport } from './routes/permissions'
+import { Route as ProductRouteImport } from './routes/product'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -131,6 +134,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccessRequestsRoute = AccessRequestsRouteImport.update({
   id: '/access-requests',
   path: '/access-requests',
@@ -191,6 +199,11 @@ const CommunicationRoute = CommunicationRouteImport.update({
   path: '/communication',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactsRoute = ContactsRouteImport.update({
   id: '/contacts',
   path: '/contacts',
@@ -234,6 +247,11 @@ const PerformanceRoute = PerformanceRouteImport.update({
 const PermissionsRoute = PermissionsRouteImport.update({
   id: '/permissions',
   path: '/permissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductRoute = ProductRouteImport.update({
+  id: '/product',
+  path: '/product',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -721,6 +739,7 @@ const BrandAiAssistantChatThreadIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/access-requests': typeof AccessRequestsRoute
   '/account-setup': typeof AccountSetupRoute
   '/activities': typeof ActivitiesRoute
@@ -733,6 +752,7 @@ export interface FileRoutesByFullPath {
   '/billing': typeof BillingRoute
   '/campaigns': typeof CampaignsRoute
   '/communication': typeof CommunicationRoute
+  '/contact': typeof ContactRoute
   '/contacts': typeof ContactsRoute
   '/integrations': typeof IntegrationsRoute
   '/invoices': typeof InvoicesRoute
@@ -742,6 +762,7 @@ export interface FileRoutesByFullPath {
   '/meetings': typeof MeetingsRoute
   '/performance': typeof PerformanceRoute
   '/permissions': typeof PermissionsRoute
+  '/product': typeof ProductRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/reports': typeof ReportsRoute
@@ -839,6 +860,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/access-requests': typeof AccessRequestsRoute
   '/account-setup': typeof AccountSetupRoute
   '/activities': typeof ActivitiesRoute
@@ -851,6 +873,7 @@ export interface FileRoutesByTo {
   '/billing': typeof BillingRoute
   '/campaigns': typeof CampaignsRoute
   '/communication': typeof CommunicationRoute
+  '/contact': typeof ContactRoute
   '/contacts': typeof ContactsRoute
   '/integrations': typeof IntegrationsRoute
   '/invoices': typeof InvoicesRoute
@@ -860,6 +883,7 @@ export interface FileRoutesByTo {
   '/meetings': typeof MeetingsRoute
   '/performance': typeof PerformanceRoute
   '/permissions': typeof PermissionsRoute
+  '/product': typeof ProductRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/reports': typeof ReportsRoute
@@ -956,6 +980,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/access-requests': typeof AccessRequestsRoute
   '/account-setup': typeof AccountSetupRoute
   '/activities': typeof ActivitiesRoute
@@ -968,6 +993,7 @@ export interface FileRoutesById {
   '/billing': typeof BillingRoute
   '/campaigns': typeof CampaignsRoute
   '/communication': typeof CommunicationRoute
+  '/contact': typeof ContactRoute
   '/contacts': typeof ContactsRoute
   '/integrations': typeof IntegrationsRoute
   '/invoices': typeof InvoicesRoute
@@ -977,6 +1003,7 @@ export interface FileRoutesById {
   '/meetings': typeof MeetingsRoute
   '/performance': typeof PerformanceRoute
   '/permissions': typeof PermissionsRoute
+  '/product': typeof ProductRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/reports': typeof ReportsRoute
@@ -1076,6 +1103,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/access-requests'
     | '/account-setup'
     | '/activities'
@@ -1088,6 +1116,7 @@ export interface FileRouteTypes {
     | '/billing'
     | '/campaigns'
     | '/communication'
+    | '/contact'
     | '/contacts'
     | '/integrations'
     | '/invoices'
@@ -1097,6 +1126,7 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/performance'
     | '/permissions'
+    | '/product'
     | '/profile'
     | '/projects'
     | '/reports'
@@ -1194,6 +1224,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/access-requests'
     | '/account-setup'
     | '/activities'
@@ -1206,6 +1237,7 @@ export interface FileRouteTypes {
     | '/billing'
     | '/campaigns'
     | '/communication'
+    | '/contact'
     | '/contacts'
     | '/integrations'
     | '/invoices'
@@ -1215,6 +1247,7 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/performance'
     | '/permissions'
+    | '/product'
     | '/profile'
     | '/projects'
     | '/reports'
@@ -1310,6 +1343,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/access-requests'
     | '/account-setup'
     | '/activities'
@@ -1322,6 +1356,7 @@ export interface FileRouteTypes {
     | '/billing'
     | '/campaigns'
     | '/communication'
+    | '/contact'
     | '/contacts'
     | '/integrations'
     | '/invoices'
@@ -1331,6 +1366,7 @@ export interface FileRouteTypes {
     | '/meetings'
     | '/performance'
     | '/permissions'
+    | '/product'
     | '/profile'
     | '/projects'
     | '/reports'
@@ -1429,6 +1465,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AccessRequestsRoute: typeof AccessRequestsRoute
   AccountSetupRoute: typeof AccountSetupRoute
   ActivitiesRoute: typeof ActivitiesRoute
@@ -1441,6 +1478,7 @@ export interface RootRouteChildren {
   BillingRoute: typeof BillingRoute
   CampaignsRoute: typeof CampaignsRoute
   CommunicationRoute: typeof CommunicationRoute
+  ContactRoute: typeof ContactRoute
   ContactsRoute: typeof ContactsRoute
   IntegrationsRoute: typeof IntegrationsRoute
   InvoicesRoute: typeof InvoicesRoute
@@ -1450,6 +1488,7 @@ export interface RootRouteChildren {
   MeetingsRoute: typeof MeetingsRoute
   PerformanceRoute: typeof PerformanceRoute
   PermissionsRoute: typeof PermissionsRoute
+  ProductRoute: typeof ProductRoute
   ProfileRoute: typeof ProfileRoute
   ProjectsRoute: typeof ProjectsRoute
   ReportsRoute: typeof ReportsRoute
@@ -1543,6 +1582,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/access-requests': {
       id: '/access-requests'
       path: '/access-requests'
@@ -1627,6 +1673,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CommunicationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contacts': {
       id: '/contacts'
       path: '/contacts'
@@ -1688,6 +1741,13 @@ declare module '@tanstack/react-router' {
       path: '/permissions'
       fullPath: '/permissions'
       preLoaderRoute: typeof PermissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product': {
+      id: '/product'
+      path: '/product'
+      fullPath: '/product'
+      preLoaderRoute: typeof ProductRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -2396,6 +2456,7 @@ const BrandSettingsRouteWithChildren = BrandSettingsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AccessRequestsRoute: AccessRequestsRoute,
   AccountSetupRoute: AccountSetupRoute,
   ActivitiesRoute: ActivitiesRoute,
@@ -2408,6 +2469,7 @@ const rootRouteChildren: RootRouteChildren = {
   BillingRoute: BillingRoute,
   CampaignsRoute: CampaignsRoute,
   CommunicationRoute: CommunicationRoute,
+  ContactRoute: ContactRoute,
   ContactsRoute: ContactsRoute,
   IntegrationsRoute: IntegrationsRoute,
   InvoicesRoute: InvoicesRoute,
@@ -2417,6 +2479,7 @@ const rootRouteChildren: RootRouteChildren = {
   MeetingsRoute: MeetingsRoute,
   PerformanceRoute: PerformanceRoute,
   PermissionsRoute: PermissionsRoute,
+  ProductRoute: ProductRoute,
   ProfileRoute: ProfileRoute,
   ProjectsRoute: ProjectsRoute,
   ReportsRoute: ReportsRoute,

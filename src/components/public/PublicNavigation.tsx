@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
+import { PUBLIC_MODULES } from "./content";
+import { cn } from "@/lib/utils";
+
+const navItem =
+  "inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full px-3 text-xs font-medium text-auth-muted transition-colors hover:bg-auth-input hover:text-auth-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-auth-ring sm:px-4 sm:text-sm";
+
+export function PublicNavigation() {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const path = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => {
+    if (!open) return;
+
+    const closeOutside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
+  return (
+    <header className="absolute inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6 lg:px-8">
+      <div ref={root} className="relative w-fit">
+        <nav aria-label="Public website" className="flex w-fit items-center gap-0.5 sm:gap-1">
+          <button
+            ref={button}
+            type="button"
+            aria-expanded={open}
+            aria-controls="product-navigation"
+            className={cn(navItem, "gap-1.5", (open || path === "/product") && "bg-auth-input text-auth-foreground")}
+            onClick={() => setOpen((value) => !value)}
+          >
+            Product
+            <ChevronDown aria-hidden="true" className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+          </button>
+          <Link
+            to="/about"
+            className={navItem}
+            activeProps={{ className: cn(navItem, "bg-auth-input text-auth-foreground") }}
+            activeOptions={{ exact: true }}
+            onClick={() => setOpen(false)}
+          >
+            About
+          </Link>
+          <Link
+            to="/contact"
+            className={navItem}
+            activeProps={{ className: cn(navItem, "bg-auth-input text-auth-foreground") }}
+            activeOptions={{ exact: true }}
+            onClick={() => setOpen(false)}
+          >
+            Contact Developer
+          </Link>
+        </nav>
+
+        {open && (
+          <div
+            id="product-navigation"
+            aria-label="Product modules"
+            className="absolute left-0 top-[calc(100%+0.75rem)] w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-auth-border bg-auth-card/95 shadow-auth-card backdrop-blur-xl"
+          >
+            <div className="divide-y divide-auth-border/60">
+              {PUBLIC_MODULES.map((module) => {
+                const Icon = module.icon;
+                return (
+                  <Link
+                    key={module.id}
+                    to="/product"
+                    hash={module.id}
+                    onClick={() => setOpen(false)}
+                    className="group flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-auth-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-auth-ring sm:px-5"
+                  >
+                    <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg border border-auth-border bg-auth-input text-auth-foreground">
+                      <Icon aria-hidden="true" className="size-4" strokeWidth={1.6} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-auth-foreground">{module.name}</span>
+                      <span className="mt-0.5 block text-xs leading-relaxed text-auth-muted">{module.menuDescription}</span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}

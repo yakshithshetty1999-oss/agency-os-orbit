@@ -14,7 +14,7 @@ const both = {
 };
 
 describe("CRM OS authentication access", () => {
-  it.each(["/login", "/agency-login", "/account-setup", "/brand/login", "/brand/register", "/brand/forgot-password", "/reset-password", "/brand/reset-password"])("keeps %s public", (path) => {
+  it.each(["/login", "/agency-login", "/account-setup", "/brand/login", "/brand/register", "/brand/forgot-password", "/reset-password", "/brand/reset-password", "/product", "/about", "/contact"])("keeps %s public", (path) => {
     expect(isPublicAuthPath(path)).toBe(true);
   });
 

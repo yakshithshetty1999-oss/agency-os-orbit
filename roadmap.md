@@ -1,3 +1,10 @@
+# Roadmap — OR-E public website
+- [ ] Add shared Product, About and Contact Developer navigation with an accessible module dropdown
+- [ ] Build the Product, About and Contact Developer public pages from the approved content
+- [ ] Add the public navigation to Sign In without changing authentication or Account Setup behaviour
+- [ ] Verify public routes, contact destinations, dropdown interactions and responsive web layouts
+- [ ] Run targeted and full tests, review the diff and record QA limitations
+
 # Roadmap — OR-E authentication UI redesign
 - [x] Inspect existing Login, Account Setup, logo assets and preserved form behaviour
 - [x] Apply the supplied monochrome OR-E design to the existing Login page only

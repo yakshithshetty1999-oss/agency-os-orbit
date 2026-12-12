@@ -99,6 +99,8 @@
   --color-auth-ring: var(--auth-ring);
   --color-auth-error: var(--auth-error);
   --color-auth-error-surface: var(--auth-error-surface);
+  --color-public-whatsapp: var(--public-whatsapp);
+  --color-public-linkedin: var(--public-linkedin);
   --shadow-auth-card: var(--auth-card-shadow);
 }
 
@@ -374,6 +376,11 @@ html:has(.brand-scope) { overflow-x: clip; }
   --auth-arc-soft: oklch(0.9 0 0 / 18%);
   --auth-arc-shadow: 0 0 10px oklch(0.96 0 0 / 30%), 0 0 34px oklch(0.96 0 0 / 13%);
   --auth-card-shadow: 0 20px 55px oklch(0 0 0 / 20%);
+}
+
+.public-site {
+  --public-whatsapp: oklch(0.75 0.18 150);
+  --public-linkedin: oklch(0.7 0.14 250);
 }
 
 .auth-logo {
