@@ -1,4 +1,7 @@
 # Roadmap — OR-E public website
+- [x] Remove repeated operating-flow and audience sections from Product; preserve About
+- [x] Add top-left Back navigation to Sign In and Account Setup
+- [ ] Verify Back navigation, public content and phone layouts; run regression tests
 - [x] Add shared Product, About and Contact Developer navigation with an accessible module dropdown
 - [x] Build the Product, About and Contact Developer public pages from the approved content
 - [x] Add the public navigation to Sign In without changing authentication or Account Setup behaviour

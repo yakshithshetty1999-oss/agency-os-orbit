@@ -1,1 +1,2 @@
 - Login and Account Setup share `OrEAuthVisuals.tsx` and the scoped `.auth-scene` monochrome tokens so both stay on-brand regardless of app theme.
+- Auth pages share `AuthBackButton` for history navigation with a Product fallback, keeping direct-entry visitors inside the public website.

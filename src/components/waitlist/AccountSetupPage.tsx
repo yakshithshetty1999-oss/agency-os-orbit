@@ -14,6 +14,7 @@ import {
   type ValidationErrors,
 } from "@/lib/waitlist/model";
 import { AuthLighting, OrELogo } from "@/components/auth/OrEAuthVisuals";
+import { AuthBackButton } from "@/components/auth/AuthBackButton";
 
 const field =
   "h-11 w-full rounded-xl border-auth-border bg-auth-input px-4 text-sm text-auth-foreground shadow-none placeholder:text-auth-muted focus-visible:border-auth-border-strong focus-visible:ring-auth-ring/30 focus-visible:ring-offset-auth-card";
@@ -115,6 +116,7 @@ export function AccountSetupPage() {
   return (
     <main className="auth-scene relative min-h-dvh overflow-x-hidden bg-auth-background px-4 py-8 text-auth-foreground sm:px-6 sm:py-10">
       <AuthLighting />
+      <div className="relative z-20 mb-4 w-fit"><AuthBackButton /></div>
       <div className="relative z-10 mx-auto w-full max-w-[600px]">
         <div className="flex flex-col items-center">
           <OrELogo className="w-[280px] max-w-full sm:w-[320px]" />

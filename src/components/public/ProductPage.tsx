@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { OPERATING_FLOW, PRODUCT_AUDIENCES, PUBLIC_MODULES } from "./content";
+import { OPERATING_FLOW, PUBLIC_MODULES } from "./content";
 import { PublicEyebrow, PublicPageShell, PublicSectionHeading } from "./PublicPageShell";
 import { OrELogo } from "@/components/auth/OrEAuthVisuals";
 
@@ -96,35 +96,6 @@ export function ProductPage() {
                   <h3 className="mt-5 text-lg font-semibold">{module.name}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-auth-muted">{module.description}</p>
                 </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="border-t border-auth-border/70 py-14 sm:py-20" aria-labelledby="flow-title">
-          <PublicSectionHeading id="flow-title" title="How OR-E Works" description="A shared operating flow keeps marketing work connected from planning through optimisation." />
-          <ol className="mt-8 grid gap-3 md:grid-cols-5">
-            {OPERATING_FLOW.map((step, index) => (
-              <li key={step.name} className="relative rounded-2xl border border-auth-border bg-auth-card p-5">
-                <span className="text-xs font-semibold text-auth-subtle">0{index + 1}</span>
-                <h3 className="mt-4 text-lg font-semibold">{step.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-auth-muted">{step.description}</p>
-                {index < OPERATING_FLOW.length - 1 && <ArrowRight aria-hidden="true" className="absolute -right-3 top-1/2 z-10 hidden size-5 -translate-y-1/2 rounded-full border border-auth-border bg-auth-background p-1 text-auth-muted md:block" />}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="border-t border-auth-border/70 py-14 sm:py-20" aria-labelledby="audience-title">
-          <PublicSectionHeading id="audience-title" title="Who OR-E Is For" />
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {PRODUCT_AUDIENCES.map((audience) => {
-              const Icon = audience.icon;
-              return (
-                <div key={audience.name} className="rounded-2xl border border-auth-border bg-auth-card p-5">
-                  <Icon aria-hidden="true" className="size-5 text-auth-muted" strokeWidth={1.5} />
-                  <p className="mt-4 text-sm font-medium leading-relaxed">{audience.name}</p>
-                </div>
               );
             })}
           </div>

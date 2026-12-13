@@ -4,11 +4,12 @@ import { ChevronDown } from "lucide-react";
 import { PUBLIC_MODULES } from "./content";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { AuthBackButton } from "@/components/auth/AuthBackButton";
 
 const navItem =
   "inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full px-3 text-xs font-medium text-auth-muted transition-colors hover:bg-auth-input hover:text-auth-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-auth-ring sm:px-4 sm:text-sm";
 
-export function PublicNavigation() {
+export function PublicNavigation({ showBack = false }: { showBack?: boolean }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -35,7 +36,8 @@ export function PublicNavigation() {
   }, [open]);
 
   return (
-    <header className="absolute inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6 lg:px-8">
+    <header className={cn("absolute inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6 lg:px-8", showBack && "flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3")}>
+      {showBack && <AuthBackButton />}
       <div ref={root} className="relative w-fit">
         <nav aria-label="Public website" className="flex w-fit items-center gap-0.5 sm:gap-1">
           <Button

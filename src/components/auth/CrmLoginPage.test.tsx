@@ -37,6 +37,7 @@ vi.mock("@tanstack/react-router", () => ({
   ),
   useNavigate: () => navigate,
   useRouterState: () => "/login",
+  useRouter: () => ({ history: { canGoBack: () => false, back: vi.fn() }, navigate }),
 }));
 
 vi.mock("@tanstack/react-query", () => ({

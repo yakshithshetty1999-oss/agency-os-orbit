@@ -18,6 +18,7 @@ vi.mock("@tanstack/react-router", () => ({
     <a href={to} {...rest}>{children}</a>
   ),
   useNavigate: () => vi.fn(),
+  useRouter: () => ({ history: { canGoBack: () => false, back: vi.fn() }, navigate: vi.fn() }),
 }));
 
 const fill = (label: string, value: string) => {
