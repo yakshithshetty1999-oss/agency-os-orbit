@@ -26,7 +26,7 @@ export function AboutPage() {
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
         <section className="max-w-4xl py-16 sm:py-24" aria-labelledby="about-hero">
           <PublicEyebrow>About OR-E</PublicEyebrow>
-          <h1 id="about-hero" className="mt-6 text-4xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
+          <h1 id="about-hero" className="mt-6 text-4xl font-semibold leading-[1.08] tracking-normal sm:text-5xl lg:text-6xl">
             Marketing Operations Deserve One Connected System.
           </h1>
           <p className="mt-6 max-w-3xl text-base leading-relaxed text-auth-muted sm:text-lg">

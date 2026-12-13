@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { PUBLIC_MODULES } from "./content";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const navItem =
   "inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-full px-3 text-xs font-medium text-auth-muted transition-colors hover:bg-auth-input hover:text-auth-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-auth-ring sm:px-4 sm:text-sm";
@@ -37,8 +38,9 @@ export function PublicNavigation() {
     <header className="absolute inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6 lg:px-8">
       <div ref={root} className="relative w-fit">
         <nav aria-label="Public website" className="flex w-fit items-center gap-0.5 sm:gap-1">
-          <button
+          <Button
             ref={button}
+            variant="ghost"
             type="button"
             aria-expanded={open}
             aria-controls="product-navigation"
@@ -47,7 +49,7 @@ export function PublicNavigation() {
           >
             Product
             <ChevronDown aria-hidden="true" className={cn("size-3.5 transition-transform", open && "rotate-180")} />
-          </button>
+          </Button>
           <Link
             to="/about"
             className={navItem}
@@ -72,7 +74,7 @@ export function PublicNavigation() {
           <div
             id="product-navigation"
             aria-label="Product modules"
-            className="absolute left-0 top-[calc(100%+0.75rem)] w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-auth-border bg-auth-card/95 shadow-auth-card backdrop-blur-xl"
+            className="absolute left-0 top-[calc(100%+0.75rem)] max-h-[calc(100dvh-6rem)] w-[min(23rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-auth-border bg-auth-card/95 shadow-auth-card backdrop-blur-xl"
           >
             <div className="divide-y divide-auth-border/60">
               {PUBLIC_MODULES.map((module) => {

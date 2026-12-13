@@ -22,7 +22,7 @@ export function ContactDeveloperPage() {
   return (
     <PublicPageShell>
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-2 lg:items-center lg:gap-20 lg:px-12">
-        <section aria-labelledby="contact-hero">
+        <section className="min-w-0" aria-labelledby="contact-hero">
           <PublicEyebrow>Contact Developer</PublicEyebrow>
           <h1 id="contact-hero" className="mt-6 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Let&apos;s Connect.</h1>
           <p className="mt-5 max-w-md text-base leading-relaxed text-auth-muted sm:text-lg">
@@ -30,7 +30,7 @@ export function ContactDeveloperPage() {
           </p>
         </section>
 
-        <section className="w-full max-w-lg rounded-3xl border border-auth-border bg-auth-card p-5 shadow-auth-card sm:p-7 lg:justify-self-end" aria-label="Developer profile">
+        <section className="min-w-0 w-full max-w-lg rounded-3xl border border-auth-border bg-auth-card p-5 shadow-auth-card sm:p-7 lg:justify-self-end" aria-label="Developer profile">
           <header className="flex items-center gap-4 px-1 pb-6">
             <span className="flex size-14 shrink-0 items-center justify-center rounded-full border border-auth-border-strong bg-auth-input">
               <CircleUser aria-hidden="true" className="size-8 text-auth-foreground" strokeWidth={1.25} />

@@ -3,6 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OPERATING_FLOW, PRODUCT_AUDIENCES, PUBLIC_MODULES } from "./content";
 import { PublicEyebrow, PublicPageShell, PublicSectionHeading } from "./PublicPageShell";
+import { OrELogo } from "@/components/auth/OrEAuthVisuals";
 
 const primaryButton =
   "h-11 rounded-full bg-auth-primary px-6 text-sm font-semibold text-auth-primary-foreground shadow-none hover:bg-auth-primary-hover focus-visible:ring-auth-ring focus-visible:ring-offset-auth-background";
@@ -12,7 +13,6 @@ const secondaryButton =
 function ProductPreview() {
   return (
     <div className="relative mx-auto w-full max-w-[540px]" aria-hidden="true">
-      <div className="absolute -inset-10 rounded-full bg-auth-foreground/[0.035] blur-3xl" />
       <div className="relative overflow-hidden rounded-2xl border border-auth-border bg-auth-card shadow-auth-card">
         <div className="flex items-center justify-between border-b border-auth-border px-4 py-3 sm:px-5">
           <div className="flex gap-1.5">
@@ -20,7 +20,7 @@ function ProductPreview() {
             <span className="size-2 rounded-full bg-auth-border-strong" />
             <span className="size-2 rounded-full bg-auth-border-strong" />
           </div>
-          <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-auth-muted">OR-E workspace</span>
+          <OrELogo className="w-28" />
         </div>
         <div className="grid min-h-[310px] sm:grid-cols-[150px_minmax(0,1fr)]">
           <div className="hidden border-r border-auth-border p-4 sm:block">
@@ -65,7 +65,7 @@ export function ProductPage() {
         <section className="grid gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-24" aria-labelledby="product-hero">
           <div>
             <PublicEyebrow>Product</PublicEyebrow>
-            <h1 id="product-hero" className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl xl:text-6xl">
+            <h1 id="product-hero" className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-normal sm:text-5xl xl:text-6xl">
               Run Your Marketing Operations in One Place.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-auth-muted sm:text-lg">
@@ -131,7 +131,7 @@ export function ProductPage() {
         </section>
 
         <section className="pb-14 sm:pb-20" aria-labelledby="product-cta">
-          <div className="rounded-3xl border border-auth-border bg-auth-card px-6 py-10 text-center sm:px-10 sm:py-14">
+          <div className="border-t border-auth-border px-6 py-10 text-center sm:px-10 sm:py-14">
             <h2 id="product-cta" className="text-3xl font-semibold tracking-tight sm:text-4xl">Bring Your Marketing Operations Together.</h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-auth-muted sm:text-base">Request access to OR-E and join the waitlist.</p>
             <Button asChild className={`${primaryButton} mt-7`}>
