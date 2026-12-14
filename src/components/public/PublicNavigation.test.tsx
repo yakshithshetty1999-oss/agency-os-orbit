@@ -15,11 +15,11 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 describe("public website navigation", () => {
-  it("keeps the three public destinations in the approved order", () => {
+  it("keeps the three public destinations in the approved order with Sign in leading to the agency sign-in page", () => {
     const { container } = render(<PublicNavigation />);
     const nav = container.querySelector("nav");
-    expect(nav?.textContent).toBe("ProductAboutContact Developer");
-    expect(screen.queryByRole("link", { name: /sign in/i })).toBeNull();
+    expect(nav?.textContent?.replace(/\u00a0/g, " ")).toBe("ProductAboutContact Developer");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/agency-login");
     expect(screen.queryByRole("link", { name: /request access/i })).toBeNull();
   });
 
