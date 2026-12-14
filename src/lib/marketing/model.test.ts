@@ -28,6 +28,16 @@ describe("marketing metrics never invent numbers", () => {
     expect(deriveMetrics({ spend: 500 }).cpa).toBeNull();
     expect(deriveMetrics({ impressions: 10000, clicks: 150 }).ctr).toBeCloseTo(1.5);
   });
+  it("calculates click-to-purchase conversion rate as a percentage", () => {
+    expect(deriveMetrics({ clicks: 500, purchases: 25 }).conversionRate).toBe(5);
+    expect(deriveMetrics({ linkClicks: 500, purchases: 25 }).conversionRate).toBe(5);
+    expect(deriveMetrics({ clicks: 500, purchases: 0 }).conversionRate).toBe(0);
+  });
+  it("keeps conversion rate null when clicks or purchases are unavailable", () => {
+    expect(deriveMetrics({ purchases: 25 }).conversionRate).toBeNull();
+    expect(deriveMetrics({ clicks: 0, purchases: 25 }).conversionRate).toBeNull();
+    expect(deriveMetrics({ clicks: 500 }).conversionRate).toBeNull();
+  });
   it("frequency needs reach, and absent values stay null rather than 0", () => {
     expect(deriveMetrics({ impressions: 1000 }).frequency).toBeNull();
     expect(deriveMetrics({ impressions: 1000, reach: 400 }).frequency).toBe(2.5);
