@@ -42,7 +42,7 @@ export function PublicNavigation({ showBack = false }: { showBack?: boolean }) {
   return (
     <header className={cn("absolute inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6 lg:px-8", showBack ? "flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3" : "flex items-center justify-between gap-2")}>
       {showBack && <AuthBackButton />}
-      <div ref={root} className="relative w-fit">
+      <div ref={root} className={cn("relative w-fit", showBack && "max-lg:hidden")}>
         <nav aria-label="Public website" className="flex w-fit items-center gap-0.5 sm:gap-1">
           <Button
             ref={button}

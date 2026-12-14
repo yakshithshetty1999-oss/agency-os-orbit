@@ -31,10 +31,10 @@ function WhatsAppIcon() {
 
 function AccessProgress() {
   return (
-    <ol className="mt-7 flex items-start justify-center" aria-label="Access request progress">
+    <ol className="mt-4 flex items-start justify-center sm:mt-7" aria-label="Access request progress">
       {steps.map((step, index) => (
         <li key={step} className="flex items-start">
-          <div className="flex w-[88px] flex-col items-center gap-2 text-center sm:w-[104px]">
+          <div className="flex w-[76px] flex-col items-center gap-2 text-center sm:w-[104px]">
             <span className={`flex size-8 items-center justify-center rounded-full border text-xs font-semibold ${index === 0 ? "border-auth-primary bg-auth-primary text-auth-primary-foreground" : "border-auth-border-strong bg-auth-card text-auth-foreground"}`}>
               {index + 1}
             </span>
@@ -114,7 +114,7 @@ export function AccountSetupPage() {
   );
 
   return (
-    <main className="auth-scene relative min-h-dvh overflow-x-hidden bg-auth-background px-4 py-8 text-auth-foreground sm:px-6 sm:py-10">
+    <main className="auth-scene auth-access relative min-h-dvh overflow-x-hidden bg-auth-background px-4 py-8 text-auth-foreground sm:px-6 sm:py-10">
       <AuthLighting />
       <div className="relative z-20 mb-4 w-fit"><AuthBackButton /></div>
       <div className="relative z-10 mx-auto w-full max-w-[600px]">
@@ -123,12 +123,12 @@ export function AccountSetupPage() {
           <AccessProgress />
         </div>
 
-        <header className="mt-8 text-center">
+        <header className="mt-5 text-center sm:mt-8">
           <h1 className="text-3xl font-semibold tracking-tight">Account Setup</h1>
           <p className="mt-2 text-sm leading-relaxed text-auth-muted sm:text-base">Request access to OR-E and join the waitlist.</p>
         </header>
 
-        <section className="mt-6 rounded-2xl border border-auth-border bg-auth-card p-5 shadow-auth-card sm:p-7">
+        <section className="mt-5 rounded-2xl border border-auth-border bg-auth-card p-5 shadow-auth-card sm:p-7">
           {sent ? (
             <div className="py-4 text-center">
               <span className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full border border-auth-border-strong bg-auth-input text-auth-foreground">

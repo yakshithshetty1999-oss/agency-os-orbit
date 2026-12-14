@@ -102,3 +102,8 @@
 - [x] Add Agency login, role choices, session-driven navigation and sign-out
 - [x] Seed fictional projects, tasks, reports and notifications
 - [ ] Verify task updates, approvals and per-role database permissions as each role (sign-in, dashboards, page blocks and sign-out verified)
+
+# Roadmap — Mobile authentication fit
+- [x] Keep desktop Sign In unchanged and show only its form on compact screens
+- [x] Compact Request Access spacing and preserve Back and safe areas
+- [x] Run one focused browser layout check and review build errors
