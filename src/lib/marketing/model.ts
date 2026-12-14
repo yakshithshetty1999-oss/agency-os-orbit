@@ -31,6 +31,7 @@ export interface DerivedMetrics {
   cpm: number | null;
   linkClicks: number | null;
   ctr: number | null;
+  conversionRate: number | null;
   cpc: number | null;
   lpv: number | null;
   addToCart: number | null;
@@ -56,6 +57,10 @@ export function deriveMetrics(m: RawMetrics): DerivedMetrics {
   const clicks = positive(m.clicks ?? m.linkClicks);
   const linkClicks = positive(m.linkClicks ?? m.clicks);
   const purchases = positive(m.purchases);
+  const conversionPurchases =
+    typeof m.purchases === "number" && Number.isFinite(m.purchases) && m.purchases >= 0
+      ? m.purchases
+      : null;
   const purchaseValue = positive(m.purchaseValue ?? m.storeRevenue);
   const storeRevenue = positive(m.storeRevenue ?? m.purchaseValue);
   return {
@@ -66,6 +71,10 @@ export function deriveMetrics(m: RawMetrics): DerivedMetrics {
     cpm: spend !== null && impressions !== null ? (spend / impressions) * 1000 : null,
     linkClicks,
     ctr: clicks !== null && impressions !== null ? (clicks / impressions) * 100 : null,
+    conversionRate:
+      clicks !== null && conversionPurchases !== null
+        ? (conversionPurchases / clicks) * 100
+        : null,
     cpc: rate(spend, clicks),
     lpv: positive(m.landingViews),
     addToCart: positive(m.addToCart),
