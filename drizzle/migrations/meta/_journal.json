@@ -1,328 +1,335 @@
 {
-    "version":  "7",
-    "dialect":  "postgresql",
-    "entries":  [
-                    {
-                        "idx":  0,
-                        "version":  "7",
-                        "when":  1795299182101,
-                        "tag":  "0000_brand_user_profiles",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  1,
-                        "version":  "7",
-                        "when":  1795301777479,
-                        "tag":  "0001_assistant_conversations",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  2,
-                        "version":  "7",
-                        "when":  1795303325457,
-                        "tag":  "0002_assistant_uploads_policies",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  3,
-                        "version":  "7",
-                        "when":  1795304554831,
-                        "tag":  "0003_crm_import_centre",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  4,
-                        "version":  "7",
-                        "when":  1795305252722,
-                        "tag":  "0004_agency_knowledge_rag",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  5,
-                        "version":  "7",
-                        "when":  1795306767870,
-                        "tag":  "0005_agency_team_workspace",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  6,
-                        "version":  "7",
-                        "when":  1795307239920,
-                        "tag":  "0006_team_reviewer_not_assignee",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  7,
-                        "version":  "7",
-                        "when":  1795380464822,
-                        "tag":  "0007_seed_team_demo_people_projects",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  8,
-                        "version":  "7",
-                        "when":  1795380494735,
-                        "tag":  "0008_seed_team_demo_tasks",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  9,
-                        "version":  "7",
-                        "when":  1795380516513,
-                        "tag":  "0009_seed_team_demo_activity",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  10,
-                        "version":  "7",
-                        "when":  1795380573359,
-                        "tag":  "0010_polish_team_demo_metrics",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  11,
-                        "version":  "7",
-                        "when":  1795381123740,
-                        "tag":  "0011_agency_activity_log",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  12,
-                        "version":  "7",
-                        "when":  1795387895557,
-                        "tag":  "0012_0012_my_marketing_workspace",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  13,
-                        "version":  "7",
-                        "when":  1795388289201,
-                        "tag":  "0013_harden_marketing_workflow",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  14,
-                        "version":  "7",
-                        "when":  1795392276609,
-                        "tag":  "0014_central_activity_event_foundation",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  15,
-                        "version":  "7",
-                        "when":  1795392370338,
-                        "tag":  "0015_connect_operational_activity_events",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  16,
-                        "version":  "7",
-                        "when":  1795392425194,
-                        "tag":  "0016_connect_ai_documents_and_brand_activity",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  17,
-                        "version":  "7",
-                        "when":  1795515814138,
-                        "tag":  "0017_require_verified_email_for_invites",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  18,
-                        "version":  "7",
-                        "when":  1795593509347,
-                        "tag":  "0018_secure_single_use_team_invitations",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  19,
-                        "version":  "7",
-                        "when":  1795770361596,
-                        "tag":  "0019_crm_require_current_membership",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  20,
-                        "version":  "7",
-                        "when":  1795770612809,
-                        "tag":  "0020_team_access_hardening",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  21,
-                        "version":  "7",
-                        "when":  1795774233769,
-                        "tag":  "0021_milestones_tasks_members_hardening",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  22,
-                        "version":  "7",
-                        "when":  1795775634162,
-                        "tag":  "0022_fix_activity_write_event_defaults",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  23,
-                        "version":  "7",
-                        "when":  1795871626649,
-                        "tag":  "0023_isolated_agency_demo_access",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  24,
-                        "version":  "7",
-                        "when":  1796128644434,
-                        "tag":  "0024_lock_marketing_created_by",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  25,
-                        "version":  "7",
-                        "when":  1796256411361,
-                        "tag":  "0025_allow_owner_demo_brand_workspace_creation",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  26,
-                        "version":  "7",
-                        "when":  1796429394544,
-                        "tag":  "0026_activity_events_internal_path",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  27,
-                        "version":  "7",
-                        "when":  1796430043073,
-                        "tag":  "0027_projects_tasks_brand_roles_activities_hardening",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  28,
-                        "version":  "7",
-                        "when":  1796430146383,
-                        "tag":  "0028_ai_usage_append_only",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  29,
-                        "version":  "7",
-                        "when":  1796431303775,
-                        "tag":  "0029_demo_brand_read_access",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  30,
-                        "version":  "7",
-                        "when":  1796685349918,
-                        "tag":  "0030_access_requests_waitlist",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  31,
-                        "version":  "7",
-                        "when":  1796687598558,
-                        "tag":  "0031_owner_only_demo_brand_access",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  32,
-                        "version":  "7",
-                        "when":  1796933196976,
-                        "tag":  "0032_leave_workflow",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  33,
-                        "version":  "7",
-                        "when":  1796940220666,
-                        "tag":  "0033_team_collaboration_hardening",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  34,
-                        "version":  "7",
-                        "when":  1797023600000,
-                        "tag":  "0034_department_security_hardening",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  35,
-                        "version":  "7",
-                        "when":  1797023601000,
-                        "tag":  "0035_team_audit_event_coverage",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  36,
-                        "version":  "7",
-                        "when":  1797023602000,
-                        "tag":  "0036_team_collaboration_fks_and_integrity",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  37,
-                        "version":  "7",
-                        "when":  1797100000000,
-                        "tag":  "0037_team_admin_protection_and_invitation_revocation",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  38,
-                        "version":  "7",
-                        "when":  1797100001000,
-                        "tag":  "0038_team_admin_concurrency_and_invitation_update",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  39,
-                        "version":  "7",
-                        "when":  1797100002000,
-                        "tag":  "0039_invitation_delete_policy_remediation",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  40,
-                        "version":  "7",
-                        "when":  1797100003000,
-                        "tag":  "0040_demo_policy_security_fixes",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  41,
-                        "version":  "7",
-                        "when":  1797100004000,
-                        "tag":  "0041_invitation_reissue_workflow",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  42,
-                        "version":  "7",
-                        "when":  1797100005000,
-                        "tag":  "0042_invitation_reissue_concurrency_fix",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  43,
-                        "version":  "7",
-                        "when":  1797100006000,
-                        "tag":  "0043_revoke_anon_table_privileges",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  44,
-                        "version":  "7",
-                        "when":  1797257164049,
-                        "tag":  "0044_admin_lock_overload_remediation",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  45,
-                        "version":  "7",
-                        "when":  1797257165049,
-                        "tag":  "0045_active_invitation_uniqueness",
-                        "breakpoints":  true
-                    }
-                ]
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795299182101,
+      "tag": "0000_brand_user_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795301777479,
+      "tag": "0001_assistant_conversations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795303325457,
+      "tag": "0002_assistant_uploads_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795304554831,
+      "tag": "0003_crm_import_centre",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795305252722,
+      "tag": "0004_agency_knowledge_rag",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795306767870,
+      "tag": "0005_agency_team_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795307239920,
+      "tag": "0006_team_reviewer_not_assignee",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795380464822,
+      "tag": "0007_seed_team_demo_people_projects",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795380494735,
+      "tag": "0008_seed_team_demo_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795380516513,
+      "tag": "0009_seed_team_demo_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795380573359,
+      "tag": "0010_polish_team_demo_metrics",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795381123740,
+      "tag": "0011_agency_activity_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795387895557,
+      "tag": "0012_0012_my_marketing_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795388289201,
+      "tag": "0013_harden_marketing_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795392276609,
+      "tag": "0014_central_activity_event_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795392370338,
+      "tag": "0015_connect_operational_activity_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795392425194,
+      "tag": "0016_connect_ai_documents_and_brand_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795515814138,
+      "tag": "0017_require_verified_email_for_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795593509347,
+      "tag": "0018_secure_single_use_team_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795770361596,
+      "tag": "0019_crm_require_current_membership",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795770612809,
+      "tag": "0020_team_access_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795774233769,
+      "tag": "0021_milestones_tasks_members_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795775634162,
+      "tag": "0022_fix_activity_write_event_defaults",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795871626649,
+      "tag": "0023_isolated_agency_demo_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796128644434,
+      "tag": "0024_lock_marketing_created_by",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796256411361,
+      "tag": "0025_allow_owner_demo_brand_workspace_creation",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796429394544,
+      "tag": "0026_activity_events_internal_path",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796430043073,
+      "tag": "0027_projects_tasks_brand_roles_activities_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796430146383,
+      "tag": "0028_ai_usage_append_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796431303775,
+      "tag": "0029_demo_brand_read_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796685349918,
+      "tag": "0030_access_requests_waitlist",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796687598558,
+      "tag": "0031_owner_only_demo_brand_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796933196976,
+      "tag": "0032_leave_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796940220666,
+      "tag": "0033_team_collaboration_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797023600000,
+      "tag": "0034_department_security_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797023601000,
+      "tag": "0035_team_audit_event_coverage",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797023602000,
+      "tag": "0036_team_collaboration_fks_and_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797100000000,
+      "tag": "0037_team_admin_protection_and_invitation_revocation",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797100001000,
+      "tag": "0038_team_admin_concurrency_and_invitation_update",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797100002000,
+      "tag": "0039_invitation_delete_policy_remediation",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797100003000,
+      "tag": "0040_demo_policy_security_fixes",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797100004000,
+      "tag": "0041_invitation_reissue_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797100005000,
+      "tag": "0042_invitation_reissue_concurrency_fix",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797100006000,
+      "tag": "0043_revoke_anon_table_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797257164049,
+      "tag": "0044_admin_lock_overload_remediation",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797257165049,
+      "tag": "0045_active_invitation_uniqueness",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797296772529,
+      "tag": "0046_part_3d_activation_noop",
+      "breakpoints": true
+    }
+  ]
 }

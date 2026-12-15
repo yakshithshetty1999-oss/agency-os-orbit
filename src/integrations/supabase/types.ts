@@ -425,6 +425,59 @@ export type Database = {
           },
         ]
       }
+      agency_departments: {
+        Row: {
+          agency_id: string
+          created_at: string
+          description: string | null
+          id: string
+          manager_id: string | null
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agency_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          manager_id?: string | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          agency_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          manager_id?: string | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_departments_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agency_departments_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "agency_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agency_departments_manager_same_agency_fkey"
+            columns: ["agency_id", "manager_id"]
+            isOneToOne: false
+            referencedRelation: "agency_members"
+            referencedColumns: ["agency_id", "id"]
+          },
+        ]
+      }
       agency_invites: {
         Row: {
           agency_id: string
@@ -1665,7 +1718,11 @@ export type Database = {
           id: string
           kind: string
           note: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           start_date: string
+          status: string
           user_id: string
         }
         ComputedFields: never
@@ -1676,7 +1733,11 @@ export type Database = {
           id?: string
           kind?: string
           note?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           start_date: string
+          status?: string
           user_id?: string
         }
         Update: {
@@ -1686,7 +1747,11 @@ export type Database = {
           id?: string
           kind?: string
           note?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           start_date?: string
+          status?: string
           user_id?: string
         }
         Relationships: [
@@ -1711,6 +1776,7 @@ export type Database = {
           project_id: string | null
           task_id: string | null
           title: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -1724,6 +1790,7 @@ export type Database = {
           project_id?: string | null
           task_id?: string | null
           title?: string | null
+          updated_at?: string
         }
         Update: {
           agency_id?: string
@@ -1736,6 +1803,7 @@ export type Database = {
           project_id?: string | null
           task_id?: string | null
           title?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -1818,6 +1886,7 @@ export type Database = {
           agency_id: string
           body: string
           created_at: string
+          event_key: string | null
           id: string
           link: string | null
           read: boolean
@@ -1829,6 +1898,7 @@ export type Database = {
           agency_id: string
           body?: string
           created_at?: string
+          event_key?: string | null
           id?: string
           link?: string | null
           read?: boolean
@@ -1839,13 +1909,29 @@ export type Database = {
           agency_id?: string
           body?: string
           created_at?: string
+          event_key?: string | null
           id?: string
           link?: string | null
           read?: boolean
           title?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "team_notifications_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_notifications_user_agency_fkey"
+            columns: ["agency_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "agency_members"
+            referencedColumns: ["agency_id", "user_id"]
+          },
+        ]
       }
       team_projects: {
         Row: {
@@ -2102,6 +2188,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_team_leave_availability: {
+        Args: { _agency_id: string }
+        Returns: {
+          end_date: string
+          start_date: string
+          user_id: string
+        }[]
+      }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       marketing_can_review: { Args: { _agency: string }; Returns: boolean }
       marketing_can_see_client: {
@@ -2126,6 +2220,18 @@ export type Database = {
           similarity: number
         }[]
       }
+      reinvite_team_member: {
+        Args: {
+          _invite_id: string
+          _new_expires_at: string
+          _new_token: string
+        }
+        Returns: string
+      }
+      review_team_leave_request: {
+        Args: { _leave_id: string; _review_note: string; _status: string }
+        Returns: string
+      }
       submit_access_request: {
         Args: {
           _company_name: string
@@ -2138,6 +2244,10 @@ export type Database = {
         Returns: boolean
       }
       team_accept_invites: { Args: { _display_name: string }; Returns: number }
+      team_acquire_admin_lock: {
+        Args: { _agency_id: string; _role_id: string }
+        Returns: undefined
+      }
       team_can_see_project: { Args: { _project: string }; Returns: boolean }
       team_can_see_task: { Args: { _task: string }; Returns: boolean }
       team_create_agency: {
@@ -2153,6 +2263,17 @@ export type Database = {
         Args: {
           _agency: string
           _body: string
+          _link: string
+          _title: string
+          _user: string
+        }
+        Returns: undefined
+      }
+      team_notify_event: {
+        Args: {
+          _agency: string
+          _body: string
+          _event_key: string
           _link: string
           _title: string
           _user: string
