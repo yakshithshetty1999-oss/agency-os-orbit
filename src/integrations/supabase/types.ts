@@ -332,6 +332,58 @@ export type Database = {
         }
         Relationships: []
       }
+      agency_departments: {
+        Row: {
+          agency_id: string
+          created_at: string
+          description: string | null
+          id: string
+          manager_id: string | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          agency_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          manager_id?: string | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          agency_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          manager_id?: string | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agency_departments_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agency_departments_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "agency_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agency_departments_manager_same_agency_fkey"
+            columns: ["agency_id", "manager_id"]
+            isOneToOne: false
+            referencedRelation: "agency_members"
+            referencedColumns: ["agency_id", "id"]
+          },
+        ]
+      }
       agency_activity_log: {
         Row: {
           action: string
@@ -1711,6 +1763,7 @@ export type Database = {
           project_id: string | null
           task_id: string | null
           title: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -1724,6 +1777,7 @@ export type Database = {
           project_id?: string | null
           task_id?: string | null
           title?: string | null
+          updated_at?: string
         }
         Update: {
           agency_id?: string
@@ -1736,6 +1790,7 @@ export type Database = {
           project_id?: string | null
           task_id?: string | null
           title?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -1818,6 +1873,7 @@ export type Database = {
           agency_id: string
           body: string
           created_at: string
+          event_key: string | null
           id: string
           link: string | null
           read: boolean
@@ -1829,6 +1885,7 @@ export type Database = {
           agency_id: string
           body?: string
           created_at?: string
+          event_key?: string | null
           id?: string
           link?: string | null
           read?: boolean
@@ -1839,6 +1896,7 @@ export type Database = {
           agency_id?: string
           body?: string
           created_at?: string
+          event_key?: string | null
           id?: string
           link?: string | null
           read?: boolean

@@ -61,6 +61,7 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
     { title: "Invoices & Payments", to: "/invoices", icon: Receipt },
   ] },
   { label: "Team Management", items: [
+    { title: "Team Workspace", to: "/team-workspace", icon: Users, isNew: true },
     { title: "Members & Roles", to: "/team-members", icon: UserCog, isNew: true },
     { title: "Team", to: "/team", icon: Users },
     { title: "Roles & Permissions", to: "/permissions", icon: ShieldCheck },
