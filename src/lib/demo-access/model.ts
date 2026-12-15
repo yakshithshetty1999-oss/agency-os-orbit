@@ -29,7 +29,7 @@ export function demoHome(slug: DemoSlug) {
   return slug === 'owner' ? '/' : '/workspace';
 }
 /** Pages every active member can open, including Communication Hub and the AI Assistant. */
-export const MEMBER_SHARED_PAGES = ['/agency-login', '/workspace', '/team-dashboard', '/team-tasks', '/team-projects', '/team-calendar', '/logs', '/communication', '/ai'];
+export const MEMBER_SHARED_PAGES = ['/agency-login', '/workspace', '/team-dashboard', '/team-tasks', '/team-projects', '/team-calendar', '/team-workspace', '/logs', '/communication', '/ai'];
 export function demoPageAllowed(path: string, slug: DemoSlug) {
   if (!isActiveDemoSlug(slug)) return path === '/agency-login';
   if (path === '/brand' || path.startsWith('/brand/')) return (BRAND_DEMO_SLUGS as readonly string[]).includes(slug);

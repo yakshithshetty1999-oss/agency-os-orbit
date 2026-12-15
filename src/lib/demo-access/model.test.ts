@@ -9,6 +9,7 @@ describe('isolated demo role access',()=>{
   it('sends the designer to assigned work',()=>expect(demoHome('designer')).toBe('/workspace'));
   it('Agency Owner can open every Agency OS page, billing and settings included',()=>{for(const p of ['/billing','/settings','/permissions','/team-members','/integrations']) expect(demoPageAllowed(p,'owner')).toBe(true);});
   it('members cannot open owner settings or billing',()=>{for(const r of ['manager','marketer','designer'] as const) for(const p of ['/billing','/permissions','/settings']) expect(demoPageAllowed(p,r)).toBe(false);});
+  it('every active member can open the Team Workspace collaboration hub',()=>{for(const r of ACTIVE_DEMO_ROLES) expect(demoPageAllowed('/team-workspace',r.slug)).toBe(true);});
   it('every active member can open Communication Hub and the AI Assistant',()=>{for(const r of ACTIVE_DEMO_ROLES){expect(demoPageAllowed('/communication',r.slug)).toBe(true);expect(demoPageAllowed('/ai',r.slug)).toBe(true);}});
   it('only Agency Owner can open Brand OS',()=>{expect(demoPageAllowed('/brand/dashboard','owner')).toBe(true);expect(demoPageAllowed('/brand','owner')).toBe(true);});
   it('Manager, Marketer, Designer and retired roles cannot open Brand OS',()=>{for(const r of ['manager','marketer','designer','admin','seo'] as const){expect(demoPageAllowed('/brand',r)).toBe(false);expect(demoPageAllowed('/brand/dashboard',r)).toBe(false);}});

@@ -285,3 +285,33 @@ export function resolveDragTarget(
 
   return targetStatus;
 }
+
+export type FilterableMember = {
+  display_name: string | null;
+  email: string | null;
+  department: string | null;
+  role_id: string | null;
+};
+
+export type MemberFilters = {
+  query?: string;
+  department?: string;
+  role_id?: string;
+};
+
+export function filterTeamMembers<T extends FilterableMember>(
+  members: T[],
+  filters: MemberFilters,
+): T[] {
+  const q = (filters.query ?? "").trim().toLowerCase();
+  return members.filter((m) => {
+    if (q) {
+      const name = (m.display_name ?? "").toLowerCase();
+      const email = (m.email ?? "").toLowerCase();
+      if (!name.includes(q) && !email.includes(q)) return false;
+    }
+    if (filters.department && m.department !== filters.department) return false;
+    if (filters.role_id && m.role_id !== filters.role_id) return false;
+    return true;
+  });
+}

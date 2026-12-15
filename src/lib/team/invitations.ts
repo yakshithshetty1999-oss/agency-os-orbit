@@ -1,5 +1,17 @@
 export const PENDING_INVITATION_KEY = "agency-os.pending-invitation";
 
+export type InvitationStatus = "Pending" | "Accepted" | "Expired" | "Revoked";
+
+export function invitationStatus(
+  invite: { revoked_at: string | null; used_at: string | null; expires_at: string },
+  now = Date.now(),
+): InvitationStatus {
+  if (invite.used_at) return "Accepted";
+  if (invite.revoked_at) return "Revoked";
+  if (!(Date.parse(invite.expires_at) > now)) return "Expired";
+  return "Pending";
+}
+
 /** Generates 32 bytes of cryptographic randomness as a URL-safe hexadecimal token. */
 export function generateInvitationToken(): string {
   const bytes = new Uint8Array(32);

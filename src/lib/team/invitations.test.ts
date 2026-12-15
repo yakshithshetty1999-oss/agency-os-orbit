@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildInvitationLink, generateInvitationToken, hashInvitationToken, invitationTokenFromSearch } from "./invitations";
+import {
+  buildInvitationLink,
+  generateInvitationToken,
+  hashInvitationToken,
+  invitationStatus,
+  invitationTokenFromSearch,
+} from "./invitations";
 
 describe("secure team invitations", () => {
   it("generates a unique token from 32 random bytes", () => {
@@ -21,5 +27,34 @@ describe("secure team invitations", () => {
     expect(link).toBe("https://agency.example/team-members?invite=abc123");
     expect(invitationTokenFromSearch(new URL(link).search)).toBe("abc123");
     expect(invitationTokenFromSearch("?department=Design")).toBeNull();
+  });
+
+  it("classifies accepted, revoked, expired and active invitations", () => {
+    const now = Date.parse("2026-01-02T00:00:00.000Z");
+    expect(invitationStatus({
+      revoked_at: null,
+      used_at: "2026-01-01T00:00:00.000Z",
+      expires_at: "2026-01-03T00:00:00.000Z",
+    }, now)).toBe("Accepted");
+    expect(invitationStatus({
+      revoked_at: "2026-01-01T00:00:00.000Z",
+      used_at: null,
+      expires_at: "2026-01-03T00:00:00.000Z",
+    }, now)).toBe("Revoked");
+    expect(invitationStatus({
+      revoked_at: null,
+      used_at: null,
+      expires_at: "2026-01-01T00:00:00.000Z",
+    }, now)).toBe("Expired");
+    expect(invitationStatus({
+      revoked_at: null,
+      used_at: null,
+      expires_at: "2026-01-03T00:00:00.000Z",
+    }, now)).toBe("Pending");
+    expect(invitationStatus({
+      revoked_at: null,
+      used_at: null,
+      expires_at: "invalid",
+    }, now)).toBe("Expired");
   });
 });

@@ -21,6 +21,9 @@ describe("product navigation separation", () => {
     const labels = agencyNav.map((g) => g.label);
     expect(labels.indexOf("Client Communication")).toBe(labels.indexOf("Clients & Brands") + 1);
   });
+  it("links the Team Workspace hub from the Agency menu", () => {
+    expect(agencyPaths).toContain("/team-workspace");
+  });
   it("links every My Marketing Workspace page from the Agency menu", () => {
     for (const p of ["/my-marketing", "/my-marketing/reports", "/my-marketing/insights", "/my-marketing/reviews"]) {
       expect(agencyPaths).toContain(p);

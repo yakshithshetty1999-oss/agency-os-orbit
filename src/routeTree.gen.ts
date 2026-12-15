@@ -45,6 +45,7 @@ import { Route as TeamDashboardRouteImport } from './routes/team-dashboard'
 import { Route as TeamMembersRouteImport } from './routes/team-members'
 import { Route as TeamProjectsRouteImport } from './routes/team-projects'
 import { Route as TeamTasksRouteImport } from './routes/team-tasks'
+import { Route as TeamWorkspaceRouteImport } from './routes/team-workspace'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as AssistantIndexRouteImport } from './routes/assistant/index'
 import { Route as AssistantAlertsRouteImport } from './routes/assistant/alerts'
@@ -307,6 +308,11 @@ const TeamProjectsRoute = TeamProjectsRouteImport.update({
 const TeamTasksRoute = TeamTasksRouteImport.update({
   id: '/team-tasks',
   path: '/team-tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamWorkspaceRoute = TeamWorkspaceRouteImport.update({
+  id: '/team-workspace',
+  path: '/team-workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkspaceRoute = WorkspaceRouteImport.update({
@@ -774,6 +780,7 @@ export interface FileRoutesByFullPath {
   '/team-members': typeof TeamMembersRoute
   '/team-projects': typeof TeamProjectsRoute
   '/team-tasks': typeof TeamTasksRoute
+  '/team-workspace': typeof TeamWorkspaceRoute
   '/workspace': typeof WorkspaceRoute
   '/assistant/alerts': typeof AssistantAlertsRoute
   '/assistant/clients': typeof AssistantClientsRoute
@@ -895,6 +902,7 @@ export interface FileRoutesByTo {
   '/team-members': typeof TeamMembersRoute
   '/team-projects': typeof TeamProjectsRoute
   '/team-tasks': typeof TeamTasksRoute
+  '/team-workspace': typeof TeamWorkspaceRoute
   '/workspace': typeof WorkspaceRoute
   '/assistant/alerts': typeof AssistantAlertsRoute
   '/assistant/clients': typeof AssistantClientsRoute
@@ -1015,6 +1023,7 @@ export interface FileRoutesById {
   '/team-members': typeof TeamMembersRoute
   '/team-projects': typeof TeamProjectsRoute
   '/team-tasks': typeof TeamTasksRoute
+  '/team-workspace': typeof TeamWorkspaceRoute
   '/workspace': typeof WorkspaceRoute
   '/assistant/alerts': typeof AssistantAlertsRoute
   '/assistant/clients': typeof AssistantClientsRoute
@@ -1138,6 +1147,7 @@ export interface FileRouteTypes {
     | '/team-members'
     | '/team-projects'
     | '/team-tasks'
+    | '/team-workspace'
     | '/workspace'
     | '/assistant/alerts'
     | '/assistant/clients'
@@ -1259,6 +1269,7 @@ export interface FileRouteTypes {
     | '/team-members'
     | '/team-projects'
     | '/team-tasks'
+    | '/team-workspace'
     | '/workspace'
     | '/assistant/alerts'
     | '/assistant/clients'
@@ -1378,6 +1389,7 @@ export interface FileRouteTypes {
     | '/team-members'
     | '/team-projects'
     | '/team-tasks'
+    | '/team-workspace'
     | '/workspace'
     | '/assistant/alerts'
     | '/assistant/clients'
@@ -1500,6 +1512,7 @@ export interface RootRouteChildren {
   TeamMembersRoute: typeof TeamMembersRoute
   TeamProjectsRoute: typeof TeamProjectsRoute
   TeamTasksRoute: typeof TeamTasksRoute
+  TeamWorkspaceRoute: typeof TeamWorkspaceRoute
   WorkspaceRoute: typeof WorkspaceRoute
   AssistantAlertsRoute: typeof AssistantAlertsRoute
   AssistantClientsRoute: typeof AssistantClientsRoute
@@ -1825,6 +1838,13 @@ declare module '@tanstack/react-router' {
       path: '/team-tasks'
       fullPath: '/team-tasks'
       preLoaderRoute: typeof TeamTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team-workspace': {
+      id: '/team-workspace'
+      path: '/team-workspace'
+      fullPath: '/team-workspace'
+      preLoaderRoute: typeof TeamWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/workspace': {
@@ -2491,6 +2511,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeamMembersRoute: TeamMembersRoute,
   TeamProjectsRoute: TeamProjectsRoute,
   TeamTasksRoute: TeamTasksRoute,
+  TeamWorkspaceRoute: TeamWorkspaceRoute,
   WorkspaceRoute: WorkspaceRoute,
   AssistantAlertsRoute: AssistantAlertsRoute,
   AssistantClientsRoute: AssistantClientsRoute,

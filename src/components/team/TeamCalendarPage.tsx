@@ -11,9 +11,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Panel } from "@/components/app/ui-bits";
-import { supabase } from "@/integrations/supabase/client";
 import { useDemo } from "@/lib/demo/store";
 import { cn } from "@/lib/utils";
+import {
+  expandLeaveDates,
+  isOnLeaveOn,
+  leaveClient,
+  uniqueMembersOnLeave,
+} from "@/lib/team/leave";
 import { useTeam, today } from "./useTeam";
 import { NewHeader, TeamGate } from "./TeamGate";
 import { WorkspaceNav } from "./WorkspaceNav";
@@ -47,6 +52,13 @@ const dayLabel = (date: string) =>
     weekday: "long",
     day: "numeric",
     month: "long",
+  });
+
+const shortDate = (date: string) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   });
 
 function getMonthRange(month: string): { start: string; end: string } {
@@ -135,12 +147,15 @@ function TeamCalendarContent({ team, d }: TeamCalendarContentProps) {
     kind: "Leave",
     note: "",
   });
+  const [savingLeave, setSavingLeave] = useState(false);
 
   const me = d.me.user_id;
   const teamView = view === "team" && team.can("tasks.view_all");
   const myName = team.nameOf(me);
 
   const nameOf = team.nameOf;
+  const todayDate = today();
+  const availability = useMemo(() => d.leaveAvailability ?? [], [d.leaveAvailability]);
 
   // Build one stable event collection for the current data and view scope.
   // Memoizing this collection prevents downstream useMemo dependencies from
@@ -202,22 +217,21 @@ function TeamCalendarContent({ team, d }: TeamCalendarContentProps) {
       });
     });
 
-    // My Calendar shows my leave; Team View shows all authorised team leave.
-    d.leave
+    // Only the approved, minimal availability projection is used here. Detailed
+    // leave rows (notes, categories, pending/rejected state) are never rendered
+    // in either calendar scope.
+    availability
       .filter((leave) => teamView || leave.user_id === me)
       .forEach((leave) => {
-        const start = new Date(`${leave.start_date}T00:00:00Z`);
-        const end = new Date(`${leave.end_date}T00:00:00Z`);
-
-        for (let date = start; date <= end; date.setUTCDate(date.getUTCDate() + 1)) {
+        expandLeaveDates(leave).forEach((date) => {
           events.push({
-            date: date.toISOString().slice(0, 10),
-            label: `${nameOf(leave.user_id)} · ${leave.kind}`,
-            details: nameOf(leave.user_id),
+            date,
+            label: `${nameOf(leave.user_id)} · On leave`,
+            details: "Approved leave",
             kind: "leave",
             leaveUserId: leave.user_id,
           });
-        }
+        });
       });
 
     // Demo meetings use participant display names. My Calendar shows meetings
@@ -245,7 +259,7 @@ function TeamCalendarContent({ team, d }: TeamCalendarContentProps) {
     });
 
     return events;
-  }, [clients, d.leave, d.milestones, d.projects, d.tasks, me, meetings, myName, nameOf, teamView]);
+  }, [availability, clients, d.milestones, d.projects, d.tasks, me, meetings, myName, nameOf, teamView]);
 
   const [year, monthNumber] = month.split("-").map(Number) as [number, number];
   const first = new Date(year, monthNumber - 1, 1);
@@ -262,7 +276,11 @@ function TeamCalendarContent({ team, d }: TeamCalendarContentProps) {
     setMonth(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}`);
   };
 
-  const away = d.leave.filter((leave) => leave.start_date <= today() && leave.end_date >= today());
+  const away = availability.filter((leave) => isOnLeaveOn(leave, todayDate));
+  const awayToday = useMemo(
+    () => uniqueMembersOnLeave(availability, todayDate),
+    [availability, todayDate],
+  );
 
   // Compute summary for the current month and member filter
   const filteredEvents = useMemo(
@@ -535,22 +553,37 @@ function TeamCalendarContent({ team, d }: TeamCalendarContentProps) {
 
       <div className="mt-4 grid min-w-0 gap-4 md:grid-cols-2">
         <Panel className="min-w-0" title="Availability today">
-          {d.members.map((member) => {
-            const leave = away.find((item) => item.user_id === member.user_id);
-            return (
-              <p
-                key={member.user_id}
-                className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-1 text-sm"
-              >
-                <span className="min-w-0 break-words">{member.display_name}</span>
-                <span
-                  className={cn("break-words", leave ? "text-amber-600" : "text-muted-foreground")}
-                >
-                  {leave ? `${leave.kind} until ${leave.end_date}` : "Available"}
-                </span>
+          {d.leaveAvailabilityError ? (
+            <p className="text-sm text-muted-foreground" role="status">
+              {d.leaveAvailabilityError}
+            </p>
+          ) : (
+            <>
+              <p className="mb-2 text-xs text-muted-foreground">
+                {awayToday.length} team member{awayToday.length === 1 ? "" : "s"} on approved leave
+                today.
               </p>
-            );
-          })}
+              {d.members.map((member) => {
+                const leave = away.find((item) => item.user_id === member.user_id);
+                return (
+                  <p
+                    key={member.user_id}
+                    className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-1 text-sm"
+                  >
+                    <span className="min-w-0 break-words">{member.display_name}</span>
+                    <span
+                      className={cn(
+                        "break-words",
+                        leave ? "text-amber-600" : "text-muted-foreground",
+                      )}
+                    >
+                      {leave ? `On approved leave until ${shortDate(leave.end_date)}` : "Available"}
+                    </span>
+                  </p>
+                );
+              })}
+            </>
+          )}
         </Panel>
 
         <Panel className="min-w-0" title="Add leave / unavailability">
@@ -558,20 +591,35 @@ function TeamCalendarContent({ team, d }: TeamCalendarContentProps) {
             className="grid grid-cols-1 gap-3 text-sm min-[24rem]:grid-cols-2"
             onSubmit={async (event) => {
               event.preventDefault();
+              if (savingLeave) return;
+              if (!lv.start_date || !lv.end_date) {
+                return void toast.error("Start and end dates are required");
+              }
               if (lv.end_date < lv.start_date) {
                 return void toast.error("End date is before start date");
               }
 
-              const { error } = await supabase
-                .from("team_leave")
-                .insert({ agency_id: d.agency.id, ...lv });
+              setSavingLeave(true);
+              try {
+                // Status is omitted so the database applies its Pending default.
+                const { error } = await leaveClient.from("team_leave").insert({
+                  agency_id: d.agency.id,
+                  user_id: d.me.user_id,
+                  start_date: lv.start_date,
+                  end_date: lv.end_date,
+                  kind: lv.kind,
+                  note: lv.note.trim(),
+                });
 
-              if (error) {
-                toast.error(error.message);
-              } else {
-                toast.success("Saved");
-                setLv({ start_date: "", end_date: "", kind: "Leave", note: "" });
-                void team.reload();
+                if (error) {
+                  toast.error(error.message);
+                } else {
+                  toast.success("Leave request submitted. It is pending manager approval.");
+                  setLv({ start_date: "", end_date: "", kind: "Leave", note: "" });
+                  await team.reload();
+                }
+              } finally {
+                setSavingLeave(false);
               }
             }}
           >
@@ -581,6 +629,7 @@ function TeamCalendarContent({ team, d }: TeamCalendarContentProps) {
                 type="date"
                 required
                 value={lv.start_date}
+                max={lv.end_date || undefined}
                 onChange={(event) => setLv({ ...lv, start_date: event.target.value })}
               />
             </label>
@@ -591,6 +640,7 @@ function TeamCalendarContent({ team, d }: TeamCalendarContentProps) {
                 type="date"
                 required
                 value={lv.end_date}
+                min={lv.start_date || undefined}
                 onChange={(event) => setLv({ ...lv, end_date: event.target.value })}
               />
             </label>
@@ -616,9 +666,17 @@ function TeamCalendarContent({ team, d }: TeamCalendarContentProps) {
               />
             </label>
 
-            <Button className="min-h-10 min-[24rem]:col-span-2" size="sm">
-              Save
+            <Button
+              className="min-h-10 min-[24rem]:col-span-2"
+              size="sm"
+              disabled={savingLeave}
+            >
+              {savingLeave ? "Submitting…" : "Submit for approval"}
             </Button>
+            <p className="text-xs text-muted-foreground min-[24rem]:col-span-2">
+              Requests are saved as Pending. They appear in the calendar only after a manager
+              approves them.
+            </p>
           </form>
         </Panel>
       </div>

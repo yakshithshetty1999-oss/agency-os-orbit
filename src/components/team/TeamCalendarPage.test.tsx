@@ -404,33 +404,23 @@ const MOCK_MILESTONES = [
   },
 ];
 
-const MOCK_LEAVE = [
+// The calendar must only receive the approved availability projection:
+// user_id + dates. No private category or note fields exist here.
+const MOCK_LEAVE_AVAILABILITY = [
   {
-    id: "l1",
     user_id: "user-1",
-    agency_id: "agency-1",
-    kind: "Leave",
     start_date: "2026-11-20",
     end_date: "2026-11-22",
-    note: "Personal leave",
   },
   {
-    id: "l2",
     user_id: "user-2",
-    agency_id: "agency-1",
-    kind: "Sick leave",
     start_date: "2026-11-25",
     end_date: "2026-11-26",
-    note: "Sick leave",
   },
   {
-    id: "l3",
     user_id: "user-3",
-    agency_id: "agency-1",
-    kind: "Holiday",
     start_date: "2026-11-20",
     end_date: "2026-11-22",
-    note: "Holiday",
   },
 ];
 
@@ -594,7 +584,8 @@ const MOCK_TEAM_DATA = {
   tasks: MOCK_TASKS,
   projects: MOCK_PROJECTS,
   milestones: MOCK_MILESTONES,
-  leave: MOCK_LEAVE,
+  leave: [],
+  leaveAvailability: MOCK_LEAVE_AVAILABILITY,
   notifications: [],
   announcements: [],
   invites: [],
@@ -788,10 +779,15 @@ describe("TeamCalendarPage", () => {
       expect(screen.queryByText("Evolving Apes creative review")).not.toBeInTheDocument();
     });
 
-    it("shows only the current user's leave", () => {
+    it("shows only the current user's approved availability", () => {
       render(<TeamCalendarPage />);
-      expect(screen.getAllByText(/Yakshith Shetty.*Leave/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/Yakshith Shetty.*On leave/).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/Priya Nair.*On leave/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Arjun Rao.*On leave/)).not.toBeInTheDocument();
+      // Private categories and notes must never reach either calendar scope.
+      // ("Sick leave" and "Holiday" remain visible only as options in the request form.)
       expect(screen.queryByText(/Priya Nair.*Sick leave/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Personal leave/)).not.toBeInTheDocument();
       expect(screen.queryByText(/Arjun Rao.*Holiday/)).not.toBeInTheDocument();
     });
 
@@ -886,10 +882,13 @@ describe("TeamCalendarPage", () => {
       expect(screen.getByText("Evolving Apes creative review")).toBeInTheDocument();
     });
 
-    it("shows all authorised team leave", () => {
-      expect(screen.getAllByText(/Yakshith Shetty.*Leave/).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(/Priya Nair.*Sick leave/).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(/Arjun Rao.*Holiday/).length).toBeGreaterThan(0);
+    it("shows all authorised approved team availability", () => {
+      expect(screen.getAllByText(/Yakshith Shetty.*On leave/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/Priya Nair.*On leave/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/Arjun Rao.*On leave/).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/Priya Nair.*Sick leave/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Personal leave/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Arjun Rao.*Holiday/)).not.toBeInTheDocument();
     });
 
     it("the Team View control is available when the user has tasks.view_all", () => {
@@ -910,7 +909,7 @@ describe("TeamCalendarPage", () => {
       expect(screen.getAllByText(/Meta Ads account audit/).length).toBeGreaterThan(0);
       expect(screen.getAllByText(/Weekly performance report/).length).toBeGreaterThan(0);
       expect(screen.getAllByText(/UGC script batch #4/).length).toBeGreaterThan(0);
-      expect(screen.getAllByText(/Priya Nair.*Sick leave/).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/Priya Nair.*On leave/).length).toBeGreaterThan(0);
       expect(screen.getByText("ROZ Health weekly sync")).toBeInTheDocument();
       expect(screen.getAllByText("◆ Creative concepts approved").length).toBeGreaterThan(0);
     });
@@ -959,9 +958,9 @@ describe("TeamCalendarPage", () => {
       const arjunOption = within(dropdown).getByText("Arjun Rao");
       fireEvent.click(arjunOption);
 
-      expect(screen.getAllByText(/Arjun Rao.*Holiday/).length).toBeGreaterThan(0);
-      expect(screen.queryByText(/Yakshith Shetty.*Leave/)).not.toBeInTheDocument();
-      expect(screen.queryByText(/Priya Nair.*Sick leave/)).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Arjun Rao.*On leave/).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/Yakshith Shetty.*On leave/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Priya Nair.*On leave/)).not.toBeInTheDocument();
     });
 
     it("meeting participant filtering works", () => {
@@ -1167,6 +1166,7 @@ describe("TeamCalendarPage", () => {
           milestones: [],
           notifications: [],
           leave: [],
+          leaveAvailability: [],
           announcements: [],
           invites: [],
         },
@@ -1209,7 +1209,8 @@ describe("TeamCalendarPage", () => {
           projects: MOCK_PROJECTS,
           milestones: MOCK_MILESTONES,
           notifications: [],
-          leave: MOCK_LEAVE,
+          leave: [],
+          leaveAvailability: MOCK_LEAVE_AVAILABILITY,
           announcements: [],
           invites: [],
         },
@@ -1258,7 +1259,7 @@ describe("TeamCalendarPage", () => {
 
       // Check agenda view (mobile) shows filtered events
       // Arjun has leave on Nov 20-22, and meetings on Nov 22, 26
-      expect(screen.getAllByText("Arjun Rao · Holiday").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Arjun Rao · On leave").length).toBeGreaterThan(0);
       expect(screen.getAllByText("The Gut Odos - CPA escalation").length).toBeGreaterThan(0);
       expect(screen.getAllByText("Aora Spectrum QBR").length).toBeGreaterThan(0);
     });

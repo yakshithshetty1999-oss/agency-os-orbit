@@ -1,29 +1,53 @@
-import { useCallback, useEffect, useState } from "react";
+import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessionUser } from "@/components/agency-assistant/useAgencyAI";
 import { invitationTokenFromSearch, PENDING_INVITATION_KEY } from "@/lib/team/invitations";
+import { leaveClient, type TLeave, type TLeaveAvailability, type TLeaveWorkflow } from "@/lib/team/leave";
 
+export type { TLeave, TLeaveWorkflow, TLeaveAvailability } from "@/lib/team/leave";
 export type TMember = Tables<"agency_members">; export type TRole = Tables<"agency_roles">; export type TTask = Tables<"team_tasks">;
 export type TProject = Tables<"team_projects">; export type TMilestone = Tables<"team_milestones">; export type TNotif = Tables<"team_notifications">;
-export type TLeave = Tables<"team_leave">; export type TMessage = Tables<"team_messages">;
-export type TeamData = { agency: Tables<"agencies">; me: TMember; role: TRole; roles: TRole[]; members: TMember[]; tasks: TTask[]; projects: TProject[]; milestones: TMilestone[]; notifications: TNotif[]; leave: TLeave[]; announcements: TMessage[]; invites: Tables<"agency_invites">[] };
+export type TMessage = Tables<"team_messages">;
+export type TeamData = { agency: Tables<"agencies">; me: TMember; role: TRole; roles: TRole[]; members: TMember[]; tasks: TTask[]; projects: TProject[]; milestones: TMilestone[]; notifications: TNotif[]; leave: TLeaveWorkflow[]; leaveAvailability?: TLeaveAvailability[]; leaveAvailabilityError?: string | null; announcements: TMessage[]; invites: Tables<"agency_invites">[] };
+export type Team = {
+  user: ReturnType<typeof useSessionUser>["user"];
+  data: TeamData | null;
+  state: "loading" | "signed-out" | "no-agency" | "ready" | "error";
+  error: string | null;
+  reload: () => Promise<void>;
+  can: (permission: string) => boolean;
+  nameOf: (id: string | null | undefined) => string;
+};
+const TeamContext = createContext<Team | null>(null);
+
+export function TeamProvider({ team, children }: { team: Team; children: ReactNode }) {
+  return createElement(TeamContext.Provider, { value: team, children });
+}
+
 export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 export const weekStart = () => { const d = new Date(today()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
 
-export function useTeam() {
+export function useTeam(): Team {
+  const inheritedTeam = useContext(TeamContext);
+  const localTeam = useLocalTeam(inheritedTeam === null);
+  return inheritedTeam ?? localTeam;
+}
+
+function useLocalTeam(enabled: boolean): Team {
   const { user, loading: authLoading } = useSessionUser();
   const [data, setData] = useState<TeamData | null>(null);
   const [state, setState] = useState<"loading" | "signed-out" | "no-agency" | "ready" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     const token = invitationTokenFromSearch(window.location.search);
     if (token) sessionStorage.setItem(PENDING_INVITATION_KEY, token);
-  }, []);
+  }, [enabled]);
 
   const load = useCallback(async () => {
-    if (!user) return;
+    if (!enabled || !user) return;
     setError(null);
     const pendingToken = invitationTokenFromSearch(window.location.search) || sessionStorage.getItem(PENDING_INVITATION_KEY);
     if (pendingToken) {
@@ -42,7 +66,7 @@ export function useTeam() {
     if (e1) { setError(e1.message); setState("error"); return; }
     if (!me) { setData(null); setState("no-agency"); return; }
     const a = me.agency_id;
-    const [ag, roles, members, tasks, projects, ms, notifs, leave, ann, inv] = await Promise.all([
+    const [ag, roles, members, tasks, projects, ms, notifs, leave, availability, ann, inv] = await Promise.all([
       supabase.from("agencies").select("*").eq("id", a).single(),
       supabase.from("agency_roles").select("*").eq("agency_id", a).order("created_at"),
       supabase.from("agency_members").select("*").eq("agency_id", a).order("display_name"),
@@ -50,20 +74,51 @@ export function useTeam() {
       supabase.from("team_projects").select("*").eq("agency_id", a).order("deadline", { ascending: true, nullsFirst: false }),
       supabase.from("team_milestones").select("*").eq("agency_id", a).order("due"),
       supabase.from("team_notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50),
-      supabase.from("team_leave").select("*").eq("agency_id", a).order("start_date"),
+      leaveClient.from("team_leave").select("*").eq("agency_id", a).order("start_date"),
+      leaveClient.rpc("get_team_leave_availability", { _agency_id: a }),
       supabase.from("team_messages").select("*").eq("agency_id", a).eq("kind", "announcement").order("created_at", { ascending: false }).limit(20),
-      supabase.from("agency_invites").select("*").eq("agency_id", a).is("used_at", null).is("revoked_at", null).gt("expires_at", new Date().toISOString()),
+      supabase.from("agency_invites").select("*").eq("agency_id", a).order("created_at", { ascending: false }),
     ]);
     const err = [ag, roles, members, tasks, projects, ms, notifs, leave, ann, inv].find((r) => r.error)?.error;
     if (err || !ag.data) { setError(err?.message ?? "Agency not found"); setState("error"); return; }
     const role = roles.data?.find((r) => r.id === me.role_id);
     if (!role) { setData(null); setError("Your agency role could not be verified"); setState("error"); return; }
-    setData({ agency: ag.data, me, role, roles: roles.data ?? [], members: members.data ?? [], tasks: tasks.data ?? [], projects: projects.data ?? [], milestones: ms.data ?? [], notifications: notifs.data ?? [], leave: leave.data ?? [], announcements: ann.data ?? [], invites: inv.data ?? [] });
+    // Availability is deliberately non-fatal: a pre-migration database must not break
+    // the rest of the team workspace. Detailed leave still honours the RLS policies.
+    // Detect PGRST202 (missing RPC function) and surface it as a specific schema-not-ready error.
+    // Do NOT convert this into confirmed empty availability.
+    const availabilityError = availability.error;
+    const isFunctionNotFound = availabilityError && typeof availabilityError === "object" && "code" in availabilityError && availabilityError.code === "PGRST202";
+    const leaveAvailabilityError = isFunctionNotFound
+      ? "Approved team availability requires the leave workflow migration (0032) to be applied in Lovable Cloud."
+      : (availabilityError?.message ?? null);
+    setData({
+      agency: ag.data,
+      me,
+      role,
+      roles: roles.data ?? [],
+      members: members.data ?? [],
+      tasks: tasks.data ?? [],
+      projects: projects.data ?? [],
+      milestones: ms.data ?? [],
+      notifications: notifs.data ?? [],
+      leave: leave.data ?? [],
+      ...(availability.error ? {} : { leaveAvailability: availability.data ?? [] }),
+      leaveAvailabilityError,
+      announcements: ann.data ?? [],
+      invites: inv.data ?? [],
+    });
     setState("ready");
-  }, [user]);
-  useEffect(() => { setData(null); if (authLoading) return; if (!user) { setState("signed-out"); return; } setState("loading"); void load(); }, [user, authLoading, load]);
+  }, [enabled, user]);
+  useEffect(() => {
+    if (!enabled) return;
+    setData(null);
+    if (authLoading) return;
+    if (!user) { setState("signed-out"); return; }
+    setState("loading");
+    void load();
+  }, [enabled, user, authLoading, load]);
   const can = (p: string) => !!data?.role.permissions.includes(p);
   const nameOf = (id: string | null | undefined) => (id && data?.members.find((m) => m.user_id === id)?.display_name) || (id ? "Former member" : "Unassigned");
   return { user, data, state, error, reload: load, can, nameOf };
 }
-export type Team = ReturnType<typeof useTeam>;

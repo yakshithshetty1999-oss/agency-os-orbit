@@ -43,6 +43,7 @@ describe("Agency OS message and communication logs", () => {
       body: "Creative revision is ready",
       mentions: [],
       created_at: "2026-11-22T12:00:00Z",
+      updated_at: "2026-11-22T12:00:00Z",
     }], [{ id: "task-1", title: "Diwali reel" }], []);
 
     expect(rows).toHaveLength(1);
