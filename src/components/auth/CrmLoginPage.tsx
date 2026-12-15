@@ -13,7 +13,7 @@ import { PublicNavigation } from "@/components/public/PublicNavigation";
 const authField =
   "h-12 rounded-full border-auth-border bg-auth-input pl-11 text-sm text-auth-foreground shadow-none placeholder:text-auth-muted focus-visible:border-auth-border-strong focus-visible:ring-auth-ring/30 focus-visible:ring-offset-auth-card";
 
-export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) {
+export function CrmLoginPage({ mode = "login", showBack = true }: { mode?: "login" | "forgot"; showBack?: boolean }) {
   const auth = useCrmAuth();
   const navigate = useNavigate();
   const queries = useQueryClient();
@@ -52,7 +52,7 @@ export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) 
   return (
     <main className="auth-scene auth-login relative min-h-dvh overflow-x-hidden bg-auth-background text-auth-foreground">
       <AuthLighting />
-      <PublicNavigation showBack />
+      <PublicNavigation showBack={showBack} />
       <div className="auth-login-content relative z-10 mx-auto flex min-h-dvh w-full max-w-[1500px] items-center px-5 pb-10 pt-32 sm:px-8 sm:pt-24 lg:px-12 lg:py-20 xl:px-16">
         <div className="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1.15fr)] lg:gap-10 xl:gap-16">
           <section className="hidden lg:block mx-auto w-full max-w-[520px] lg:mx-0 lg:pl-[clamp(0rem,2vw,2rem)]" aria-label="OR-E introduction">
@@ -178,4 +178,9 @@ export function CrmLoginPage({ mode = "login" }: { mode?: "login" | "forgot" }) 
       </div>
     </main>
   );
+}
+
+/** Agency sign-in entry: the same page without the Back control. */
+export function AgencyLoginPage() {
+  return <CrmLoginPage showBack={false} />;
 }

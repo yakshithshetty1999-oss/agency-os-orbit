@@ -101,6 +101,7 @@
   --color-auth-error-surface: var(--auth-error-surface);
   --color-public-whatsapp: var(--public-whatsapp);
   --color-public-linkedin: var(--public-linkedin);
+  --color-public-status: var(--public-status);
   --shadow-auth-card: var(--auth-card-shadow);
 }
 
@@ -381,6 +382,7 @@ html:has(.brand-scope) { overflow-x: clip; }
 .public-site {
   --public-whatsapp: oklch(0.75 0.18 150);
   --public-linkedin: oklch(0.7 0.14 250);
+  --public-status: oklch(0.78 0.17 150);
 }
 
 .auth-logo {

@@ -1,4 +1,4 @@
-import { ArrowUpRight, CircleUser, Linkedin, Mail, MessageCircle, Phone, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, CircleUser, Linkedin, Mail, MessageCircle, Phone, Smartphone, type LucideIcon } from "lucide-react";
 import { PublicEyebrow, PublicPageShell } from "./PublicPageShell";
 import { cn } from "@/lib/utils";
 
@@ -64,6 +64,32 @@ export function ContactDeveloperPage() {
             })}
           </address>
         </section>
+      </div>
+
+      <div className="mx-auto w-full max-w-6xl px-5 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:px-8 sm:pb-20 lg:px-12">
+        <aside
+          aria-label="OR-E Mobile App announcement"
+          className="relative mx-auto w-full overflow-hidden rounded-2xl border border-auth-border bg-auth-card p-5 shadow-auth-card sm:p-6 lg:w-[72%]"
+        >
+          <span aria-hidden="true" className="pointer-events-none absolute -top-16 left-1/2 h-32 w-2/3 -translate-x-1/2 rounded-full bg-auth-foreground/10 blur-3xl" />
+          <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 sm:items-center sm:gap-5">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-auth-border-strong bg-auth-input">
+              <Smartphone aria-hidden="true" className="size-6 text-auth-foreground" strokeWidth={1.5} />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <h2 className="text-base font-semibold tracking-tight sm:text-lg">OR-E Mobile App</h2>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-public-status/30 bg-public-status/10 px-2.5 py-1 text-xs font-medium text-public-status">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-public-status" />
+                  In Development
+                </span>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-auth-muted">
+                A mobile app for key OR-E workflows is in progress. Stay tuned for the launch.
+              </p>
+            </div>
+          </div>
+        </aside>
       </div>
     </PublicPageShell>
   );
