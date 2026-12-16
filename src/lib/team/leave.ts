@@ -66,7 +66,7 @@ export function isLeaveStatus(value: unknown): value is LeaveStatus {
 }
 
 /** Old rows and mocked/pre-migration rows are treated as pending rather than hidden. */
-export function normalizeLeaveStatus(leave: Pick<TLeaveWorkflow, "status">): LeaveStatus {
+export function normalizeLeaveStatus(leave: { status?: LeaveStatus | null }): LeaveStatus {
   return isLeaveStatus(leave.status) ? leave.status : "Pending";
 }
 

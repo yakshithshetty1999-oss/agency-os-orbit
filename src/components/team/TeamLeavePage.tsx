@@ -305,7 +305,7 @@ export function TeamLeavePage() {
       const { error: reviewError } = await leaveClient.rpc("review_team_leave_request", {
         _leave_id: leave.id,
         _status: decision,
-        _review_note: reviewNote || null,
+        _review_note: reviewNote,
       });
 
       if (reviewError) {
