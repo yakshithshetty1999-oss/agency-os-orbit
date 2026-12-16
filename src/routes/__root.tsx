@@ -163,7 +163,7 @@ function CrmGate() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   if (isPublicAuthPath(path)) return <Outlet />;
   if (auth.loading || account.loading) return <OrEStartupScreen />;
-  if (!auth.user) return <CrmLoginPage />;
+  if (!auth.user) return <CrmLoginPage showBack={path !== "/"} />;
   if (auth.error) return <AccessNotice title="We couldn’t verify your workspace" description="Your account is signed in, but workspace access could not be loaded. Please try again or sign out." />;
   if (!canOpenProduct(path, auth)) {
     const brand = isBrandPath(path);
