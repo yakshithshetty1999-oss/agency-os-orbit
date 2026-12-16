@@ -320,15 +320,6 @@ function BrandShellContent({ children }: { children: ReactNode }) {
               </Link>
             </Button>
             <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-9"
-              aria-label="Brand OS help"
-              onClick={() => setHelp(true)}
-            >
-              <CircleHelp />
-            </Button>
             {account.user ? (
               <Button variant="ghost" size="icon" className="size-9" aria-label="Sign out" title="Sign out" onClick={() => void crmAuth.signOut()}><LogOut className="size-4" /></Button>
             ) : (
