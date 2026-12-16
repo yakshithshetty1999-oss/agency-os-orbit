@@ -66,10 +66,13 @@ export function isLeaveStatus(value: unknown): value is LeaveStatus {
 }
 
 /** Old rows and mocked/pre-migration rows are treated as pending rather than hidden. */
-export function normalizeLeaveStatus(leave: { status?: LeaveStatus | null }): LeaveStatus {
+export type LeaveStatusInput = {
+  status?: unknown;
+};
+
+export function normalizeLeaveStatus(leave: LeaveStatusInput): LeaveStatus {
   return isLeaveStatus(leave.status) ? leave.status : "Pending";
 }
-
 export function leaveDateRangeIsValid(startDate: string, endDate: string): boolean {
   return Boolean(startDate) && Boolean(endDate) && startDate <= endDate;
 }

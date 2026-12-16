@@ -1,66 +1,233 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { toast } from "sonner";
-import { Mail, MessageCircle, NotebookPen, Globe, Send, FileText, Bell } from "lucide-react";
-import { PageHeader, Panel, StatusBadge, ClientDot, Avatar, EmptyState } from "@/components/app/ui-bits";
-import { Pick } from "@/components/app/forms";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { useDemo, uid } from "@/lib/demo/store";
-import type { Message } from "@/lib/demo/data";
-import { cn } from "@/lib/utils";
-import { fmtDate } from "@/lib/format";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { z } from "zod";
+import { PageHeader, Panel, EmptyState } from "@/components/app/ui-bits";
+import {
+  ClientConversationList,
+  ClientMessageComposer,
+  MessageTimeline,
+  TeamMessagesView,
+} from "@/components/communications";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTeam } from "@/components/team/useTeam";
+import {
+  CLIENT_MESSAGE_CHANNELS,
+  CLIENT_MESSAGE_STATUSES,
+} from "@/lib/communications/model";
+import {
+  useClientMessages,
+  useTeamAnnouncements,
+  useTeamMessages,
+} from "@/lib/communications/useCommunications";
 import { seo } from "@/lib/seo";
 
-export const Route = createFileRoute("/communication")({
-  head: () => seo("Communication Hub", "Unified client conversations, email and WhatsApp activity, meeting notes and follow-ups."),
-  component: Comms,
+const searchSchema = z.object({
+  tab: z.enum(["clients", "team"]).optional(),
+  client: z.string().optional(),
+  channel: z.enum(CLIENT_MESSAGE_CHANNELS).optional(),
+  status: z.enum(CLIENT_MESSAGE_STATUSES).optional(),
 });
-const icon = { Email: Mail, WhatsApp: MessageCircle, "Meeting note": NotebookPen, Portal: Globe };
 
-function Comms() {
-  const s = useDemo();
-  const [client, setClient] = useState("evolving-apes");
-  const [text, setText] = useState("");
-  const [channel, setChannel] = useState<Message["channel"]>("Portal");
-  const msgs = s.messages.filter((m) => m.clientId === client).sort((a, b) => a.at.localeCompare(b.at));
-  const docs = s.documents.filter((d) => d.clientId === client && d.shared);
-  const send = () => {
-    if (!text.trim()) return;
-    s.update("messages", (l) => [...l.map((m) => (m.clientId === client && m.status === "Awaiting reply" ? { ...m, status: "Replied" as const } : m)), { id: uid("ms"), clientId: client, channel, from: "Yakshith Shetty", text: text.trim(), at: new Date().toISOString().slice(0, 16), status: "Closed" }]);
-    setText(""); toast.success(channel === "Portal" ? "Message posted to Brand OS" : `Logged as ${channel} (demo — not actually sent)`);
+export const Route = createFileRoute("/communication")({
+  validateSearch: searchSchema,
+  head: () =>
+    seo(
+      "Communication Hub",
+      "Agency client-message records and internal team conversations.",
+    ),
+  component: CommunicationHub,
+});
+
+function CommunicationHub() {
+  const team = useTeam();
+  const navigate = useNavigate();
+  const search = Route.useSearch();
+  const [clientSearch, setClientSearch] = useState("");
+  const agencyId = team.data?.agency.id;
+  const userId = team.user?.id;
+  const clientMessages = useClientMessages(agencyId, {
+    ...(search.channel ? { channel: search.channel } : {}),
+    ...(search.status ? { status: search.status } : {}),
+  });
+  const teamMessages = useTeamMessages(agencyId);
+  const announcements = useTeamAnnouncements(agencyId);
+
+  const clients = useMemo(() => {
+    const ids = new Set([
+      ...(team.data?.me.client_ids ?? []),
+      ...(team.data?.tasks.map((task) => task.client_id) ?? []),
+      ...(team.data?.projects.map((project) => project.client_id) ?? []),
+      ...clientMessages.messages.map((message) => message.clientId),
+    ]);
+    return Array.from(ids)
+      .filter((id): id is string => !!id)
+      .sort()
+      .map((id) => ({ id, name: id, color: "blue", status: "Active" }));
+  }, [team.data?.me.client_ids, team.data?.tasks, team.data?.projects, clientMessages.messages]);
+
+  const selectedClientId =
+    search.client && clients.some((client) => client.id === search.client)
+      ? search.client
+      : clients[0]?.id;
+  const conversation = selectedClientId
+    ? clientMessages.groups.get(selectedClientId) ?? []
+    : [];
+  const tab = search.tab ?? "clients";
+
+  const updateSearch = (patch: {
+    tab?: "clients" | "team" | undefined;
+    client?: string | undefined;
+    channel?: (typeof CLIENT_MESSAGE_CHANNELS)[number] | undefined;
+    status?: (typeof CLIENT_MESSAGE_STATUSES)[number] | undefined;
+  }) => {
+    void navigate({
+      to: "/communication",
+      search: { ...search, ...patch },
+      replace: true,
+    });
   };
+
+  if (team.state === "loading") {
+    return <p className="p-6 text-sm text-muted-foreground">Loading agency communication…</p>;
+  }
+  if (team.state === "signed-out" || team.state === "no-agency") {
+    return <EmptyState title="Agency team required" hint="Join or create an agency team to view communications." />;
+  }
+  if (team.state === "error" || !team.data) {
+    return <p role="alert" className="p-6 text-sm text-destructive">Unable to load agency context: {team.error ?? "Unknown error"}</p>;
+  }
+
   return (
     <>
-      <PageHeader title="Communication Hub" description="One timeline for every client conversation." />
-      <div className="mb-4 flex flex-wrap gap-2 rounded-lg border border-dashed bg-card p-3 text-xs text-muted-foreground"><span className="font-medium text-foreground">Channel status:</span>
-        <span className="flex items-center gap-1"><Mail className="size-3" />Gmail <StatusBadge status="Not connected" /></span><span className="flex items-center gap-1"><MessageCircle className="size-3" />WhatsApp Business <StatusBadge status="Not connected" /></span><span className="flex items-center gap-1"><Globe className="size-3" />Brand OS <StatusBadge status="Connected (demo)" /></span>
-        <span>· Email & WhatsApp entries below are sample logs.</span></div>
-      <div className="grid gap-4 lg:grid-cols-[240px_1fr_280px]">
-        <Panel title="Conversations" bodyClass="p-0">{s.clients.map((c) => { const last = s.messages.filter((m) => m.clientId === c.id).sort((a, b) => b.at.localeCompare(a.at))[0]; const waiting = s.messages.some((m) => m.clientId === c.id && m.status === "Awaiting reply"); return (
-          <button key={c.id} onClick={() => setClient(c.id)} className={cn("flex w-full items-center gap-2.5 border-b px-3 py-2.5 text-left last:border-0 hover:bg-secondary", client === c.id && "bg-accent/60")}>
-            <ClientDot color={c.color} name={c.name} /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{c.name}</span><span className="block truncate text-[11px] text-muted-foreground">{last?.text ?? "No messages"}</span></span>{waiting && <span className="size-2 rounded-full bg-warning" />}
-          </button>
-        ); })}</Panel>
-        <Panel title="Timeline" bodyClass="flex flex-col p-0">
-          <div className="max-h-[480px] flex-1 space-y-3 overflow-y-auto p-4">
-            {msgs.length ? msgs.map((m) => { const I = icon[m.channel]; return (
-              <div key={m.id} className="flex gap-2.5"><Avatar name={m.from} /><div className="min-w-0 flex-1 rounded-lg border bg-background p-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs"><span className="font-medium">{m.from}</span><Badge variant="outline" className="gap-1 font-normal"><I className="size-3" />{m.channel}</Badge><span className="text-muted-foreground">{fmtDate(m.at)}</span>
-                  <select aria-label="Status" value={m.status} onChange={(e) => s.update("messages", (l) => l.map((x) => (x.id === m.id ? { ...x, status: e.target.value as Message["status"] } : x)))} className="ml-auto rounded border bg-card px-1 py-0.5 text-[11px]">{["Awaiting reply", "Replied", "Follow-up", "Closed"].map((o) => <option key={o}>{o}</option>)}</select></div>
-                <p className="mt-1.5 text-sm">{m.text}</p></div></div>
-            ); }) : <EmptyState title="No conversation yet" hint="Send the first message below." />}
+      <PageHeader
+        title="Communication Hub"
+        description="Client message records and internal team conversations, kept separate from demo browser data."
+      />
+      <p className="mb-4 rounded-md border border-dashed p-3 text-xs text-muted-foreground">
+        Messages are recorded in Agency OS only. Email and WhatsApp are not delivered, and this hub is not connected to the separate Brand OS portal.
+      </p>
+      <Tabs
+        value={tab}
+        onValueChange={(value) => updateSearch({ tab: value as "clients" | "team" })}
+        className="mb-4"
+      >
+        <TabsList>
+          <TabsTrigger value="clients">Client conversations</TabsTrigger>
+          <TabsTrigger value="team">Team messages</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {tab === "clients" ? (
+        <>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <label htmlFor="client-message-status" className="text-sm text-muted-foreground">Status</label>
+            <Select
+              value={search.status ?? "all"}
+              onValueChange={(value) =>
+                updateSearch({
+                  status: value === "all" ? undefined : (value as (typeof CLIENT_MESSAGE_STATUSES)[number]),
+                })
+              }
+            >
+              <SelectTrigger id="client-message-status" className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                {CLIENT_MESSAGE_STATUSES.map((status) => (
+                  <SelectItem key={status} value={status}>{status}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-          <div className="border-t p-3"><Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message or log a note…" className="min-h-16" />
-            <div className="mt-2 flex items-center gap-2"><div className="w-40"><Pick value={channel} onChange={(v) => setChannel(v as Message["channel"])} options={["Portal", "Email", "WhatsApp", "Meeting note"]} /></div><Button size="sm" className="ml-auto" onClick={send} disabled={!text.trim()}><Send className="size-3.5" />Send</Button></div></div>
-        </Panel>
-        <div className="space-y-4">
-          <Panel title="Follow-up reminders" bodyClass="p-0">{msgs.filter((m) => m.status === "Follow-up" || m.status === "Awaiting reply").map((m) => <div key={m.id} className="flex items-start gap-2 border-b px-4 py-2.5 text-xs last:border-0"><Bell className="mt-0.5 size-3 text-warning" /><span className="flex-1">{m.from}: {m.text.slice(0, 60)}</span></div>)}
-            {!msgs.some((m) => m.status === "Follow-up" || m.status === "Awaiting reply") && <p className="p-4 text-xs text-muted-foreground">No pending follow-ups — you're all caught up.</p>}</Panel>
-          <Panel title="Important documents" bodyClass="p-0">{docs.map((d) => <div key={d.id} className="flex items-center gap-2 border-b px-4 py-2.5 text-xs last:border-0"><FileText className="size-3.5 text-muted-foreground" />{d.name}</div>)}{!docs.length && <p className="p-4 text-xs text-muted-foreground">No shared documents.</p>}</Panel>
-        </div>
-      </div>
+          {clientMessages.error && (
+            <p role="alert" className="mb-3 rounded-md border border-destructive/40 p-3 text-sm text-destructive">
+              Unable to load client messages: {clientMessages.error}
+            </p>
+          )}
+          {clients.length === 0 ? (
+            <EmptyState
+              title="No authorized client IDs available"
+              hint="Client conversations appear here when the current account has assigned client records or existing messages."
+            />
+          ) : (
+            <div className="grid min-h-[32rem] gap-4 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.8fr)_minmax(15rem,0.8fr)]">
+              <ClientConversationList
+                clients={clients}
+                messages={clientMessages.messages}
+                selectedClientId={selectedClientId}
+                onSelectClient={(clientId) => updateSearch({ client: clientId })}
+                searchQuery={clientSearch}
+                onSearchChange={setClientSearch}
+                filterChannel={search.channel}
+                onFilterChannel={(channel) =>
+                  updateSearch({
+                    channel: channel as (typeof CLIENT_MESSAGE_CHANNELS)[number] | undefined,
+                  })
+                }
+                filterStatus={search.status}
+              />
+              <Panel title={selectedClientId ?? "Conversation"} bodyClass="flex min-h-[32rem] flex-col p-0">
+                {clientMessages.loading && !clientMessages.loaded ? (
+                  <p className="p-6 text-sm text-muted-foreground">Loading messages…</p>
+                ) : (
+                  <MessageTimeline
+                    messages={conversation}
+                    currentUserId={userId ?? ""}
+                    loading={clientMessages.loading}
+                  />
+                )}
+                <ClientMessageComposer
+                  agencyId={agencyId}
+                  userId={userId}
+                  clientId={selectedClientId}
+                  clientName={selectedClientId}
+                  senderName={team.data.me.display_name || team.user?.email || "Agency member"}
+                  onSuccess={() => void clientMessages.reload()}
+                />
+              </Panel>
+              <Panel title="Delivery status">
+                <p className="text-sm text-muted-foreground">
+                  The current schema stores message records but has no external delivery connector or read-state field.
+                </p>
+                <ul className="mt-3 space-y-2 text-xs text-muted-foreground">
+                  <li>Email, WhatsApp and SMS: log only</li>
+                  <li>Portal: Agency OS record only</li>
+                  <li>Meeting notes, calls: internal records</li>
+                </ul>
+              </Panel>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {(teamMessages.error || announcements.error) && (
+            <p role="alert" className="mb-3 rounded-md border border-destructive/40 p-3 text-sm text-destructive">
+              Unable to load team messages: {[teamMessages.error, announcements.error].filter(Boolean).join("; ")}
+            </p>
+          )}
+          {(!teamMessages.loaded || !announcements.loaded) ? (
+            <p className="p-6 text-sm text-muted-foreground">Loading team messages…</p>
+          ) : (
+            <Panel title="Team conversation" bodyClass="h-[min(70vh,48rem)] min-h-[28rem] p-0">
+              <TeamMessagesView
+                messages={teamMessages.messages}
+                announcements={announcements.announcements}
+                currentUserId={userId ?? ""}
+                agencyId={agencyId}
+                userId={userId}
+                canAnnounce={team.can("announce")}
+                nameOf={team.nameOf}
+                onPostMessage={() => {
+                  void teamMessages.reload();
+                  void announcements.reload();
+                }}
+              />
+            </Panel>
+          )}
+        </>
+      )}
     </>
   );
 }

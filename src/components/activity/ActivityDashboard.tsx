@@ -12,6 +12,7 @@ import {
   chronologicalGroup,
   emptyActivityFilters,
   filterActivity,
+  matchesSummary,
   summaryCategories,
   uniqueValues,
   type ActivityEntry,
@@ -106,7 +107,7 @@ export function ActivityDashboard({ eyebrow, description, entries, loading, load
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
         {summaryCategories.map(([id, label]) => {
-          const count = real.filter((entry) => !entry.is_audit && (id === "all" || (id === "system" ? ["system", "automation", "security", "finance"].includes(entry.category) : entry.category === id))).length;
+          const count = real.filter((entry) => !entry.is_audit && matchesSummary(entry, id)).length;
           return <button key={id} onClick={() => { set("category", id); set("view", "activity"); }} className={`rounded-lg border bg-card p-3 text-left transition hover:border-primary/50 hover:bg-accent/40 ${filters.category === id ? "border-primary bg-accent/40" : ""}`}><span className="block text-xs text-muted-foreground">{label}</span><span className="mt-1 block text-2xl font-semibold tabular-nums">{count}</span></button>;
         })}
       </div>
@@ -161,7 +162,7 @@ export function ActivityDashboard({ eyebrow, description, entries, loading, load
         <div><p className="text-xs font-medium text-muted-foreground">Relevant metadata</p><pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">{JSON.stringify(selected.metadata, null, 2)}</pre></div>
         {(selected.previous_value || selected.new_value) && <div className="grid gap-3 sm:grid-cols-2"><div><p className="text-xs font-medium text-muted-foreground">Previous value</p><pre className="mt-1 whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">{JSON.stringify(selected.previous_value, null, 2)}</pre></div><div><p className="text-xs font-medium text-muted-foreground">New value</p><pre className="mt-1 whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">{JSON.stringify(selected.new_value, null, 2)}</pre></div></div>}
         <p className="text-xs text-muted-foreground">Correlation ID: {selected.correlation_id}</p>
-        {/^\/(?![\/\\])/.test(selected.path) && <Button asChild><a href={selected.path}>Open original record <ExternalLink className="size-4" /></a></Button>}
+        {/^\/(?![/\\])/.test(selected.path) && <Button asChild><a href={selected.path}>Open original record <ExternalLink className="size-4" /></a></Button>}
       </div></>}</SheetContent></Sheet>
     </div>
   );

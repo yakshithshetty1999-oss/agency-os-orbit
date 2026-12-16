@@ -289,8 +289,7 @@ export function TeamLeavePage() {
   );
 
   const nameFor = (userId: string) =>
-    team.data?.members.find((member) => member.user_id === userId)?.display_name ??
-    "Former member";
+    team.data?.members.find((member) => member.user_id === userId)?.display_name ?? "Former member";
 
   const reviewLeave = async (leave: TLeaveWorkflow, decision: ReviewDecision) => {
     if (!canReviewLeave(leave, myId, manage)) {
@@ -385,7 +384,10 @@ export function TeamLeavePage() {
             bodyClass="p-0"
           >
             {loading ? (
-              <p className="flex items-center gap-2 p-5 text-sm text-muted-foreground" role="status">
+              <p
+                className="flex items-center gap-2 p-5 text-sm text-muted-foreground"
+                role="status"
+              >
                 <Loader2 className="size-4 animate-spin" />
                 Loading your leave requests…
               </p>
@@ -446,7 +448,10 @@ export function TeamLeavePage() {
               bodyClass="p-0"
             >
               {decisionError && (
-                <p className="m-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+                <p
+                  className="m-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+                  role="alert"
+                >
                   {decisionError}
                 </p>
               )}
@@ -470,7 +475,9 @@ export function TeamLeavePage() {
                           <StatusBadge status="Pending" />
                         </div>
                         {leave.note && (
-                          <p className="text-sm text-muted-foreground">Employee note: {leave.note}</p>
+                          <p className="text-sm text-muted-foreground">
+                            Employee note: {leave.note}
+                          </p>
                         )}
                         <Input
                           aria-label={`Review note for ${name}`}
@@ -568,7 +575,8 @@ export function TeamLeavePage() {
             ) : (
               <div className="mt-3 space-y-2">
                 <p className="text-sm font-medium">
-                  {awayToday.length} team member{awayToday.length === 1 ? "" : "s"} on approved leave
+                  {awayToday.length} team member{awayToday.length === 1 ? "" : "s"} on approved
+                  leave
                 </p>
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   {awayToday.map((userId) => {
@@ -607,7 +615,8 @@ export function TeamLeavePage() {
           <DialogHeader>
             <DialogTitle>Request leave</DialogTitle>
             <DialogDescription>
-              Submit a request for yourself. It stays Pending until an authorised manager reviews it.
+              Submit a request for yourself. It stays Pending until an authorised manager reviews
+              it.
             </DialogDescription>
           </DialogHeader>
           {agencyId && myId ? (

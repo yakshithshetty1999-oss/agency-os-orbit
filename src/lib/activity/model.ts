@@ -31,7 +31,7 @@ export const emptyActivityFilters: ActivityFilters = {
 
 export const activityCategories = [
   ["all", "All Activities"], ["team", "Team"], ["messages", "Messages"], ["follow_ups", "Follow-ups"],
-  ["meetings", "Meetings"], ["ai", "AI Intelligence"], ["marketing", "Marketing"], ["crm", "CRM"],
+  ["meetings", "Meetings"], ["ai", "AI Intelligence"], ["marketing", "Marketing"], ["approvals", "Approvals"], ["crm", "CRM"],
   ["projects", "Projects"], ["documents", "Documents"], ["finance", "Finance"], ["automation", "Automation"],
   ["security", "Security"], ["system", "System"],
 ] as const;
@@ -39,15 +39,32 @@ export const activityCategories = [
 export const summaryCategories = [
   ["all", "Total Activities"], ["team", "Team Activities"], ["messages", "Client Communications"],
   ["follow_ups", "Follow-ups"], ["meetings", "Meetings"], ["ai", "AI Interactions"],
-  ["marketing", "Marketing Activities"], ["system", "System Events"],
+  ["marketing", "Marketing Activities"], ["approvals", "Approval Activities"], ["system", "System Events"],
 ] as const;
 
 const systemCategories = new Set(["system", "automation", "security", "finance"]);
 
 export function matchesSummary(entry: ActivityEntry, category: string) {
   if (category === "all") return true;
-  if (category === "system") return systemCategories.has(entry.category);
-  if (category === "projects") return entry.category === "projects" || entry.category === "team" && !!entry.project_id;
+
+  if (category === "system") {
+    return systemCategories.has(entry.category);
+  }
+
+  if (category === "approvals") {
+    return (
+      entry.category === "approvals" ||
+      entry.source_module === "approvals"
+    );
+  }
+
+  if (category === "projects") {
+    return (
+      entry.category === "projects" ||
+      (entry.category === "team" && !!entry.project_id)
+    );
+  }
+
   return entry.category === category;
 }
 
