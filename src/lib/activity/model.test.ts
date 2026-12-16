@@ -21,6 +21,17 @@ describe("central activity filters", () => {
     expect(rows).toEqual([message]);
   });
 
+  it("includes approval activity whose source module is approvals", () => {
+    const approval = event({ category: "team", source_module: "approvals" });
+    const unrelated = event({ category: "team", source_module: "team_tasks" });
+    const rows = filterActivity([approval, unrelated], {
+      ...emptyActivityFilters,
+      category: "approvals",
+    });
+
+    expect(rows).toEqual([approval]);
+  });
+
   it("separates security audit events from the operational timeline", () => {
     const audit = event({ category: "security", is_audit: true });
     expect(filterActivity([audit], emptyActivityFilters)).toEqual([]);

@@ -4,14 +4,13 @@ import { describe, expect, it } from "vitest";
 
 const root = process.cwd();
 
-const security = readFileSync(
-  resolve(root, "drizzle/migrations/0034_department_security_hardening.sql"),
-  "utf8",
-);
-const audit = readFileSync(
-  resolve(root, "drizzle/migrations/0035_team_audit_event_coverage.sql"),
-  "utf8",
-);
+/** Normalize line endings to LF for consistent string matching. */
+function readSql(file: string) {
+  return readFileSync(resolve(root, file), "utf8").replace(/\r\n/g, "\n");
+}
+
+const security = readSql("drizzle/migrations/0034_department_security_hardening.sql");
+const audit = readSql("drizzle/migrations/0035_team_audit_event_coverage.sql");
 const journal = JSON.parse(
   readFileSync(resolve(root, "drizzle/migrations/meta/_journal.json"), "utf8"),
 ) as { entries: { idx: number; tag: string }[] };
@@ -45,22 +44,13 @@ describe("migration journal registration", () => {
 
   it("chains the snapshots of the new migrations", () => {
     const snapshot34 = JSON.parse(
-      readFileSync(
-        resolve(root, "drizzle/migrations/meta/0034_snapshot.json"),
-        "utf8",
-      ),
+      readFileSync(resolve(root, "drizzle/migrations/meta/0034_snapshot.json"), "utf8"),
     ) as { id: string; prevId: string };
     const snapshot35 = JSON.parse(
-      readFileSync(
-        resolve(root, "drizzle/migrations/meta/0035_snapshot.json"),
-        "utf8",
-      ),
+      readFileSync(resolve(root, "drizzle/migrations/meta/0035_snapshot.json"), "utf8"),
     ) as { id: string; prevId: string };
     const snapshot33 = JSON.parse(
-      readFileSync(
-        resolve(root, "drizzle/migrations/meta/0033_snapshot.json"),
-        "utf8",
-      ),
+      readFileSync(resolve(root, "drizzle/migrations/meta/0033_snapshot.json"), "utf8"),
     ) as { id: string };
 
     expect(snapshot34.prevId).toBe(snapshot33.id);
@@ -123,12 +113,8 @@ describe("department security hardening", () => {
   });
 
   it("proves manager membership with a composite foreign key", () => {
-    expect(security).toContain(
-      "FOREIGN KEY (agency_id, manager_id)",
-    );
-    expect(security).toContain(
-      "REFERENCES public.agency_members (agency_id, id)",
-    );
+    expect(security).toContain("FOREIGN KEY (agency_id, manager_id)");
+    expect(security).toContain("REFERENCES public.agency_members (agency_id, id)");
     expect(security).toContain(
       "ADD CONSTRAINT agency_members_agency_id_id_key UNIQUE (agency_id, id)",
     );
@@ -143,18 +129,12 @@ describe("department security hardening", () => {
   });
 
   it("closes the table down for anon and keeps the service role", () => {
-    expect(security).toContain(
-      "REVOKE ALL ON TABLE public.agency_departments FROM PUBLIC, anon;",
-    );
+    expect(security).toContain("REVOKE ALL ON TABLE public.agency_departments FROM PUBLIC, anon;");
     expect(security).toContain(
       "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.agency_departments TO authenticated;",
     );
-    expect(security).toContain(
-      "GRANT ALL ON TABLE public.agency_departments TO service_role;",
-    );
-    expect(security).toContain(
-      "ALTER TABLE public.agency_departments ENABLE ROW LEVEL SECURITY;",
-    );
+    expect(security).toContain("GRANT ALL ON TABLE public.agency_departments TO service_role;");
+    expect(security).toContain("ALTER TABLE public.agency_departments ENABLE ROW LEVEL SECURITY;");
   });
 
   it("keeps the department security changes out of the audit migration", () => {
@@ -292,11 +272,7 @@ describe("department audit events", () => {
   const block = functionBlock(audit, "activity_log_agency_department");
 
   it("covers the three department events", () => {
-    for (const event of [
-      "department.created",
-      "department.updated",
-      "department.deleted",
-    ]) {
+    for (const event of ["department.created", "department.updated", "department.deleted"]) {
       expect(audit, event).toContain(event);
     }
   });
@@ -320,8 +296,7 @@ describe("leave audit events", () => {
     expect(audit).toContain(
       "CREATE TRIGGER activity_log_team_leave\nAFTER INSERT OR UPDATE ON public.team_leave",
     );
-    const triggerCount = (audit.match(/CREATE TRIGGER activity_log_team_leave/g) ?? [])
-      .length;
+    const triggerCount = (audit.match(/CREATE TRIGGER activity_log_team_leave/g) ?? []).length;
     expect(triggerCount).toBe(1);
   });
 
@@ -388,9 +363,7 @@ describe("trigger function security", () => {
 
   it("uses only valid SQL comments", () => {
     for (const source of [security, audit]) {
-      const offenders = source
-        .split(/\r?\n/)
-        .filter((line) => line.trim().startsWith("//"));
+      const offenders = source.split(/\r?\n/).filter((line) => line.trim().startsWith("//"));
       expect(offenders).toEqual([]);
     }
   });

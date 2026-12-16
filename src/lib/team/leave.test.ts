@@ -55,8 +55,10 @@ describe("leave workflow helpers", () => {
 
   it("treats legacy rows without a status as Pending", () => {
     expect(normalizeLeaveStatus({})).toBe("Pending");
+    expect(normalizeLeaveStatus({ status: undefined })).toBe("Pending");
     expect(normalizeLeaveStatus({ status: null })).toBe("Pending");
     expect(normalizeLeaveStatus({ status: "Rejected" })).toBe("Rejected");
+    expect(normalizeLeaveStatus({ status: "Cancelled" })).toBe("Pending");
   });
 
   it("validates inclusive date ranges", () => {
@@ -74,9 +76,9 @@ describe("leave workflow helpers", () => {
 
   it("shows managers only other people's pending requests", () => {
     const leaves = [pendingOwn, pendingOther, approvedOther];
-    expect(
-      pendingLeaveRequestsForManager(leaves, "user-1", true).map((leave) => leave.id),
-    ).toEqual(["leave-2"]);
+    expect(pendingLeaveRequestsForManager(leaves, "user-1", true).map((leave) => leave.id)).toEqual(
+      ["leave-2"],
+    );
     expect(pendingLeaveRequestsForManager(leaves, "user-1", false)).toEqual([]);
     expect(pendingLeaveRequestsForManager(leaves, undefined, true)).toEqual([]);
   });
@@ -109,11 +111,7 @@ describe("leave workflow helpers", () => {
   });
 
   it("expands approved leave ranges into daily calendar events", () => {
-    expect(expandLeaveDates(baseLeave)).toEqual([
-      "2026-11-20",
-      "2026-11-21",
-      "2026-11-22",
-    ]);
+    expect(expandLeaveDates(baseLeave)).toEqual(["2026-11-20", "2026-11-21", "2026-11-22"]);
     expect(
       expandLeaveDates({
         start_date: "2026-11-22",

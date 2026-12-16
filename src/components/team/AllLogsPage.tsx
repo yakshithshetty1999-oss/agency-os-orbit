@@ -10,6 +10,7 @@ export function AllLogsPage() {
   const team = useTeam();
   const clients = useDemo((state) => state.clients);
   const demoMessages = useDemo((state) => state.messages);
+  const demoApprovals = useDemo((state) => state.approvals);
   const agencyId = team.data?.agency.id;
   const { events, loading, loaded, error, reload } = useActivityEvents({ product: "agency_os", agencyId });
   const names = useMemo(() => ({
@@ -38,8 +39,32 @@ export function AllLogsPage() {
       path: "/communication",
       occurred_at: message.at,
     }));
-    return [...real, ...demos];
-  }, [events, demoMessages, names, agencyId, team.data?.members]);
+    const approvalDemos = demoApprovals.map((approval) =>
+      makeDemoActivityEntry({
+        id: `demo-approval-${approval.id}`,
+        agency_id: agencyId ?? null,
+        product_scope: "agency_os",
+        actor_id:
+          team.data?.members.find((member) => member.display_name === approval.requestedBy)
+            ?.user_id ?? null,
+        actor_name: approval.requestedBy,
+        category: "approvals",
+        event_type: "demo.approval",
+        title: `${approval.type} approval - ${names.clients[approval.clientId] ?? approval.clientId}`,
+        description: `${approval.description} - Status: ${approval.status}`,
+        entity_type: "demo_approval",
+        entity_id: approval.id,
+        client_id: approval.clientId,
+        ...(names.clients[approval.clientId]
+          ? { client_name: names.clients[approval.clientId]! }
+          : {}),
+        source_module: "approvals",
+        path: "/approvals",
+        occurred_at: approval.submitted ?? new Date().toISOString(),
+      }),
+    );
+    return [...real, ...demos, ...approvalDemos];
+  }, [events, demoMessages, demoApprovals, names, agencyId, team.data?.members]);
 
   if (team.state === "signed-out") return <p className="p-6 text-sm text-muted-foreground">Sign in to see activity logs.</p>;
   if (team.state === "no-agency") return <p className="p-6 text-sm text-muted-foreground">Create or join an agency team first (My Workspace).</p>;

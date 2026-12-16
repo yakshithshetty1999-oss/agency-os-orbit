@@ -3,7 +3,7 @@ import { OsSwitcher } from "./OsSwitcher";
 import { ActivityTracker } from "@/components/team/ActivityTracker";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Bell, Home, Menu, RotateCcw, Search, Hexagon, LogOut, LogIn } from "lucide-react";
+import { Home, Menu, RotateCcw, Search, Hexagon, LogOut, LogIn } from "lucide-react";
 import { Bot as BotIcon } from "lucide-react";
 import { toast } from "sonner";
 import { agencyNav, brandNav } from "./nav";
@@ -14,7 +14,6 @@ import { useDemo } from "@/lib/demo/store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDemoAccess } from "@/components/demo-access/DemoAccess";
@@ -22,6 +21,7 @@ import { demoHome, demoPageAllowed } from "@/lib/demo-access/model";
 import { isAgencyOwner } from "@/lib/auth/access";
 import { useSessionUser } from "@/components/agency-assistant/useAgencyAI";
 import { useCrmAuth } from "@/components/auth/CrmAuth";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,8 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const auth = useCrmAuth();
   const owner = isAgencyOwner(auth) || slug === "owner";
   const groups = (brand ? brandNav : agencyNav).map(g => ({...g,items:g.items.filter(i=>(!slug || demoPageAllowed(i.to,slug)) && (!i.ownerOnly || owner))})).filter(g=>g.items.length);
-  const { alerts, clients, employees, brandClientId, update, reset } = useDemo();
-  const unread = alerts.filter((a) => !a.read).length;
+  const { clients, employees, brandClientId, update, reset } = useDemo();
   const brandClient = clients.find((c) => c.id === brandClientId);
   const demoUser = employees.find((employee) => employee.role === "Agency Owner") ?? employees[0];
   const profileName = user
@@ -120,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Search className="size-4 shrink-0" /><span className="hidden min-w-0 truncate min-[360px]:inline">Search</span>
           </button>
           {(!slug || demoPageAllowed("/brand", slug)) && <div className="hidden shrink-0 md:block"><OsSwitcher /></div>}
-          <div className="ml-auto hidden shrink-0 items-center gap-1.5 md:flex">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
             {!brand && path !== "/ai" && (!slug || demoPageAllowed("/ai", slug)) && (
               <Button variant="default" size="icon" className="size-9 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
                 <Link to="/ai"><BotIcon className="size-4" /></Link>
@@ -133,30 +132,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Select>
             )}
             {!brand && (!slug || demoPageAllowed("/alerts", slug)) && (
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative size-9" aria-label="Notifications">
-                    <Bell className="size-4" />{unread > 0 && <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[9px] font-semibold text-destructive-foreground">{unread}</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="w-80 p-0">
-                  <div className="flex items-center justify-between border-b px-3 py-2"><p className="text-sm font-semibold">Notifications</p>
-                    <button className="text-xs text-primary" onClick={() => update("alerts", (a) => a.map((x) => ({ ...x, read: true })))}>Mark all read</button></div>
-                  <div className="max-h-80 overflow-y-auto">
-                    {alerts.slice(0, 6).map((a) => (
-                      <button key={a.id} onClick={() => update("alerts", (l) => l.map((x) => (x.id === a.id ? { ...x, read: true } : x)))} className="flex w-full gap-2 border-b px-3 py-2.5 text-left last:border-0 hover:bg-secondary">
-                        <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", a.read ? "bg-transparent" : "bg-primary")} />
-                        <span className="min-w-0"><span className="block truncate text-xs font-medium">{a.title}</span><span className="block truncate text-[11px] text-muted-foreground">{a.detail}</span></span>
-                      </button>
-                    ))}
-                  </div>
-                  <Link to="/alerts" className="block border-t px-3 py-2 text-center text-xs font-medium text-primary">Open notification centre</Link>
-                </PopoverContent>
-              </Popover>
+              <NotificationBell
+                agencyId={auth.agencies[0]?.id}
+                userId={user?.id}
+                onOpenCentre={() => void navigate({ to: "/alerts" })}
+                className="size-9 min-h-9 min-w-9 shrink-0 min-[375px]:min-h-10 min-[375px]:min-w-10 md:size-9 md:min-h-9 md:min-w-9"
+              />
             )}
-            <ThemeToggle />
-            {user ? <Button variant="ghost" size="icon" className="size-9" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut className="size-4"/></Button> : <Button variant="ghost" size="icon" className="size-9" aria-label="Agency sign in" title="Agency sign in" asChild><Link to="/login"><LogIn className="size-4"/></Link></Button>}
-            <Button variant="ghost" size="icon" className="size-9" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
+            <div className="hidden md:block"><ThemeToggle /></div>
+            {user ? <Button variant="ghost" size="icon" className="hidden size-9 md:inline-flex" aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut className="size-4"/></Button> : <Button variant="ghost" size="icon" className="hidden size-9 md:inline-flex" aria-label="Agency sign in" title="Agency sign in" asChild><Link to="/login"><LogIn className="size-4"/></Link></Button>}
+            <Button variant="ghost" size="icon" className="hidden size-9 md:inline-flex" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
             <div className="hidden items-center gap-2 pl-1 md:flex">
               <Avatar name={profileName} />
               <div className="leading-tight"><p className="text-xs font-medium">{profileName}</p><p className="text-[10px] text-muted-foreground">{user?.email ?? (slug ? "Demo workspace" : brand ? `Brand user · ${brandClient?.name}` : "Agency Owner")}</p></div>
@@ -168,28 +153,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           )}
           <Button variant="ghost" size="icon" className="size-9 min-h-9 min-w-9 shrink-0 min-[375px]:min-h-10 min-[375px]:min-w-10 md:hidden" aria-label="Reset demo data" title="Reset demo data" onClick={() => { reset(); toast.success("Demo data reset to defaults"); }}><RotateCcw className="size-4" /></Button>
-          {!brand && (!slug || demoPageAllowed("/alerts", slug)) && (
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative size-9 min-h-9 min-w-9 shrink-0 min-[375px]:min-h-10 min-[375px]:min-w-10 md:hidden" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
-                  <Bell className="size-4" />{unread > 0 && <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[9px] font-semibold text-destructive-foreground">{unread}</span>}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-[min(20rem,calc(100vw-2rem))] p-0">
-                <div className="flex items-center justify-between border-b px-3 py-2"><p className="text-sm font-semibold">Notifications</p>
-                  <button className="text-xs text-primary" onClick={() => update("alerts", (a) => a.map((x) => ({ ...x, read: true })))}>Mark all read</button></div>
-                <div className="max-h-80 overflow-y-auto">
-                  {alerts.slice(0, 6).map((a) => (
-                    <button key={a.id} onClick={() => update("alerts", (l) => l.map((x) => (x.id === a.id ? { ...x, read: true } : x)))} className="flex w-full gap-2 border-b px-3 py-2.5 text-left last:border-0 hover:bg-secondary">
-                      <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", a.read ? "bg-transparent" : "bg-primary")} />
-                      <span className="min-w-0"><span className="block truncate text-xs font-medium">{a.title}</span><span className="block truncate text-[11px] text-muted-foreground">{a.detail}</span></span>
-                    </button>
-                  ))}
-                </div>
-                <Link to="/alerts" className="block border-t px-3 py-2 text-center text-xs font-medium text-primary">Open notification centre</Link>
-              </PopoverContent>
-            </Popover>
-          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="size-10 min-h-10 min-w-10 shrink-0 p-1 md:hidden" aria-label={`Workspace profile for ${profileName}`} title={profileName}>

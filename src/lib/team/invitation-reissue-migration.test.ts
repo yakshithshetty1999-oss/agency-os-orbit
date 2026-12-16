@@ -4,14 +4,13 @@ import { describe, expect, it } from "vitest";
 
 const root = process.cwd();
 
-const reissue = readFileSync(
-  resolve(root, "drizzle/migrations/0041_invitation_reissue_workflow.sql"),
-  "utf8",
-);
-const writeEvent = readFileSync(
-  resolve(root, "drizzle/migrations/0022_fix_activity_write_event_defaults.sql"),
-  "utf8",
-);
+/** Normalize line endings to LF for consistent string matching. */
+function readSql(file: string) {
+  return readFileSync(resolve(root, file), "utf8").replace(/\r\n/g, "\n");
+}
+
+const reissue = readSql("drizzle/migrations/0041_invitation_reissue_workflow.sql");
+const writeEvent = readSql("drizzle/migrations/0022_fix_activity_write_event_defaults.sql");
 const journal = JSON.parse(
   readFileSync(resolve(root, "drizzle/migrations/meta/_journal.json"), "utf8"),
 ) as { entries: { idx: number; tag: string }[] };
@@ -36,12 +35,12 @@ describe("migration 0041 registration", () => {
     expect(entries[0]?.idx).toBe(41);
   });
 
-  it("keeps the migration sequence current through 0045", () => {
+  it("keeps the migration sequence current through 0046", () => {
     const files = readdirSync(resolve(root, "drizzle/migrations"))
       .filter((file) => /^\d{4}_.*\.sql$/.test(file))
       .map((file) => Number(file.slice(0, 4)));
     expect(files.length).toBeGreaterThan(0);
-    expect(Math.max(...files)).toBe(45);
+    expect(Math.max(...files)).toBe(46);
   });
 });
 
@@ -257,7 +256,6 @@ describe("scope of the change", () => {
   });
 });
 
-
 const concurrencyFix = readFileSync(
   resolve(root, "drizzle/migrations/0042_invitation_reissue_concurrency_fix.sql"),
   "utf8",
@@ -280,7 +278,6 @@ describe("reinvite_team_member concurrency and token validation (0042)", () => {
     expect(rpc42).toMatch(/char_length\(_new_token\) > 256/);
   });
 });
-
 
 const migration43 = readFileSync(
   resolve(root, "drizzle/migrations/0043_revoke_anon_table_privileges.sql"),
@@ -305,9 +302,7 @@ describe("migration 0043 anon privilege revocation", () => {
 
   it("covers all 12 target tables from migration 0005", () => {
     for (const table of expectedTables) {
-      expect(migration43, `missing REVOKE for ${table}`).toContain(
-        `REVOKE ALL ON TABLE ${table}`,
-      );
+      expect(migration43, `missing REVOKE for ${table}`).toContain(`REVOKE ALL ON TABLE ${table}`);
     }
   });
 
@@ -317,9 +312,7 @@ describe("migration 0043 anon privilege revocation", () => {
       .filter((l) => l.trimStart().startsWith("REVOKE ALL ON TABLE"));
     expect(revokeLines.length).toBe(12);
     for (const line of revokeLines) {
-      expect(line, `line does not end with FROM anon: ${line}`).toMatch(
-        /FROM\s+anon\s*;/,
-      );
+      expect(line, `line does not end with FROM anon: ${line}`).toMatch(/FROM\s+anon\s*;/);
     }
   });
 
@@ -353,9 +346,7 @@ describe("migration 0043 anon privilege revocation", () => {
     const journal = JSON.parse(
       readFileSync(resolve(root, "drizzle/migrations/meta/_journal.json"), "utf8"),
     ) as { entries: { idx: number; tag: string }[] };
-    const entries = journal.entries.filter(
-      (e) => e.tag === "0043_revoke_anon_table_privileges",
-    );
+    const entries = journal.entries.filter((e) => e.tag === "0043_revoke_anon_table_privileges");
     expect(entries).toHaveLength(1);
     expect(entries[0]?.idx).toBe(43);
   });
