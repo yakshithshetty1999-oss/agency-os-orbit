@@ -121,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {(!slug || demoPageAllowed("/brand", slug)) && <div className="hidden shrink-0 md:block"><OsSwitcher /></div>}
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
             {!brand && path !== "/ai" && (!slug || demoPageAllowed("/ai", slug)) && (
-              <Button variant="default" size="icon" className="size-9 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
+              <Button variant="default" size="icon" className="hidden size-9 shrink-0 bg-gradient-to-br from-assistant-from via-assistant-via to-assistant-to text-assistant-foreground hover:opacity-90 md:inline-flex" aria-label="Open AI assistant" title="Ask AI assistant" asChild>
                 <Link to="/ai"><BotIcon className="size-4" /></Link>
               </Button>
             )}
