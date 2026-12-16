@@ -256,9 +256,9 @@ function BrandShellContent({ children }: { children: ReactNode }) {
       </Sheet>
       <div className="min-w-0 flex-1">
         <header
-          className="sticky top-0 z-20 flex h-16 items-center gap-0 border-b bg-card px-3 md:gap-2 md:px-6"
+          className="sticky top-0 z-20 flex h-14 items-center gap-0 border-b bg-card px-3 md:gap-2 md:px-6"
           style={{
-            height: "calc(4rem + env(safe-area-inset-top, 0px))",
+            height: "calc(3.5rem + env(safe-area-inset-top, 0px))",
             paddingTop: "env(safe-area-inset-top, 0px)",
             paddingLeft: "calc(clamp(0.5rem, 3.125vw, 1.5rem) + env(safe-area-inset-left, 0px))",
             paddingRight: "calc(clamp(0.5rem, 3.125vw, 1.5rem) + env(safe-area-inset-right, 0px))",
@@ -279,15 +279,15 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           <Button
             variant="outline"
             size="sm"
-            className="mr-3 h-10 min-h-10 min-w-10 flex-1 justify-start gap-1 px-1 text-[11px] text-muted-foreground md:ml-auto md:mr-0 md:h-9 md:min-h-9 md:min-w-0 md:flex-none md:justify-start md:gap-2 md:px-3 md:text-sm xl:w-52"
+            className="mr-3 h-10 min-h-10 min-w-10 flex-1 justify-start gap-1 px-1 text-[11px] text-muted-foreground md:mr-0 md:h-9 md:min-h-9 md:min-w-0 md:max-w-sm md:gap-2 md:px-2.5 md:text-sm"
             onClick={() => setSearch(true)}
             aria-label="Search Brand OS workspace"
             title="Search Brand OS workspace"
           >
             <Search className="size-4" />
             <span className="hidden min-w-0 truncate min-[360px]:inline md:hidden">Search</span>
-            <span className="hidden xl:inline">Search workspace…</span>
-            <span className="sr-only xl:not-sr-only xl:ml-auto xl:text-[10px]">⌘K</span>
+            <span className="hidden truncate md:inline">Search workspace…</span>
+            <span className="sr-only md:not-sr-only md:ml-auto md:font-mono md:text-[10px]">⌘K</span>
           </Button>
           <div className="hidden shrink-0 md:block"><OsSwitcher /></div>
           <div className="ml-auto hidden shrink-0 items-center gap-1 md:flex">
