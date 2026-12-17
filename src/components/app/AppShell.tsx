@@ -190,7 +190,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="px-2 text-xs text-muted-foreground">Account</DropdownMenuLabel>
               {user ? (
-                <DropdownMenuItem className="min-h-11" onSelect={() => { void signOut(); void navigate({ to: "/login", replace: true }); }}><LogOut aria-hidden="true" />Sign Out</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onSelect={() => { void signOut(); }}><LogOut aria-hidden="true" />Sign Out</DropdownMenuItem>
               ) : (
                 <DropdownMenuItem asChild className="min-h-11"><Link to="/login"><LogIn aria-hidden="true" />Sign In</Link></DropdownMenuItem>
               )}

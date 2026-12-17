@@ -1,4 +1,4 @@
 - Login and Account Setup share `OrEAuthVisuals.tsx` and the scoped `.auth-scene` monochrome tokens so both stay on-brand regardless of app theme.
 - Auth pages share `AuthBackButton` for history navigation with a Product fallback, keeping direct-entry visitors inside the public website.
 - Auth views use scoped mobile styles with dynamic viewport height and safe-area insets; keep desktop login split and compact screens form-only so branding never pushes the primary action away.
-- `/agency-login` renders `AgencyLoginPage` (CrmLoginPage with `showBack={false}`); `/login` keeps Back, so the difference stays in one prop rather than a pathname check.
+- Sign-in views default to no Back control; Account Setup keeps its separate Back control, and shared sign-out owns the replacement navigation to `/agency-login` to avoid competing redirects.

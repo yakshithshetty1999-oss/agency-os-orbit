@@ -138,7 +138,7 @@ export function CrmAuthProvider({ children }: { children: ReactNode }) {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
-    void navigate({ to: "/login", replace: true });
+    void navigate({ to: "/agency-login", replace: true });
   }, [navigate, queryClient]);
 
   return <CrmAuthContext.Provider value={{ ...access, user, loading, recovery, error, refresh, signOut }}>{children}</CrmAuthContext.Provider>;
