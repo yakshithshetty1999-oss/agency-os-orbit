@@ -25,7 +25,7 @@ const seed = (workspaceId: string): BrandLog[] =>
     [70, "Kavya Desai (Demo)", "Finance Manager", "changed", "Marked invoice INV-2026-118 as paid (₹1,20,000)", "/brand/business/invoices"],
     [95, "Kavya Desai (Demo)", "Finance Manager", "viewed", "Opened Expenses", "/brand/business/expenses"],
     [130, "Ananya Mehta (Demo)", "Brand Owner", "created", "Invited Sameer Joshi as Viewer", "/brand/settings/team"],
-    [180, "Sameer Joshi (Demo)", "Viewer", "viewed", "Opened Marketing Contribution", "/brand/marketing-overview"],
+    [180, "Sameer Joshi (Demo)", "Viewer", "viewed", "Opened Marketing Contribution", "/brand/marketing/overview"],
     [240, "Rohan Iyer (Demo)", "Marketing Manager", "clicked", "Sent message to Northwind Growth Co.", "/brand/communication/messages"],
     [320, "Ananya Mehta (Demo)", "Brand Owner", "changed", "Changed Rohan Iyer’s role to Marketing Manager", "/brand/settings/team"],
     [420, "Ananya Mehta (Demo)", "Brand Owner", "deleted", "Removed draft brief “Winter teaser”", "/brand/deliverables"],

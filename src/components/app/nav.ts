@@ -2,7 +2,7 @@ import { UserPlus, UserCircle, UserCog, FolderKanban, Activity, Upload,
   LayoutDashboard, Building2, Users, KanbanSquare, LineChart, Megaphone, ClipboardCheck, FileText,
   MessagesSquare, CheckCircle2, CalendarDays, Bell, IndianRupee, Receipt, Sparkles, Workflow,
   Plug, ShieldCheck, Settings, CreditCard, FolderOpen, Bot, MessageSquareText, Gauge, Contact, Palette, BookOpen, ListTodo, Send, Target, Siren, ScrollText, SlidersHorizontal,
-  Briefcase, FileBarChart2, Lightbulb, ClipboardList, type LucideIcon,
+  Briefcase, FileBarChart2, Lightbulb, ClipboardList, Tag, type LucideIcon,
 } from "lucide-react";
 
 export interface NavItem { title: string; to: string; icon: LucideIcon; soon?: boolean; isNew?: boolean; /** Only the authorised Agency Owner sees this entry. */ ownerOnly?: boolean; /** Draws the colourful accent bar in the Agency OS sidebar for this entry only. */ highlight?: boolean }
@@ -19,7 +19,10 @@ export const agencyNav: { label: string; items: NavItem[] }[] = [
     { title: "Insights & Recommendations", to: "/my-marketing/insights", icon: Lightbulb, isNew: true },
     { title: "Report Reviews", to: "/my-marketing/reviews", icon: ClipboardCheck, isNew: true },
   ] },
-  { label: "Clients & Brands", items: [{ title: "All Clients & Brands", to: "/clients", icon: Building2 }] },
+  { label: "Clients & Brands", items: [
+    { title: "All Clients", to: "/clients", icon: Building2 },
+    { title: "Brand Directory", to: "/brands", icon: Tag, isNew: true },
+  ] },
   { label: "Client Communication", items: [
     { title: "Communication Hub", to: "/communication", icon: MessagesSquare },
     { title: "Client Approvals", to: "/approvals", icon: CheckCircle2 },

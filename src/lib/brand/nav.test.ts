@@ -5,10 +5,10 @@ import { can } from "./model";
 const agencyPaths = agencyNav.flatMap((g) => g.items.map((i) => i.to));
 const brandItems = brandNavigation.flatMap((g) => g.items);
 describe("product navigation separation", () => {
-  it("Agency OS menu contains no Brand OS pages", () => expect(agencyPaths.some((p) => p.startsWith("/brand"))).toBe(false));
+  it("Agency OS menu contains no Brand OS pages", () => expect(agencyPaths.some((p) => p.startsWith("/brand/"))).toBe(false));
   it("Brand OS menu contains only Brand OS pages", () => expect(brandItems.filter((i) => !i.soon).every((i) => i.to.startsWith("/brand/"))).toBe(true));
   it("agency knowledge library is never in Brand OS", () => expect(brandItems.some((i) => i.to === "/assistant/knowledge")).toBe(false));
-  it("has the requested sections in each product", () => { expect(agencyNav).toHaveLength(17); expect(brandNavigation).toHaveLength(16); });
+  it("has the requested sections in each product", () => { expect(agencyNav).toHaveLength(17); expect(brandNavigation).toHaveLength(17); });
   it("places Team Workspace immediately before Clients & Brands", () => {
     const labels = agencyNav.map((g) => g.label);
     expect(labels.indexOf("Team Workspace")).toBe(labels.indexOf("Clients & Brands") - 1);
