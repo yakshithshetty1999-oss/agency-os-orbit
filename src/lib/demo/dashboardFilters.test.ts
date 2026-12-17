@@ -24,7 +24,8 @@ describe("Agency dashboard drill-down filters", () => {
   it("Overdue tasks ignores missing dates and excludes only Completed status", () => {
     const missingDate = { ...tasks[0]!, id: "missing-date", due: "" };
     const cancelled = { ...tasks[0]!, id: "cancelled-overdue", status: "Cancelled" as (typeof tasks)[number]["status"], due: "2026-11-20" };
-    expect(filterDemoTasks([...tasks, missingDate, cancelled], "overdue", TODAY).map((t) => t.id)).toEqual(["t5", "t7", "cancelled-overdue"]);
+    // Includes new agency deliverable tasks that are overdue (td4 has due 2026-11-19)
+    expect(filterDemoTasks([...tasks, missingDate, cancelled], "overdue", TODAY).map((t) => t.id)).toEqual(["t5", "t7", "td4", "cancelled-overdue"]);
   });
   it("critical alerts excludes resolved alerts and other severities", () => {
     expect(filterCriticalAlerts(alerts).map((a) => a.id)).toEqual(alerts.filter((a) => a.severity === "critical" && !a.resolved).map((a) => a.id));
@@ -42,7 +43,8 @@ describe("Agency dashboard drill-down filters", () => {
     expect(rows.every((i) => i.status === "Overdue")).toBe(true);
   });
   it("the legacy task-derived project list remains unchanged", () => {
-    expect(activeDemoProjectNames(tasks)).toHaveLength(6);
+    // Includes "Agency deliverable" as a new project for agency deliverables
+    expect(activeDemoProjectNames(tasks)).toHaveLength(7);
   });
   it("Outstanding payments opens sent and overdue invoices totalling ₹2,41,900", () => {
     const rows = invoices.filter((i) => matchesInvoiceStatus(i.status, "Outstanding"));

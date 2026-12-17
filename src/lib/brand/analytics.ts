@@ -201,11 +201,17 @@ export function performanceCards(c: BrandCampaign[]) {
 }
 export function brandFinance(w: Workspace) {
   const t = totals(w.campaigns),
+    // Agency retainers from agency records (source of truth for retainer amounts)
+    // Accept both "Active" (demo agencies) and "Connected" (seed workspace)
     retainers = w.agencies
-      .filter((a) => a.status === "Connected")
+      .filter((a) => a.status === "Active" || a.status === "Connected")
       .reduce((n, a) => n + a.retainer, 0),
+    // Other marketing expenses from expense ledger EXCLUDING:
+    // - Agency Fees (already counted in retainers)
+    // - Advertising (already counted in campaign spend t.spend)
+    // - Retainer category (legacy, same as Agency Fees)
     other = w.expenses
-      .filter((e) => !["Advertising", "Retainer"].includes(e.category))
+      .filter((e) => !["Advertising", "Agency Fees", "Retainer"].includes(e.category))
       .reduce((n, e) => n + e.amount, 0);
   return {
     ...t,

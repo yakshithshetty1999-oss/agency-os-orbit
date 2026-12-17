@@ -1,6 +1,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type * as D from "./data";
+import type * as B from "./brandData";
+import type * as M from "./brandMarketingData";
+import type * as A from "./agencyManagementData";
+import type * as F from "./financeData";
 import { getAgencySeed } from "./seed.functions";
 
 export const initialDemoState = () => ({
@@ -9,6 +13,25 @@ export const initialDemoState = () => ({
   reports: [] as D.Report[], messages: [] as D.Message[], automations: [] as D.Automation[], integrations: [] as D.Integration[],
   documents: [] as D.Doc[], findings: [] as D.Finding[],
   revenueTrend: [] as { month: string; revenue: number; expenses: number; profit: number }[],
+  brands: [] as B.Brand[],
+  marketingPlans: [] as M.MarketingPlan[],
+  marketingStrategies: [] as M.MarketingStrategy[],
+  brandGuidelines: [] as M.BrandGuideline[],
+  contentStrategies: [] as M.ContentStrategy[],
+  marketingChannels: [] as M.MarketingChannel[],
+  marketingCalendarEvents: [] as M.MarketingCalendarEvent[],
+  // Agency Management entities
+  agencies: [] as A.Agency[],
+  agencyAssignments: [] as A.AgencyAssignment[],
+  agencyServices: [] as A.AgencyService[],
+  agencyContracts: [] as A.AgencyContract[],
+  agencyMembers: [] as A.AgencyMember[],
+  agencyPerformanceReviews: [] as A.AgencyPerformanceReview[],
+  // Finance entities
+  budgets: [] as F.Budget[],
+  expenses: [] as F.Expense[],
+  revenue: [] as F.Revenue[],
+  // marketingCampaigns removed - using canonical D.Campaign instead
   // Sample records are fetched after sign-in; false until they arrive.
   seeded: false,
   plan: "growth" as string,
@@ -56,9 +79,54 @@ export const useClientName = () => {
 /** Fill an empty workspace with the signed-in sample records; never overwrites saved work. */
 export async function loadAgencySeed(force = false) {
   const s = useDemo.getState();
-  if (!force && (s.seeded || s.clients.length || s.employees.length)) {
+  if (!force && (s.seeded || s.clients.length || s.employees.length || s.brands.length || s.marketingPlans.length)) {
     if (!s.revenueTrend?.length) { try { const seed = await getAgencySeed(); useDemo.setState({ revenueTrend: seed.revenueTrend }); } catch { /* signed out */ } }
     return;
   }
-  try { const seed = await getAgencySeed(); useDemo.setState({ ...seed, seeded: true }); } catch { /* signed out: keep empty */ }
+  try {
+    const seed = await getAgencySeed();
+    // Also load demo brands, marketing data, agency management data, and finance data
+    const { demoBrands } = await import("./brandData");
+    const {
+      demoMarketingPlans,
+      demoMarketingStrategies,
+      demoBrandGuidelines,
+      demoContentStrategies,
+      demoMarketingChannels,
+      demoMarketingCalendarEvents
+    } = await import("./brandMarketingData");
+    const {
+      demoAgencies,
+      demoAgencyAssignments,
+      demoAgencyServices,
+      demoAgencyContracts,
+      demoAgencyMembers,
+      demoAgencyPerformanceReviews,
+    } = await import("./agencyManagementData");
+    const {
+      demoBudgets,
+      demoExpenses,
+      demoRevenue,
+    } = await import("./financeData");
+    useDemo.setState({
+      ...seed,
+      brands: demoBrands,
+      marketingPlans: demoMarketingPlans,
+      marketingStrategies: demoMarketingStrategies,
+      brandGuidelines: demoBrandGuidelines,
+      contentStrategies: demoContentStrategies,
+      marketingChannels: demoMarketingChannels,
+      marketingCalendarEvents: demoMarketingCalendarEvents,
+      agencies: demoAgencies,
+      agencyAssignments: demoAgencyAssignments,
+      agencyServices: demoAgencyServices,
+      agencyContracts: demoAgencyContracts,
+      agencyMembers: demoAgencyMembers,
+      agencyPerformanceReviews: demoAgencyPerformanceReviews,
+      budgets: demoBudgets,
+      expenses: demoExpenses,
+      revenue: demoRevenue,
+      seeded: true
+    });
+  } catch { /* signed out: keep empty */ }
 }

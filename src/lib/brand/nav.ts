@@ -39,6 +39,13 @@ import {
   Contact,
   CalendarRange,
   RefreshCw,
+  FileCheck,
+  PenTool,
+  ShieldUser,
+  ClipboardCheck,
+  DollarSign,
+  PieChart,
+  BarChart2,
   type LucideIcon,
 } from "lucide-react";
 import type { Permission } from "./model";
@@ -60,7 +67,7 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
     I("Business Alerts", "/brand/ai/alerts", TriangleAlert, "ai"),
   ] },
   { label: "Business Analytics", items: [
-    I("Marketing Contribution", "/brand/marketing-overview", LineChart, "marketing"),
+    I("Marketing Contribution", "/brand/marketing/overview", LineChart, "marketing"),
     I("Revenue", "/brand/business/revenue", IndianRupee, "finance"),
   ] },
   { label: "Products & Inventory", items: [SOON("Products & Inventory", Package, "overview")] },
@@ -75,8 +82,12 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
   { label: "Creative & Content Studio", items: [SOON("Creative & Content Studio", Palette, "marketing")] },
   { label: "Customers & CRM", items: [SOON("Customers & CRM", Contact, "overview")] },
   { label: "Agency Management", items: [
-    I("Connected Agencies", "/brand/agencies", Building2, "collaboration"),
-    I("Deliverables", "/brand/deliverables", ClipboardList, "collaboration"),
+    I("Agency Directory", "/brand/agencies", Building2, "collaboration"),
+    I("Brand Assignments", "/brand/agencies/assignments", Users, "collaboration"),
+    I("Services & Contracts", "/brand/agencies/services-contracts", FileCheck, "collaboration"),
+    I("Agency Performance", "/brand/agencies/performance", TrendingUp, "collaboration"),
+    I("Agency Access", "/brand/agencies/access", ShieldUser, "admin"),
+    I("Agency Deliverables", "/brand/agencies/deliverables", ClipboardCheck, "collaboration"),
     I("Meetings", "/brand/meetings", CalendarDays, "collaboration"),
     I("Decision Log", "/brand/decisions", ListChecks, "collaboration"),
   ] },
@@ -100,7 +111,15 @@ export const brandNavigation: { label: string; items: BrandNavItem[] }[] = [
     I("AI Brand Assistant", "/brand/ai-assistant/chat", MessageSquareText, "ai"),
     I("AI Assistant Intelligence", "/brand/ai-assistant/intelligence", Sparkles, "ai"),
   ] },
-  { label: "Budget & Expenses", items: [
+  { label: "Brand Finance", items: [
+    I("Financial Overview", "/brand/finance/overview", LineChart, "finance"),
+    I("Budgets", "/brand/finance/budgets", Wallet, "finance"),
+    I("Expenses", "/brand/finance/expenses", Wallet, "finance"),
+    I("Revenue", "/brand/finance/revenue", IndianRupee, "finance"),
+    I("Invoices & Payments", "/brand/finance/invoices-payments", Receipt, "finance"),
+    I("Profitability", "/brand/finance/profitability", TrendingUp, "finance"),
+  ] },
+  { label: "Marketing Budget", items: [
     I("Marketing Budget", "/brand/marketing/budget", Wallet, "finance"),
     I("Expenses", "/brand/business/expenses", Wallet, "finance"),
     I("Invoices", "/brand/business/invoices", Receipt, "finance"),
@@ -143,6 +162,8 @@ export function brandRoutePermission(path: string): Permission | null {
   if (path.startsWith("/brand/business")) return "finance";
   if (path.startsWith("/brand/marketing")) return "marketing";
   if (path.startsWith("/brand/communication")) return "collaboration";
+  if (path.startsWith("/brand/agencies")) return "collaboration";
+  if (path.startsWith("/brand/finance")) return "finance";
   if (/^\/brand\/settings\/(team|logs|integrations|subscription)/.test(path)) return "admin";
   return null;
 }

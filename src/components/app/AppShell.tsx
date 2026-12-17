@@ -3,7 +3,7 @@ import { OsSwitcher } from "./OsSwitcher";
 import { ActivityTracker } from "@/components/team/ActivityTracker";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Home, Menu, RotateCcw, Search, Hexagon, LogOut, LogIn } from "lucide-react";
+import { Home, Menu, RotateCcw, Search, Hexagon, LogOut, LogIn, Tag } from "lucide-react";
 import { Bot as BotIcon } from "lucide-react";
 import { toast } from "sonner";
 import { agencyNav, brandNav } from "./nav";
@@ -200,7 +200,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="ds-page-gutter min-w-0 flex-1 py-6 md:py-8" style={{ paddingInlineStart: "calc(var(--ds-page-gutter) + env(safe-area-inset-left, 0px))", paddingInlineEnd: "calc(var(--ds-page-gutter) + env(safe-area-inset-right, 0px))" }}>{children}<div aria-hidden="true" className="pointer-events-none shrink-0" style={{ height: "env(safe-area-inset-bottom, 0px)" }} /></main>
       </div>
       <CommandDialog open={cmd} onOpenChange={setCmd}>
-        <CommandInput placeholder="Jump to a page or client…" />
+        <CommandInput placeholder="Jump to a page, client, or brand…" />
         <CommandList>
           <CommandEmpty>No results.</CommandEmpty>
           {groups.map((g) => (
@@ -209,9 +209,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             </CommandGroup>
           ))}
           {!brand && !slug && (
-            <CommandGroup heading="Clients">
-              {clients.map((c) => <CommandItem key={c.id} onSelect={() => { setCmd(false); navigate({ to: "/clients/$clientId", params: { clientId: c.id } }); }}>{c.name}</CommandItem>)}
-            </CommandGroup>
+            <>
+              <CommandGroup heading="Clients">
+                {clients.map((c) => <CommandItem key={c.id} onSelect={() => { setCmd(false); navigate({ to: "/clients/$clientId", params: { clientId: c.id } }); }}>{c.name}</CommandItem>)}
+              </CommandGroup>
+              <CommandGroup heading="Brands">
+                <CommandItem onSelect={() => { setCmd(false); navigate({ to: "/brands" }); }}>
+                  <Tag className="size-4" />Brand Directory
+                </CommandItem>
+              </CommandGroup>
+            </>
           )}
         </CommandList>
       </CommandDialog>

@@ -16,8 +16,62 @@ export const ROLES: Role[] = ["Agency Owner", "Marketing Manager", "Performance 
 export type TaskStatus = "Not Started" | "In Progress" | "Review" | "Completed";
 export const TASK_STATUSES: TaskStatus[] = ["Not Started", "In Progress", "Review", "Completed"];
 export type Priority = "Low" | "Medium" | "High" | "Urgent";
-export interface Task { id: string; title: string; clientId: string; assignee: string; status: TaskStatus; priority: Priority; due: string; recurring?: "Weekly" | "Monthly"; project: string }
-export interface Campaign { id: string; clientId: string; name: string; objective: string; status: "Active" | "Paused" | "Learning" | "Completed"; platform: "Meta" | "Google"; budget: number; spend: number; impressions: number; clicks: number; atc: number; checkout: number; purchases: number; revenue: number }
+export type DeliverableStatus = "Draft" | "Submitted" | "Under Review" | "Approved" | "Changes Requested" | "Rejected";
+export const DELIVERABLE_STATUSES: DeliverableStatus[] = ["Draft", "Submitted", "Under Review", "Approved", "Changes Requested", "Rejected"];
+export interface Task {
+  id: string;
+  title: string;
+  clientId: string;
+  assignee: string;
+  status: TaskStatus;
+  priority: Priority;
+  due: string;
+  recurring?: "Weekly" | "Monthly";
+  project: string;
+  // Agency deliverable extensions
+  isAgencyDeliverable?: boolean;
+  agencyId?: string;
+  brandId?: string;
+  assignmentId?: string;
+  deliverableStatus?: DeliverableStatus;
+  submittedAt?: string;
+  reviewedAt?: string;
+  reviewedBy?: string;
+  reviewComments?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+export interface Campaign {
+  id: string;
+  clientId: string;
+  brandId?: string;
+  name: string;
+  objective: string;
+  status: "Active" | "Paused" | "Learning" | "Completed" | "Draft" | "Planned" | "Archived";
+  platform: "Meta" | "Google" | "Other";
+  budget: number;
+  spend: number;
+  impressions: number;
+  clicks: number;
+  atc: number;
+  checkout: number;
+  purchases: number;
+  revenue: number;
+  // Marketing-specific extensions
+  planId?: string | null;
+  channel?: string;
+  campaignType?: string;
+  startDate?: string;
+  endDate?: string;
+  plannedBudget?: number;
+  tags?: string[];
+  description?: string;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  archivedAt?: string | null;
+  archivedBy?: string | null;
+}
 export interface AdSet { id: string; campaignId: string; name: string; audience: string; spend: number; impressions: number; clicks: number; purchases: number; revenue: number }
 export interface Ad { id: string; adSetId: string; name: string; format: "Video" | "Static" | "Carousel" | "UGC"; hook: string; spend: number; impressions: number; clicks: number; purchases: number; revenue: number; hue: number }
 export type ApprovalStatus = "Pending" | "Approved" | "Rejected" | "Changes requested";
@@ -52,3 +106,86 @@ export const plans = [
 
 export const AUDIT_CATEGORIES = ["Meta Ads", "Website", "Landing Page", "Instagram", "Creative", "Conversion Funnel", "Retention"] as const;
 export interface Finding { id: string; category: (typeof AUDIT_CATEGORIES)[number]; clientId: string; problem: string; evidence: string; basis: "Evidence" | "Hypothesis"; severity: "Critical" | "High" | "Medium" | "Low"; action: string; priority: "P1" | "P2" | "P3"; impact: string; assignee: string; status: "Open" | "In progress" | "Resolved" }
+
+// Finance types (also exported from financeData.ts for backward compatibility)
+export type BudgetLevel = "Organization" | "Brand" | "MarketingPlan" | "Campaign" | "AgencyAssignment" | "AgencyService";
+
+export interface Budget {
+  id: string;
+  organizationId: string;
+  brandId?: string;
+  level: BudgetLevel;
+  referenceId?: string;
+  name: string;
+  category: string;
+  period: "Monthly" | "Quarterly" | "Annual" | "Custom";
+  startDate: string;
+  endDate: string;
+  allocatedAmount: number;
+  currency: string;
+  description: string;
+  status: BudgetStatus;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  archivedAt: string | null;
+  archivedBy: string | null;
+}
+
+export interface BudgetAllocation {
+  budgetId: string;
+  allocatedAmount: number;
+  committedAmount: number;
+  actualAmount: number;
+  remainingAmount: number;
+  utilizationPercentage: number;
+}
+
+export interface Expense {
+  id: string;
+  organizationId: string;
+  brandId: string;
+  clientId?: string;
+  category: ExpenseCategory;
+  vendor: string;
+  agencyId?: string;
+  assignmentId?: string;
+  serviceId?: string;
+  campaignId?: string;
+  amount: number;
+  currency: string;
+  expenseDate: string;
+  dueDate?: string;
+  paymentStatus: ExpensePaymentStatus;
+  paymentDate?: string;
+  paymentMethod?: string;
+  referenceNumber: string;
+  description: string;
+  receiptRef?: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  archivedAt: string | null;
+  archivedBy: string | null;
+}
+
+export interface Revenue {
+  id: string;
+  organizationId: string;
+  brandId: string;
+  clientId: string;
+  category: RevenueCategory;
+  source: string;
+  invoiceId?: string;
+  amount: number;
+  currency: string;
+  revenueDate: string;
+  paymentStatus: RevenuePaymentStatus;
+  paymentReceivedDate?: string;
+  referenceNumber: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  archivedAt: string | null;
+  archivedBy: string | null;
+}
