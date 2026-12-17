@@ -27,7 +27,7 @@ function SignOutControl() {
 describe("Agency sign-out", () => {
   it("clears protected queries and signs out before replacing history with agency sign-in", async () => {
     render(<CrmAuthProvider><SignOutControl /></CrmAuthProvider>);
-    fireEvent.click(screen.getByRole("button", { name: "Sign Out", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign Out" }));
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/agency-login", replace: true }));
     expect(mocks.navigate).toHaveBeenCalledTimes(1);
     expect(mocks.cancelQueries.mock.invocationCallOrder[0]).toBeLessThan(mocks.clear.mock.invocationCallOrder[0]!);
