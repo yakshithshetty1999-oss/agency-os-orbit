@@ -330,6 +330,13 @@
       "when": 1797296772529,
       "tag": "0046_part_3d_activation_noop",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797559254069,
+      "tag": "0047_brand_foundation",
+      "breakpoints": true
     }
   ]
 }
