@@ -13,7 +13,7 @@ import { PublicNavigation } from "@/components/public/PublicNavigation";
 const authField =
   "h-12 rounded-full border-auth-border bg-auth-input pl-11 text-sm text-auth-foreground shadow-none placeholder:text-auth-muted focus-visible:border-auth-border-strong focus-visible:ring-auth-ring/30 focus-visible:ring-offset-auth-card";
 
-export function CrmLoginPage({ mode = "login", showBack = true }: { mode?: "login" | "forgot"; showBack?: boolean }) {
+export function CrmLoginPage({ mode = "login", showBack = false }: { mode?: "login" | "forgot"; showBack?: boolean }) {
   const auth = useCrmAuth();
   const navigate = useNavigate();
   const queries = useQueryClient();

@@ -107,3 +107,8 @@
 - [x] Keep desktop Sign In unchanged and show only its form on compact screens
 - [x] Compact Request Access spacing and preserve Back and safe areas
 - [x] Run one focused browser layout check and review build errors
+
+# Roadmap — Side menu position memory
+- [x] Remember separate Agency OS and Brand OS menu positions through refreshes and remounts
+- [x] Keep active links visible on new navigation and restore the phone menu when reopened
+- [x] Run focused tests and signed-in browser checks; review existing build failures

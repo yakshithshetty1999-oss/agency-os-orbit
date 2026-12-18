@@ -1,5 +1,6 @@
 import { useAgencyAssistant } from "@/lib/agency-assistant/store";
 import { OsSwitcher } from "./OsSwitcher";
+import { SidebarScrollArea } from "./SidebarScrollArea";
 import { ActivityTracker } from "@/components/team/ActivityTracker";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -51,12 +52,12 @@ function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => 
           <p className="truncate text-[11px] text-muted-foreground">{brand ? client?.name ?? "Brand" : agency}</p>
         </div>
       </div>
-      <nav className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-2 py-4">
+      <SidebarScrollArea storageKey={brand ? "brand-portal" : "agency-os"} activePath={path} className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-2 py-4">
         {groups.map((g) => (
           <div key={g.label}>
             <p className="px-2 pb-1 font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground">{g.label}</p>
             {g.items.map((i) => (
-              <Link key={i.to} to={i.to} onClick={onNavigate}
+              <Link key={i.to} to={i.to} onClick={onNavigate} data-nav-active={isActive(i.to) ? "true" : undefined}
                 className={cn("relative flex min-h-9 items-center gap-2.5 rounded-md px-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent", isActive(i.to) && "bg-sidebar-accent font-medium text-sidebar-accent-foreground", i.highlight && "bg-gradient-to-r from-waitlist-from/22 via-waitlist-via/18 to-waitlist-to/22 font-semibold text-sidebar-accent-foreground hover:from-waitlist-from/32 hover:via-waitlist-via/26 hover:to-waitlist-to/32")}>
                 {i.highlight && <span aria-hidden="true" className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-gradient-to-b from-waitlist-from via-waitlist-via to-waitlist-to" />}
                 <i.icon className={cn("size-4 text-muted-foreground", isActive(i.to) && "text-primary", i.highlight && "text-waitlist-via")} /><span className={cn("isNew" in i && i.isNew && "font-medium")}>{i.title}</span>
@@ -64,7 +65,7 @@ function SidebarNav({ brand, onNavigate }: { brand: boolean; onNavigate?: () => 
             ))}
           </div>
         ))}
-      </nav>
+      </SidebarScrollArea>
       <div className="shrink-0 border-t p-3"><DemoBadge label="DEMO WORKSPACE" /></div>
     </div>
   );
@@ -190,7 +191,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="px-2 text-xs text-muted-foreground">Account</DropdownMenuLabel>
               {user ? (
-                <DropdownMenuItem className="min-h-11" onSelect={() => { void signOut(); void navigate({ to: "/login", replace: true }); }}><LogOut aria-hidden="true" />Sign Out</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onSelect={() => { void signOut(); }}><LogOut aria-hidden="true" />Sign Out</DropdownMenuItem>
               ) : (
                 <DropdownMenuItem asChild className="min-h-11"><Link to="/login"><LogIn aria-hidden="true" />Sign In</Link></DropdownMenuItem>
               )}

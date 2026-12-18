@@ -1,6 +1,7 @@
 import { useAssistantStore } from "@/lib/assistant/store";
 import { Bot, ShieldAlert } from "lucide-react";
 import { OsSwitcher } from "@/components/app/OsSwitcher";
+import { SidebarScrollArea } from "@/components/app/SidebarScrollArea";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
@@ -153,7 +154,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
           </Popover>
         </div>
       )}
-      <nav className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-2 py-4">
+      <SidebarScrollArea storageKey={mini ? "brand-os-mini" : "brand-os"} activePath={path} className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-2 py-4">
         {nav.map((g) => (
           <div key={g.label}>
             {!mini && (
@@ -173,6 +174,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
                 to={i.to}
                 title={mini ? i.title : undefined}
                 onClick={() => setMobile(false)}
+                data-nav-active={path === i.to ? "true" : undefined}
                 className={cn(
                   "relative mb-0.5 flex min-h-9 items-center gap-2.5 rounded-md px-3 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
                   path === i.to && "bg-sidebar-accent font-medium text-primary",
@@ -192,7 +194,7 @@ function BrandShellContent({ children }: { children: ReactNode }) {
             ))}
           </div>
         ))}
-      </nav>
+      </SidebarScrollArea>
       <div className="shrink-0 border-t px-3 py-2">
         <Button
           variant="ghost"
