@@ -942,6 +942,82 @@ export type Database = {
         }
         Relationships: []
       }
+      brands: {
+        Row: {
+          agency_id: string
+          archived_at: string | null
+          archived_by: string | null
+          brand_workspace_id: string | null
+          category: string | null
+          client_id: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          is_organization_brand: boolean
+          logo_url: string | null
+          metadata: NonNullable<Json>
+          name: string
+          status: string
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          agency_id: string
+          archived_at?: string | null
+          archived_by?: string | null
+          brand_workspace_id?: string | null
+          category?: string | null
+          client_id?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_organization_brand?: boolean
+          logo_url?: string | null
+          metadata?: NonNullable<Json>
+          name: string
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          agency_id?: string
+          archived_at?: string | null
+          archived_by?: string | null
+          brand_workspace_id?: string | null
+          category?: string | null
+          client_id?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          is_organization_brand?: boolean
+          logo_url?: string | null
+          metadata?: NonNullable<Json>
+          name?: string
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brands_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brands_brand_workspace_id_fkey"
+            columns: ["brand_workspace_id"]
+            isOneToOne: false
+            referencedRelation: "brand_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_activities: {
         Row: {
           agency_id: string | null
@@ -2182,6 +2258,18 @@ export type Database = {
     Functions: {
       accept_invitation: { Args: { _token: string }; Returns: string }
       activity_write_event: { Args: { _payload: Json }; Returns: undefined }
+      agency_brand_can_archive: {
+        Args: { _agency: string; _brand: string }
+        Returns: boolean
+      }
+      agency_brand_can_manage: {
+        Args: { _agency: string; _brand: string }
+        Returns: boolean
+      }
+      agency_brand_is_member: {
+        Args: { _agency: string; _brand: string }
+        Returns: boolean
+      }
       brand_can_manage: { Args: { _workspace: string }; Returns: boolean }
       brand_is_member: { Args: { _workspace: string }; Returns: boolean }
       demo_agency_for_user: {
