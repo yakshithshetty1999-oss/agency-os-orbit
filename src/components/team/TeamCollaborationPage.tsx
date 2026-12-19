@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -218,7 +219,7 @@ export function TeamCollaborationPage() {
   }>({ announcements: null, discussions: null, notifications: null });
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<TMessage | null>(null);
-  const [discussionBody, setDiscussionBody] = useState("");
+  const [discussionBody, setDiscussionBody] = useSessionState("discussion", "");
   const [discussionError, setDiscussionError] = useState<string | null>(null);
   const [postingDiscussion, setPostingDiscussion] = useState(false);
 

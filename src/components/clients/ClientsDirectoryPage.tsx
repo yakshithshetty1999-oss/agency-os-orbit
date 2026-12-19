@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -79,11 +80,11 @@ export function ClientsDirectoryPage({
   onClearSearch: () => void;
 }) {
   const { clients, employees, invoices, findings } = useDemo();
-  const [q, setQ] = useState("");
-  const [clientDialogOpen, setClientDialogOpen] = useState(false);
-  const [editingClient, setEditingClient] = useState<Client | undefined>();
-  const [taskDialogOpen, setTaskDialogOpen] = useState(false);
-  const [taskClientId, setTaskClientId] = useState<string>("");
+  const [q, setQ] = useSessionState("q", "");
+  const [clientDialogOpen, setClientDialogOpen] = useSessionState("client-open", false);
+  const [editingClient, setEditingClient] = useSessionState<Client | undefined>("client-edit", undefined);
+  const [taskDialogOpen, setTaskDialogOpen] = useSessionState("task-open", false);
+  const [taskClientId, setTaskClientId] = useSessionState<string>("task-client", "");
 
   const status = search.status ?? "all";
   const manager = search.manager ?? "all";

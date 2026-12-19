@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { PageHeader, Panel, EmptyState } from "@/components/app/ui-bits";
@@ -43,7 +44,7 @@ function CommunicationHub() {
   const team = useTeam();
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const [clientSearch, setClientSearch] = useState("");
+  const [clientSearch, setClientSearch] = useSessionState("client-q", "");
   const agencyId = team.data?.agency.id;
   const userId = team.user?.id;
   const clientMessages = useClientMessages(agencyId, {

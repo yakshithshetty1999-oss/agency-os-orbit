@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -26,12 +27,12 @@ function Meetings() {
   const s = useDemo();
   const nav = useNavigate();
   const search = Route.useSearch();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useSessionState("meeting-open", false);
   const [month, setMonth] = useState(10);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useSessionState("filter", "all");
   const sel = search.meeting ?? "m1";
   const setSel = (meeting: string) => void nav({ to: "/meetings", search: { meeting }, replace: true });
-  const [fu, setFu] = useState("");
+  const [fu, setFu] = useSessionState(`follow-up:${search.meeting ?? "m1"}`, "");
   const list = s.meetings.filter((m) => filter === "all" || m.type === filter).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const m = s.meetings.find((x) => x.id === sel);
   const first = new Date(2026, month, 1); const start = (first.getDay() + 6) % 7; const days = new Date(2026, month + 1, 0).getDate();

@@ -1,6 +1,7 @@
 // Message composer — handles client and team message creation with channel transparency.
 
 import { useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { Send, AlertCircle, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,7 +42,7 @@ export function ClientMessageComposer({
   senderName,
   onSuccess,
 }: ClientMessageComposerProps) {
-  const [body, setBody] = useState("");
+  const [body, setBody] = useSessionState(`client-message:${clientId}`, "");
   const [channel, setChannel] = useState<ClientMessageChannel>("Portal");
   const [status, setStatus] = useState("Awaiting reply");
   const [direction, setDirection] = useState<"inbound" | "outbound">("outbound");
@@ -269,9 +270,10 @@ export function TeamMessageComposer({
   canAnnounce = false,
   onSuccess,
 }: TeamMessageComposerProps) {
-  const [body, setBody] = useState("");
-  const [kind, setKind] = useState<TeamMessageKind>("message");
-  const [title, setTitle] = useState("");
+  const draftFor = projectId ?? taskId ?? "team";
+  const [body, setBody] = useSessionState(`team-message:${draftFor}`, "");
+  const [kind, setKind] = useSessionState<TeamMessageKind>(`team-message-kind:${draftFor}`, "message");
+  const [title, setTitle] = useSessionState(`team-message-title:${draftFor}`, "");
   const [mentions, setMentions] = useState<string[]>([]);
 
   const { insert, inserting, error, rlsBlocked } = useInsertTeamMessage(

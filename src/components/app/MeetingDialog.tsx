@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import type { Meeting } from "@/lib/demo/data";
 export function MeetingDialog({ open, onOpenChange, clientId }: { open: boolean; onOpenChange: (o: boolean) => void; clientId?: string }) {
   const { update, clients, employees } = useDemo();
   const blank = { title: "", clientId: clientId ?? "internal", date: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }), time: "11:00", participants: [] as string[] };
-  const [f, setF] = useState(blank);
+  const [f, setF] = useSessionState("meeting-form", blank);
   const [err, setErr] = useState<Record<string, string>>({});
   const submit = () => {
     const e: Record<string, string> = {};

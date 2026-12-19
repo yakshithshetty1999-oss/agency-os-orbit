@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -29,10 +30,10 @@ function Projects() {
   const nav = useNavigate();
   const search = Route.useSearch();
   const client = search.client ?? "all", project = search.project ?? "", tab = search.tab ?? "kanban";
-  const [open, setOpen] = useState(false);
-  const [edit, setEdit] = useState<Task | undefined>();
+  const [open, setOpen] = useSessionState("task-open", false);
+  const [edit, setEdit] = useSessionState<Task | undefined>("task-edit", undefined);
   const [drag, setDrag] = useState<string | null>(null);
-  const [month, setMonth] = useState(10);
+  const [month, setMonth] = useSessionState("month", 10);
   const base = useMemo(() => s.tasks.filter((t) => client === "all" || t.clientId === client), [s.tasks, client]);
   const tasks = useMemo(() => filterDemoTasks(base, search.view, TODAY).filter((t) => !project || t.project === project), [base, search.view, project]);
   const sort = useSort<Task>(tasks, "due", "asc");

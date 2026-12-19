@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Plus, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -25,9 +26,9 @@ export function MarketingInsightsPage() {
   const d = m.data;
   const search = useSearch({ from: "/my-marketing/insights" });
   const navigate = useNavigate();
-  const [creating, setCreating] = useState(false);
-  const [f, setF] = useState<Draft>(blank);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [creating, setCreating] = useSessionState("insight-new", false);
+  const [f, setF] = useSessionState<Draft>("insight-form", blank);
+  const [openId, setOpenId] = useSessionState<string | null>("insight-open", null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { if (search.new === "1") { setCreating(true); void navigate({ to: ".", search: (previous) => ({ ...previous, new: "" }) }); } }, [search.new, navigate]);

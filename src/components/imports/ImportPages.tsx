@@ -29,7 +29,7 @@ export function ImportDashboard({ initialTab = "overview" }: { initialTab?: "ove
   return (
     <>
       <PageHeader title="Import Data" description="Bring historical clients, contacts, leads, notes, tasks and reports into Agency OS — once or continuously." demo={false} actions={<Button asChild><Link to="/imports/new"><Plus />Import New Data</Link></Button>} />
-      <Tabs defaultValue={initialTab}>
+      <Tabs defaultValue={initialTab} remember={false}>
         <TabsList className="mb-4"><TabsTrigger value="overview"><Upload className="size-3.5" />Overview</TabsTrigger><TabsTrigger value="history"><History className="size-3.5" />Import History</TabsTrigger></TabsList>
         <TabsContent value="overview">
       {!loading && !user ? SIGNIN : (

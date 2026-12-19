@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { Link } from "@tanstack/react-router";
 import {
   Check,
@@ -557,7 +558,7 @@ export function TeamPage() {
 }
 export function IntegrationsPage() {
   const [q, setQ] = useState(""),
-    [tab, setTab] = useState("All"),
+    [tab, setTab] = useSessionState("tab", "All"),
     [selected, setSelected] = useState("");
   const integration = integrations.find((i) => i.id === selected);
   return (

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, Eye, FileText, MessageSquare } from "lucide-react";
@@ -21,9 +22,9 @@ const TYPES: Report["type"][] = ["Weekly performance", "Monthly performance", "C
 
 function Reports() {
   const s = useDemo();
-  const [view, setView] = useState<Report | null>(null);
-  const [gen, setGen] = useState(false);
-  const [f, setF] = useState({ clientId: "evolving-apes", type: "Weekly performance" as Report["type"], period: "18–24 Nov 2026" });
+  const [view, setView] = useSessionState<Report | null>("report-view", null);
+  const [gen, setGen] = useSessionState("report-new", false);
+  const [f, setF] = useSessionState("report-form", { clientId: "evolving-apes", type: "Weekly performance" as Report["type"], period: "18–24 Nov 2026" });
   const [busy, setBusy] = useState(false);
   const cn = (id: string) => s.clients.find((c) => c.id === id)?.name ?? "";
   const create = () => {

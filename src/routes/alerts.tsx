@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -47,9 +48,9 @@ function Alerts() {
   const demo = useDemo();
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const [query, setQuery] = useState("");
-  const [demoCategory, setDemoCategory] = useState<Alert["category"] | "all">("all");
-  const [demoView, setDemoView] = useState<"open" | "unread" | "resolved">("open");
+  const [query, setQuery] = useSessionState("q", "");
+  const [demoCategory, setDemoCategory] = useSessionState<Alert["category"] | "all">("category", "all");
+  const [demoView, setDemoView] = useSessionState<"open" | "unread" | "resolved">("view", "open");
   const agencyId = team.data?.agency.id;
   const userId = team.user?.id;
   const notifications = useNotifications(agencyId, userId);

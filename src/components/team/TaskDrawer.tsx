@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { toast } from "sonner";
 import { Paperclip, Send, Check, X, RotateCcw, Share2, Trash2, Loader2 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -19,7 +20,7 @@ const fmt = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric",
 export function TaskDrawer({ team, task, onClose }: { team: Team; task: TTask | null; onClose: () => void }) {
   const d = team.data!; const me = d.me.user_id;
   const [msgs, setMsgs] = useState<Tables<"team_messages">[]>([]), [files, setFiles] = useState<Tables<"team_task_files">[]>([]), [acts, setActs] = useState<Tables<"team_task_activity">[]>([]);
-  const [comment, setComment] = useState(""), [newItem, setNewItem] = useState(""), [feedback, setFeedback] = useState(""), [busy, setBusy] = useState(false);
+  const [comment, setComment] = useSessionState(`task-comment:${task?.id ?? ""}`, ""), [newItem, setNewItem] = useSessionState(`task-item:${task?.id ?? ""}`, ""), [feedback, setFeedback] = useSessionState(`task-feedback:${task?.id ?? ""}`, ""), [busy, setBusy] = useState(false);
   const clients = useDemo((s) => s.clients), updateDemo = useDemo((s) => s.update);
   const loadSide = useCallback(async (id: string) => {
     const [m, f, a] = await Promise.all([

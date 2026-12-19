@@ -1,6 +1,7 @@
 // Team messages view — displays internal team messages and announcements.
 
 import { useMemo, useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { Bell, MessageSquare, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,9 +47,9 @@ export function TeamMessagesView({
   canAnnounce = false,
   nameOf = (userId) => userId,
 }: TeamMessagesViewProps) {
-  const [activeTab, setActiveTab] = useState<"all" | "announcements" | "messages">("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterKind, setFilterKind] = useState<string>("all");
+  const [activeTab, setActiveTab] = useSessionState<"all" | "announcements" | "messages">("team-messages-tab", "all");
+  const [searchQuery, setSearchQuery] = useSessionState("team-messages-q", "");
+  const [filterKind, setFilterKind] = useSessionState<string>("team-messages-kind", "all");
   const setActiveTabString = (v: string) => setActiveTab(v as "all" | "announcements" | "messages");
   const setFilterKindString = (v: string) => setFilterKind(v);
 

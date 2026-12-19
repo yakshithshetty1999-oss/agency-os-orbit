@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { Link, useNavigate } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -62,7 +63,7 @@ export function UnifiedAssistant({ threadId, q, clients }: { threadId?: string |
   const navigate = useNavigate();
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [thread, setThread] = useState<ThreadRow | null>(null);
-  const [input, setInput] = useState(""), [busy, setBusy] = useState(false), [files, setFiles] = useState<{ prepared: PreparedFile; raw: File }[]>([]);
+  const [input, setInput] = useSessionState("ask", ""), [busy, setBusy] = useState(false), [files, setFiles] = useState<{ prepared: PreparedFile; raw: File }[]>([]);
   const vs = useVoiceSettings();
   const [stage, setStage] = useState<"idle" | "requesting" | "recording" | "processing" | "preview" | "error">("idle"), [transcript, setTranscript] = useState(""), [voiceErr, setVoiceErr] = useState(""), [levels, setLevels] = useState<number[]>([]);
   const [player, setPlayer] = useState<null | { id: string; state: "loading" | "playing" | "paused" | "ended" }>(null);

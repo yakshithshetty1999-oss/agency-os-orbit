@@ -1,4 +1,5 @@
 import { cloneElement, isValidElement, useId, useState, type ReactElement, type ReactNode } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { toast } from "sonner";
 import { useDemo, uid } from "@/lib/demo/store";
 import { TASK_STATUSES, type Client, type Task, type Priority, type ClientStatus } from "@/lib/demo/data";
@@ -75,9 +76,10 @@ export function ClientDialog({ open, onOpenChange, client }: { open: boolean; on
       }
     : blank;
 
-  const [f, setF] = useState(init);
+  const [f, setF] = useSessionState("client-form", init);
   const [err, setErr] = useState<Record<string, string>>({});
-  const [last, setLast] = useState<string | undefined>(undefined);
+  // Remembered with the form, so a reload keeps the half-filled form instead of resetting it.
+  const [last, setLast] = useSessionState<string | undefined>("client-form-for", undefined);
   const key = `${open}-${client?.id}`;
   if (key !== last) { setLast(key); setF(init); setErr({}); }
 
@@ -260,9 +262,9 @@ export function ClientDialog({ open, onOpenChange, client }: { open: boolean; on
 export function TaskDialog({ open, onOpenChange, task, defaults }: { open: boolean; onOpenChange: (o: boolean) => void; task?: Task; defaults?: Partial<Task> }) {
   const { update, employees, clients } = useDemo();
   const blank: Task = { id: "", title: "", clientId: clients[0]?.id ?? "", assignee: employees[1]?.name ?? "", status: "Not Started", priority: "Medium", due: "2026-11-28", project: "General", ...defaults };
-  const [f, setF] = useState<Task>(task ?? blank);
+  const [f, setF] = useSessionState<Task>("task-form", task ?? blank);
   const [err, setErr] = useState<Record<string, string>>({});
-  const [last, setLast] = useState<string | undefined>(undefined);
+  const [last, setLast] = useSessionState<string | undefined>("task-form-for", undefined);
   const key = `${open}-${task?.id}`;
   if (key !== last) { setLast(key); setF(task ?? blank); setErr({}); }
   const submit = () => {

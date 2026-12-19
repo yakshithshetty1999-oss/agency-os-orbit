@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -34,7 +35,7 @@ import { totals } from "@/lib/brand/analytics";
 export function AgenciesPage() {
   const b = useBrand(),
     w = b.workspace;
-  const [tab, setTab] = useState("Connected"),
+  const [tab, setTab] = useSessionState("tab", "Connected"),
     [q, setQ] = useState(""),
     [open, setOpen] = useState(false),
     [confirm, setConfirm] = useState<Agency | null>(null);

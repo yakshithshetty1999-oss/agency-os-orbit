@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { Link, useNavigate } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
@@ -92,7 +93,7 @@ export function AgencyChatThread({ threadId, q, clients }: { threadId: string; q
   const navigate = useNavigate();
   const [thread, setThread] = useState<ThreadRow | null | undefined>(undefined);
   const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [input, setInput] = useState(""), [busy, setBusy] = useState(false);
+  const [input, setInput] = useSessionState("ask", ""), [busy, setBusy] = useState(false);
   const [scope, setScope] = useState<string[]>(clients ? clients.split(",").filter(Boolean) : []);
   const [range, setRange] = useState(RANGES[0]!), [campaignId, setCampaignId] = useState("");
   const sentQ = useRef(false), inputRef = useRef<HTMLTextAreaElement>(null), endRef = useRef<HTMLDivElement>(null), fileRef = useRef<HTMLInputElement>(null);

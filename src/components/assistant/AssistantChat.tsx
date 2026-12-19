@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSessionState } from "@/hooks/useSessionState";
 import { Link, useNavigate } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -122,7 +123,7 @@ export function ChatThreadPage({ threadId, q }: { threadId: string; q?: string |
   const navigate = useNavigate();
   const [thread, setThread] = useState<ThreadRow | null | undefined>(undefined);
   const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useSessionState("ask", "");
   const [busy, setBusy] = useState(false);
   const history = useCollapsibleHistory("brand-ai-history-collapsed");
   const [mobileList, setMobileList] = useState(false);

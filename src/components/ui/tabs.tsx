@@ -2,8 +2,59 @@ import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 
 import { cn } from "@/lib/utils";
+import { useSessionState } from "@/hooks/useSessionState";
 
-const Tabs = TabsPrimitive.Root;
+type TabsProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root> & {
+  /** Set false for tabs that must always open on their default (e.g. deep links). */
+  remember?: boolean;
+};
+
+/**
+ * Tabs without an owner (`defaultValue` only) remember the open tab per page,
+ * so a refresh or a restored browser tab returns to the same sub-tab. Tabs
+ * driven by `value` are left to whoever controls them.
+ */
+const Tabs = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Root>, TabsProps>(
+  ({ remember = true, value, defaultValue, onValueChange, ...props }, ref) => {
+    const [stored, setStored] = useSessionState<string>(`tabs:${defaultValue ?? ""}`, defaultValue ?? "");
+    const local = React.useRef<HTMLDivElement | null>(null);
+    const managed = remember && value === undefined && defaultValue !== undefined;
+    // A remembered tab that no longer exists (role or data changed) falls back to the default.
+    React.useEffect(() => {
+      if (!managed || stored === defaultValue) return;
+      const active = local.current?.querySelector('[role="tab"][data-state="active"]');
+      if (!active) setStored(defaultValue ?? "");
+    }, [managed, stored, defaultValue, setStored]);
+    const setRef = (node: HTMLDivElement | null) => {
+      local.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    };
+    if (!managed) {
+      return (
+        <TabsPrimitive.Root
+          ref={setRef}
+          {...(value !== undefined ? { value } : {})}
+          {...(defaultValue !== undefined ? { defaultValue } : {})}
+          {...(onValueChange ? { onValueChange } : {})}
+          {...props}
+        />
+      );
+    }
+    return (
+      <TabsPrimitive.Root
+        ref={setRef}
+        value={stored}
+        onValueChange={(next) => {
+          setStored(next);
+          onValueChange?.(next);
+        }}
+        {...props}
+      />
+    );
+  },
+);
+Tabs.displayName = "Tabs";
 
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,

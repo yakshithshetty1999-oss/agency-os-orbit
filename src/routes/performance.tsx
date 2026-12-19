@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 import { PageHeader, Kpi, Panel, MetricTag, StatusBadge } from "@/components/app/ui-bits";
@@ -40,13 +41,13 @@ function Performance() {
   const { campaigns, clients } = useDemo();
   const nav = useNavigate();
   const search = Route.useSearch();
-  const [range, setRange] = useState("30");
+  const [range, setRange] = useSessionState("range", "30");
   const client = search.client ?? "all";
-  const [account, setAccount] = useState("all");
+  const [account, setAccount] = useSessionState("account", "all");
   const { adSets, ads } = useAdData();
-  const [camp, setCamp] = useState("all");
-  const [platform, setPlatform] = useState("all");
-  const [compare, setCompare] = useState(true);
+  const [camp, setCamp] = useSessionState("campaign", "all");
+  const [platform, setPlatform] = useSessionState("platform", "all");
+  const [compare, setCompare] = useSessionState("compare", true);
   const f = +range / 30;
   const list = useMemo(() => campaigns.filter((c) => (client === "all" || c.clientId === client) && (platform === "all" || c.platform === platform) && (account === "all" || `${c.clientId}:${c.platform}` === account) && (camp === "all" || c.id === camp)), [campaigns, client, platform, account, camp]);
   const t = list.reduce((a, c) => ({ spend: a.spend + c.spend * f, impressions: a.impressions + c.impressions * f, clicks: a.clicks + c.clicks * f, atc: a.atc + c.atc * f, checkout: a.checkout + c.checkout * f, purchases: a.purchases + c.purchases * f, revenue: a.revenue + c.revenue * f }), { spend: 0, impressions: 0, clicks: 0, atc: 0, checkout: 0, purchases: 0, revenue: 0 });

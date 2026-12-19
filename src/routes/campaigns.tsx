@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Search, Play, Pause, X } from "lucide-react";
@@ -24,11 +25,11 @@ export const Route = createFileRoute("/campaigns")({
 
 function Campaigns() {
   const { campaigns, clients, update } = useDemo();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useSessionState("q", "");
   const { adSets, ads } = useAdData();
-  const [client, setClient] = useState("all");
-  const [status, setStatus] = useState("all");
-  const [cmp, setCmp] = useState<string[]>([]);
+  const [client, setClient] = useSessionState("client", "all");
+  const [status, setStatus] = useSessionState("status", "all");
+  const [cmp, setCmp] = useSessionState<string[]>("compare", []);
   const [preview, setPreview] = useState<Ad | null>(ads[0] ?? null);
   const rows = useMemo(() => campaigns.filter((c) => (client === "all" || c.clientId === client) && (status === "all" || c.status === status) && c.name.toLowerCase().includes(q.toLowerCase())).map((c) => { const m = metrics(c); return { ...c, cpa: m.cpa, roas: m.roas }; }), [campaigns, client, status, q]);
   const s = useSort(rows, "spend");

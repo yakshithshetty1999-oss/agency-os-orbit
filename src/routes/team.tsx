@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useState } from "react";
 import { toast } from "sonner";
 import { UserPlus, Search } from "lucide-react";
@@ -21,12 +22,12 @@ export const Route = createFileRoute("/team")({
 
 function Team() {
   const s = useDemo();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useSessionState("q", "");
   const [assign, setAssign] = useState<Employee | null>(null);
   const [sel, setSel] = useState<string[]>([]);
   const [taskFor, setTaskFor] = useState<string | null>(null);
-  const [invite, setInvite] = useState(false);
-  const [nf, setNf] = useState({ name: "", email: "", role: "Performance Marketer" as Role });
+  const [invite, setInvite] = useSessionState("invite-open", false);
+  const [nf, setNf] = useSessionState("invite-form", { name: "", email: "", role: "Performance Marketer" as Role });
   const [err, setErr] = useState("");
   const rows = s.employees.filter((e) => (e.name + e.role).toLowerCase().includes(q.toLowerCase()));
   const cn = (id: string) => s.clients.find((c) => c.id === id)?.name ?? id;

@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSessionState } from "@/hooks/useSessionState";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -32,10 +33,10 @@ function Invoices() {
   const q = search.q ?? "", st = search.status ?? "all";
   const setQ = (q: string) => void nav({ to: "/invoices", search: (prev) => ({ ...prev, q }), replace: true });
   const setSt = (status: string) => void nav({ to: "/invoices", search: (prev) => ({ ...prev, status }), replace: true });
-  const [edit, setEdit] = useState<Invoice | null>(null);
-  const [open, setOpen] = useState(false);
+  const [edit, setEdit] = useSessionState<Invoice | null>("invoice-edit", null);
+  const [open, setOpen] = useSessionState("invoice-open", false);
   const blank = (): Invoice => ({ id: "", number: `INV-2026-0${156 + s.invoices.length}`, clientId: s.clients[0]?.id ?? "", amount: 0, issued: TODAY, due: "2026-12-06", status: "Draft", description: "" });
-  const [f, setF] = useState<Invoice>(blank());
+  const [f, setF] = useSessionState<Invoice>("invoice-form", blank);
   const [err, setErr] = useState<Record<string, string>>({});
   const cn = (id: string) => s.clients.find((c) => c.id === id)?.name ?? "";
   const rows = s.invoices.filter((i) => matchesInvoiceStatus(i.status, st) && (i.number + cn(i.clientId)).toLowerCase().includes(q.toLowerCase()));
