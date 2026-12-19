@@ -337,6 +337,13 @@
       "when": 1797559254069,
       "tag": "0047_brand_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797633443866,
+      "tag": "0048_brand_workspace_rls_hardening",
+      "breakpoints": true
     }
   ]
 }
