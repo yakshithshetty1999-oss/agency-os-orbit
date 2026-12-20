@@ -1,4 +1,5 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessionUser } from "@/components/agency-assistant/useAgencyAI";
@@ -36,7 +37,10 @@ export function useTeam(): Team {
 
 function useLocalTeam(enabled: boolean): Team {
   const { user, loading: authLoading } = useSessionUser();
-  const [data, setData] = useState<TeamData | null>(null);
+  const queryClient = useQueryClient();
+  const userId = user?.id ?? null;
+  const key = ["team-workspace", userId] as const;
+  const [data, setData] = useState<TeamData | null>(() => queryClient.getQueryData<TeamData>(key) ?? null);
   const [state, setState] = useState<"loading" | "signed-out" | "no-agency" | "ready" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
 
@@ -62,9 +66,15 @@ function useLocalTeam(enabled: boolean): Team {
       cleanUrl.searchParams.delete("invite");
       window.history.replaceState(window.history.state, "", `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
     }
+    try {
+      const loaded = await queryClient.fetchQuery({
+        queryKey: ["team-workspace", userId],
+        staleTime: 30_000,
+        gcTime: 5 * 60_000,
+        queryFn: async (): Promise<TeamData | null> => {
     const { data: me, error: e1 } = await supabase.from("agency_members").select("*").eq("user_id", user.id).maybeSingle();
-    if (e1) { setError(e1.message); setState("error"); return; }
-    if (!me) { setData(null); setState("no-agency"); return; }
+    if (e1) throw new Error(e1.message);
+    if (!me) return null;
     const a = me.agency_id;
     const [ag, roles, members, tasks, projects, ms, notifs, leave, availability, ann, inv] = await Promise.all([
       supabase.from("agencies").select("*").eq("id", a).single(),
@@ -80,9 +90,9 @@ function useLocalTeam(enabled: boolean): Team {
       supabase.from("agency_invites").select("*").eq("agency_id", a).order("created_at", { ascending: false }),
     ]);
     const err = [ag, roles, members, tasks, projects, ms, notifs, leave, ann, inv].find((r) => r.error)?.error;
-    if (err || !ag.data) { setError(err?.message ?? "Agency not found"); setState("error"); return; }
+    if (err || !ag.data) throw new Error(err?.message ?? "Agency not found");
     const role = roles.data?.find((r) => r.id === me.role_id);
-    if (!role) { setData(null); setError("Your agency role could not be verified"); setState("error"); return; }
+    if (!role) throw new Error("Your agency role could not be verified");
     // Availability is deliberately non-fatal: a pre-migration database must not break
     // the rest of the team workspace. Detailed leave still honours the RLS policies.
     // Detect PGRST202 (missing RPC function) and surface it as a specific schema-not-ready error.
@@ -92,7 +102,7 @@ function useLocalTeam(enabled: boolean): Team {
     const leaveAvailabilityError = isFunctionNotFound
       ? "Approved team availability requires the leave workflow migration (0032) to be applied in Lovable Cloud."
       : (availabilityError?.message ?? null);
-    setData({
+    return {
       agency: ag.data,
       me,
       role,
@@ -107,18 +117,30 @@ function useLocalTeam(enabled: boolean): Team {
       leaveAvailabilityError,
       announcements: ann.data ?? [],
       invites: inv.data ?? [],
-    });
-    setState("ready");
-  }, [enabled, user]);
+    };
+        },
+      });
+      setData(loaded);
+      setState(loaded ? "ready" : "no-agency");
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Team data could not be loaded");
+      setState("error");
+    }
+  }, [enabled, userId, queryClient]);
   useEffect(() => {
     if (!enabled) return;
-    setData(null);
     if (authLoading) return;
-    if (!user) { setState("signed-out"); return; }
-    setState("loading");
+    if (!userId) { setData(null); setState("signed-out"); return; }
+    const cached = queryClient.getQueryData<TeamData | null>(["team-workspace", userId]);
+    setData(cached ?? null);
+    setState(cached ? "ready" : "loading");
     void load();
-  }, [enabled, user, authLoading, load]);
+  }, [enabled, userId, authLoading, load, queryClient]);
+  const reload = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: ["team-workspace", userId] });
+    await load();
+  }, [queryClient, userId, load]);
   const can = (p: string) => !!data?.role.permissions.includes(p);
   const nameOf = (id: string | null | undefined) => (id && data?.members.find((m) => m.user_id === id)?.display_name) || (id ? "Former member" : "Unassigned");
-  return { user, data, state, error, reload: load, can, nameOf };
+  return { user, data, state, error, reload, can, nameOf };
 }

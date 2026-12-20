@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useTeam, today } from "@/components/team/useTeam";
@@ -14,6 +15,7 @@ export type TReport = Tables<"marketing_report_submissions">;
  */
 export function useMarketing() {
   const team = useTeam();
+  const queryClient = useQueryClient();
   const d = team.data;
   const clients = useDemo((s) => s.clients);
   const [insights, setInsights] = useState<TInsight[]>([]);
@@ -22,15 +24,24 @@ export function useMarketing() {
 
   const load = useCallback(async () => {
     if (!d) return;
-    const [i, r] = await Promise.all([
+    const [i, r] = await queryClient.fetchQuery({
+      queryKey: ["marketing-workspace", d.me.user_id, d.agency.id],
+      staleTime: 30_000,
+      queryFn: () => Promise.all([
       supabase.from("marketing_insights").select("*").eq("agency_id", d.agency.id).order("created_at", { ascending: false }),
       supabase.from("marketing_report_submissions").select("*").eq("agency_id", d.agency.id).order("created_at", { ascending: false }),
-    ]);
+    ]),
+    });
     const err = i.error ?? r.error;
     setLoadError(err ? err.message : null);
     setInsights(i.data ?? []);
     setReports(r.data ?? []);
-  }, [d]);
+  }, [d, queryClient]);
+  const reload = useCallback(async () => {
+    if (!d) return;
+    await queryClient.invalidateQueries({ queryKey: ["marketing-workspace", d.me.user_id, d.agency.id] });
+    await load();
+  }, [d, queryClient, load]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -71,7 +82,7 @@ export function useMarketing() {
     insights,
     reports,
     loadError,
-    reload: load,
+    reload,
     actor,
     actorFor,
     nameOf: team.nameOf,

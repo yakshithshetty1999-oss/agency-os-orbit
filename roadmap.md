@@ -112,3 +112,11 @@
 - [x] Remember separate Agency OS and Brand OS menu positions through refreshes and remounts
 - [x] Keep active links visible on new navigation and restore the phone menu when reopened
 - [x] Run focused tests and signed-in browser checks; review existing build failures
+
+# Roadmap — Workspace continuity and faster loading
+- [x] Remember tabs, filters and interrupted form edits during refreshes
+- [x] Avoid workspace teardown on same-user Chrome focus sign-in events
+- [x] Overlap demo access lookup and keep Brand hydration keyed to the person
+- [x] Share cached team and marketing requests across page visits
+- [x] Focused continuity/cache tests and signed-in browser checks
+- [ ] Overall typecheck remains blocked by pre-existing Brand OS errors outside this scope

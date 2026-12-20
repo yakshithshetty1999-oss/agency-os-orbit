@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { setSessionStateOwner, clearSessionState } from "@/hooks/useSessionState";
+import { demoRegistration, clearDemoRegistrations } from "@/lib/demo-access/registration";
 import type { User } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -39,6 +41,7 @@ export function CrmAuthProvider({ children }: { children: ReactNode }) {
   const [recovery, setRecovery] = useState(false);
   const [error, setError] = useState("");
   const request = useRef(0);
+  const verifiedId = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     const requestId = ++request.current;
@@ -52,6 +55,8 @@ export function CrmAuthProvider({ children }: { children: ReactNode }) {
       return emptyAccess;
     }
     const currentUser = authData.user;
+    // Independent, RLS-scoped lookup: overlap it with the access checks.
+    void demoRegistration(currentUser.id);
     const [profileResult, memberResult, brandResult] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle(),
       supabase.from("agency_members").select("agency_id,role_id").eq("user_id", currentUser.id).limit(50),
@@ -99,6 +104,8 @@ export function CrmAuthProvider({ children }: { children: ReactNode }) {
     });
     const next = { profile: profileResult.data, agencies, brands };
     if (requestId === request.current) {
+      verifiedId.current = currentUser.id;
+      setSessionStateOwner(currentUser.id);
       setUser(currentUser);
       setAccess(next);
       setError("");
@@ -111,10 +118,14 @@ export function CrmAuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     if (new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery") setRecovery(true);
     void refresh();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") setRecovery(true);
       if (event === "SIGNED_OUT") {
         request.current += 1;
+        verifiedId.current = null;
+        clearSessionState();
+        setSessionStateOwner(null);
+        clearDemoRegistrations();
         setRecovery(false);
         setUser(null);
         setAccess(emptyAccess);
@@ -124,7 +135,13 @@ export function CrmAuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "PASSWORD_RECOVERY") {
-        setLoading(true);
+        // Chrome emits SIGNED_IN again when this same session regains focus.
+        // Do not tear down the entire app (and its open forms) for that event.
+        if (event === "SIGNED_IN" && session?.user.id === verifiedId.current) return;
+        if (session?.user.id !== verifiedId.current) {
+          queryClient.clear();
+          setLoading(true);
+        }
         setTimeout(() => { if (active) void refresh(); }, 0);
       }
     });

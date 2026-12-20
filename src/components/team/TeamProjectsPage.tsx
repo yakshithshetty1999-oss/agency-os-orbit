@@ -1,3 +1,4 @@
+import { useSessionState } from "@/hooks/useSessionState";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { CheckCircle2, Circle, Pencil, Plus, Send, X } from "lucide-react";
@@ -97,8 +98,8 @@ function ProjectForm({
 }) {
   const data = team.data!;
   const clients = useDemo((state) => state.clients);
-  const [form, setForm] = useState(() => projectDraft(project, data.me.user_id));
-  const [open, setOpen] = useState(false);
+  const [form, setForm] = useSessionState(`project-form:${project?.id ?? "new"}`, () => projectDraft(project, data.me.user_id));
+  const [open, setOpen] = useSessionState(`project-form-open:${project?.id ?? "new"}`, false);
   const selectClassName = "mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm";
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -305,17 +306,17 @@ function ProjectDetail({ team, project }: { team: ReturnType<typeof useTeam>; pr
   const data = team.data!;
   const canManageProject =
     team.can("projects.manage") || project.owner_id === data.me.user_id;
-  const [milestoneForm, setMilestoneForm] = useState<MilestoneDraft>({
+  const [milestoneForm, setMilestoneForm] = useSessionState<MilestoneDraft>(`milestone-new:${project.id}`, {
     title: "",
     description: "",
     due: "",
     status: "Not Started",
   });
-  const [editingMilestoneId, setEditingMilestoneId] = useState<string | null>(null);
-  const [editingMilestone, setEditingMilestone] = useState<MilestoneDraft | null>(null);
+  const [editingMilestoneId, setEditingMilestoneId] = useSessionState<string | null>(`milestone-id:${project.id}`, null);
+  const [editingMilestone, setEditingMilestone] = useSessionState<MilestoneDraft | null>(`milestone-form:${project.id}`, null);
   const [messages, setMessages] = useState<Tables<"team_messages">[]>([]);
-  const [messageBody, setMessageBody] = useState("");
-  const [openTaskId, setOpenTaskId] = useState<string | null>(null);
+  const [messageBody, setMessageBody] = useSessionState(`project-message:${project.id}`, "");
+  const [openTaskId, setOpenTaskId] = useSessionState<string | null>(`project-task:${project.id}`, null);
 
   const loadMessages = useCallback(async () => {
     const { data: rows, error } = await supabase

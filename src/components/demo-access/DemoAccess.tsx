@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useRouterState, Link } from '@tanstack/react-router';
 import { createJSONStorage } from 'zustand/middleware';
-import { supabase } from '@/integrations/supabase/client';
+import { demoRegistration } from '@/lib/demo-access/registration';
 import { useSessionUser } from '@/components/agency-assistant/useAgencyAI';
 import { initialDemoState, loadAgencySeed, useDemo } from '@/lib/demo/store';
 import { getAgencySeed } from '@/lib/demo/seed.functions';
@@ -19,10 +19,10 @@ export function DemoAccessProvider({children}:{children:ReactNode}) {
     let active=true;
     setState(previous=>({...previous,loading:true,error:false}));
     void (async()=>{
-      const registration=user ? await supabase.from('demo_accounts').select('slug').eq('user_id',user.id).maybeSingle() : {data:null,error:null};
+      const registration=user ? await demoRegistration(user.id) : {slug:null,error:false};
       if(!active) return;
       if(registration.error){setState({userId:user?.id ?? null,slug:null,loading:false,error:true});return;}
-      const slug=isDemoSlug(registration.data?.slug) ? registration.data.slug : null;
+      const slug=isDemoSlug(registration.slug) ? registration.slug : null;
       const seed=slug ? orbitDemoState(slug,(await getAgencySeed().catch(()=>({clients:[]}))).clients) : initialDemoState();
       if(!active) return;
       // Suspend writes before replacing in-memory data; never overwrite the preceding account's saved workspace.

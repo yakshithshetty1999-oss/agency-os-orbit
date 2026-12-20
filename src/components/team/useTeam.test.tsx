@@ -1,4 +1,6 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useTeam } from "./useTeam";
 
@@ -95,7 +97,10 @@ function configureQueries(availabilityResult: QueryResult) {
 
 async function loadTeam(availabilityResult: QueryResult) {
   configureQueries(availabilityResult);
-  const hook = renderHook(() => useTeam());
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const hook = renderHook(() => useTeam(), {
+    wrapper: ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children),
+  });
   await waitFor(() => expect(hook.result.current.state).toBe("ready"));
   return hook.result.current;
 }
@@ -146,5 +151,25 @@ describe("useTeam approved leave availability", () => {
 
     expect(team.data?.leaveAvailability).toBeUndefined();
     expect(team.data?.leaveAvailabilityError).toBe("permission denied");
+  });
+});
+
+
+describe("team cache", () => {
+  it("opens a second page without repeating the requests and forces fresh data after a save", async () => {
+    configureQueries({ data: [], error: null });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
+    const first = renderHook(() => useTeam(), { wrapper });
+    await waitFor(() => expect(first.result.current.state).toBe("ready"));
+    const calls = mocks.from.mock.calls.length;
+    first.unmount();
+    const second = renderHook(() => useTeam(), { wrapper });
+    await waitFor(() => expect(second.result.current.state).toBe("ready"));
+    expect(mocks.from.mock.calls.length).toBe(calls);
+    configureQueries({ data: [], error: null });
+    await act(async () => { await second.result.current.reload(); });
+    expect(mocks.from.mock.calls.length).toBeGreaterThan(calls);
+    second.unmount();
   });
 });

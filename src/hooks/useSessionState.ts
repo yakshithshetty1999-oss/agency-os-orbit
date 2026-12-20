@@ -1,4 +1,6 @@
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
+import { useHydrated } from "@tanstack/react-router";
+import { useBrandStore } from "@/lib/brand/store";
 
 /**
  * `useState` that survives a refresh and a tab Chrome discarded in the background.
@@ -30,8 +32,8 @@ export function clearSessionState() {
   }
 }
 
-const fullKey = (key: string) =>
-  typeof window === "undefined" ? "" : `${PREFIX}${owner}:${window.location.pathname}:${key}`;
+const fullKey = (key: string, workspace: string) =>
+  `${PREFIX}${owner}:${workspace}:${window.location.pathname}:${key}`;
 
 function read<T>(name: string, fallback: T): T {
   if (!name) return fallback;
@@ -58,7 +60,9 @@ const resolve = <T,>(initial: T | (() => T)) =>
   typeof initial === "function" ? (initial as () => T)() : initial;
 
 export function useSessionState<T>(key: string, initial: T | (() => T)): [T, Dispatch<SetStateAction<T>>] {
-  const name = fullKey(key);
+  const hydrated = useHydrated();
+  const workspace = useBrandStore((s) => s.activeId);
+  const name = hydrated ? fullKey(key, window.location.pathname.startsWith("/brand/") ? workspace : "agency") : "";
   const [state, setState] = useState(() => ({ name, value: read(name, resolve(initial)) }));
   let current = state;
   // The key changed (another record or page): switch to that record's remembered value.

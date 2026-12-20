@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createJSONStorage } from "zustand/middleware";
 import type { Database } from "@/integrations/supabase/types";
@@ -18,26 +18,34 @@ const AccountContext = createContext<{
 export function BrandAccountProvider({ children }: { children: ReactNode }) {
   const auth = useCrmAuth();
   const [storeLoading, setStoreLoading] = useState(true);
+  const hydratedFor = useRef<string | null>(null);
+  // User/profile objects can be replaced by auth refreshes without an identity change.
+  const userId = auth.user?.id ?? null;
+  const memberships = JSON.stringify(auth.brands);
 
   useEffect(() => {
     if (auth.loading) return;
-    if (!auth.user) {
+    if (!userId) {
+      hydratedFor.current = null;
       setStoreLoading(false);
       return;
     }
     let active = true;
     setStoreLoading(true);
-    const userId = auth.user.id;
+
     void (async () => {
-      useBrandStore.persist.setOptions({ storage: undefined });
-      useBrandStore.setState(initialBrandState());
-      const storageName = `brand-os-demo-v1-${userId}`;
-      const legacy = localStorage.getItem("brand-os-demo-v1");
-      if (legacy && !localStorage.getItem(storageName)) localStorage.setItem(storageName, legacy);
-      if (legacy) localStorage.removeItem("brand-os-demo-v1");
-      useBrandStore.persist.setOptions({ name: storageName, storage: createJSONStorage(() => localStorage) });
-      await useBrandStore.persist.rehydrate();
-      if (!active) return;
+      if (hydratedFor.current !== userId) {
+        useBrandStore.persist.setOptions({ storage: undefined });
+        useBrandStore.setState(initialBrandState());
+        const storageName = `brand-os-demo-v1-${userId}`;
+        const legacy = localStorage.getItem("brand-os-demo-v1");
+        if (legacy && !localStorage.getItem(storageName)) localStorage.setItem(storageName, legacy);
+        if (legacy) localStorage.removeItem("brand-os-demo-v1");
+        useBrandStore.persist.setOptions({ name: storageName, storage: createJSONStorage(() => localStorage) });
+        await useBrandStore.persist.rehydrate();
+        if (!active) return;
+        hydratedFor.current = userId;
+      }
       if (auth.brands.length) {
         useBrandStore.setState((state) => {
           const workspaces = auth.brands.map((access) => state.workspaces.find((w) => w.id === access.id) ?? emptyWorkspace(access.id, access.name));
@@ -51,7 +59,7 @@ export function BrandAccountProvider({ children }: { children: ReactNode }) {
       setStoreLoading(false);
     })();
     return () => { active = false; };
-  }, [auth.user, auth.brands, auth.loading]);
+  }, [userId, memberships, auth.loading]);
 
   return <AccountContext.Provider value={{ user: auth.user, profile: auth.profile, loading: auth.loading || storeLoading, recovery: auth.recovery, refresh: auth.refresh }}>{children}</AccountContext.Provider>;
 }

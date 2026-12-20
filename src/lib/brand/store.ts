@@ -228,10 +228,10 @@ const isBlankShell = (w: Workspace) => !w.profile.website && !w.campaigns.length
 /** Replace blank workspace shells with the signed-in sample workspace; saved work is never overwritten. */
 export async function loadBrandSeeds() {
   const blanks = useBrandStore.getState().workspaces.filter(isBlankShell);
-  for (const w of blanks) {
+  await Promise.all(blanks.map(async (w) => {
     try {
       const seed = await getBrandSeed({ data: { id: w.id, name: w.profile.name || "Brand workspace" } });
       useBrandStore.setState((s) => ({ workspaces: s.workspaces.map((x) => (x.id === w.id && isBlankShell(x) ? seed : x)) }));
     } catch { /* signed out: keep the blank shell */ }
-  }
+  }));
 }
