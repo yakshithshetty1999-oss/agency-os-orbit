@@ -1,3 +1,5 @@
+import { Modal } from "@/components/brand/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -65,10 +67,12 @@ export interface InvoicesPaymentsSearchParams {
 
 export function BrandFinanceInvoicesPayments() {
   const { isArchived } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
-  const { update, invoices, payments, brands, clients } = useDemo();
+  const navigate = useNavigate({ from: "/brand/finance/invoices-payments" });
+  const search = useSearch({ from: "/brand/finance/invoices-payments" });
+  const { update, invoices, brands, clients } = useDemo();
   const b = useBrand();
+  // No payment provider or payment ledger is connected; keep history honestly empty.
+  const payments: { id: string; reference: string; description: string; clientId: string; date: string; amount: number; method: string; status: string }[] = [];
 
   const query = search.query || "";
   const status = search.status || "all";
@@ -155,8 +159,8 @@ export function BrandFinanceInvoicesPayments() {
     number: "",
     clientId: "",
     amount: 0,
-    issued: new Date().toISOString().split("T")[0],
-    due: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    issued: new Date().toISOString().split("T")[0]!,
+    due: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
     status: "Draft" as InvoiceStatus,
     description: "",
   });
@@ -225,8 +229,8 @@ export function BrandFinanceInvoicesPayments() {
       number: `INV-${new Date().getFullYear()}-${String(invoices.length + 1).padStart(3, "0")}`,
       clientId: "",
       amount: 0,
-      issued: new Date().toISOString().split("T")[0],
-      due: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      issued: new Date().toISOString().split("T")[0]!,
+      due: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
       status: "Draft",
       description: "",
     });
@@ -462,12 +466,12 @@ export function BrandFinanceInvoicesPayments() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteRecordId} onOpenChange={(open) => !open && setDeleteRecordId(null)} title="Delete Invoice?" description="This action cannot be undone.">
+      <Modal open={!!deleteRecordId} onOpenChange={(open) => !open && setDeleteRecordId(null)} title="Delete Invoice?" description="This action cannot be undone.">
         <div className="flex justify-end gap-2 p-4">
           <Button variant="outline" onClick={() => setDeleteRecordId(null)}>Cancel</Button>
           <Button variant="destructive" onClick={handleDelete}>Delete Permanently</Button>
         </div>
-      </Dialog>
+      </Modal>
     </div>
   );
 }

@@ -56,8 +56,8 @@ import { cn } from "@/lib/utils";
 
 export function BrandMarketingContent() {
   const { brandId, isArchived, isValid } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/marketing/content" });
+  const search = useSearch({ from: "/brand/marketing/content" });
   const { update, contentStrategies } = useDemo();
 
   // Handle invalid brand context - show safe empty state

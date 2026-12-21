@@ -1,3 +1,6 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -51,7 +54,6 @@ import {
   BUDGET_STATUSES,
   BUDGET_LEVELS,
   BUDGET_PERIODS,
-  getBudgetStatusBadge,
   getBudgetStatusColor,
 } from "@/lib/demo/financeData";
 import { seo } from "@/lib/seo";
@@ -82,9 +84,9 @@ function getBudgetStatusIcon(status: BudgetStatus) {
 export function BrandFinanceBudgets() {
   const { isArchived } = useBrandMarketing();
   const b = useBrand();
-  const navigate = useNavigate();
-  const search = useSearch();
-  const { update, budgets, brands, campaigns, agencyAssignments, agencies } = useDemo();
+  const navigate = useNavigate({ from: "/brand/finance/budgets" });
+  const search = useSearch({ from: "/brand/finance/budgets" });
+  const { update, budgets, brands, campaigns, marketingPlans, agencyAssignments, agencies } = useDemo();
   const brandId = useBrandMarketing().brandId;
 
   const query = search.query || "";
@@ -160,11 +162,10 @@ export function BrandFinanceBudgets() {
     level: "Brand" as BudgetLevel,
     referenceId: "",
     period: "Annual" as "Monthly" | "Quarterly" | "Annual" | "Custom",
-    startDate: new Date().toISOString().split("T")[0],
-    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    startDate: new Date().toISOString().split("T")[0]!,
+    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
     allocatedAmount: 0,
     currency: "INR",
-    description: "",
     status: "Draft" as BudgetStatus,
   });
 
@@ -184,7 +185,7 @@ export function BrandFinanceBudgets() {
       const newBudget: Budget = {
         id: `budget${Date.now()}`,
         organizationId: "d3e00000-0000-4000-8000-000000000001",
-        brandId: formData.level !== "Organization" ? formData.brandId || brandId : undefined,
+        ...(formData.level !== "Organization" && brandId ? { brandId } : {}),
         ...formData,
         createdBy: "demo-user-1",
         createdAt: new Date().toISOString(),
@@ -223,7 +224,6 @@ export function BrandFinanceBudgets() {
       endDate: budget.endDate,
       allocatedAmount: budget.allocatedAmount,
       currency: budget.currency,
-      description: budget.description,
       status: budget.status,
     });
     setEditDialogOpen(true);
@@ -243,11 +243,10 @@ export function BrandFinanceBudgets() {
       level: "Brand",
       referenceId: "",
       period: "Annual",
-      startDate: new Date().toISOString().split("T")[0],
-      endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      startDate: new Date().toISOString().split("T")[0]!,
+      endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
       allocatedAmount: 0,
       currency: "INR",
-      description: "",
       status: "Draft",
     });
   };
@@ -271,7 +270,7 @@ export function BrandFinanceBudgets() {
           return { value: a.id, label: `${agency?.name} → ${a.assignmentName}` };
         })];
       case "AgencyService":
-        return [{ value: "", label: "No Service" }, []]; // Would need agency services
+        return [{ value: "", label: "No Service" }]; // Would need agency services
       default:
         return [{ value: "", label: "N/A" }];
     }

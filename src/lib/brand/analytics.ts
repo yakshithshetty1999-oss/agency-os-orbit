@@ -1,9 +1,10 @@
 import { metrics, roas, marketingContribution } from "@/lib/format";
-import type { BrandCampaign, Workspace } from "./model";
+import type { BrandCampaign } from "./model";
 import { PERIOD } from "./data";
-const sum = (campaigns: BrandCampaign[], key: keyof BrandCampaign) =>
+type CampaignNumbers = Partial<Pick<BrandCampaign, "spend" | "revenue" | "impressions" | "reach" | "clicks" | "visits" | "purchases" | "atc" | "checkout" | "newCustomers">>;
+const sum = (campaigns: CampaignNumbers[], key: keyof CampaignNumbers) =>
   campaigns.reduce((n, c) => n + (typeof c[key] === "number" ? Number(c[key]) : 0), 0);
-export const totals = (c: BrandCampaign[]) => ({
+export const totals = (c: CampaignNumbers[]) => ({
   spend: sum(c, "spend"),
   revenue: sum(c, "revenue"),
   impressions: sum(c, "impressions"),
@@ -39,7 +40,7 @@ const distribute = (n: number, weights: number[]) => {
     return value;
   });
 };
-function campaignDaily(c: BrandCampaign) {
+function campaignDaily(c: CampaignNumbers) {
   const weights = Array.from(
     { length: 30 },
     (_, i) => 1 + 0.22 * Math.sin(i / 3) + 0.1 * Math.cos(i / 1.8),
@@ -48,7 +49,7 @@ function campaignDaily(c: BrandCampaign) {
     metricKeys.map((key) => [
       key,
       distribute(
-        c[key],
+        c[key] ?? 0,
         key === "revenue"
           ? weights.map((w, i) => w * (1.08 - i * 0.005 + 0.07 * Math.cos(i / 2.2)))
           : weights,
@@ -71,15 +72,8 @@ function campaignDaily(c: BrandCampaign) {
   });
 }
 // Chart, table and KPI date filters all select the exact same deterministic sample rows.
-export function dailySeries(c: BrandCampaign[]) {
+export function dailySeries(c: CampaignNumbers[]) {
   const template = campaignDaily({
-    id: "",
-    name: "",
-    platform: "",
-    objective: "",
-    agencyId: "",
-    status: "",
-    budget: 0,
     ...totals([]),
   });
   const all = c.map(campaignDaily);
@@ -199,13 +193,18 @@ export function performanceCards(c: BrandCampaign[]) {
     },
   ];
 }
-export function brandFinance(w: Workspace) {
+export function brandFinance(w: {
+  campaigns: CampaignNumbers[];
+  agencies: { status: string; retainer?: number }[];
+  expenses: { category: string; amount: number }[];
+  invoices: { status: string; amount: number }[];
+}) {
   const t = totals(w.campaigns),
     // Agency retainers from agency records (source of truth for retainer amounts)
     // Accept both "Active" (demo agencies) and "Connected" (seed workspace)
     retainers = w.agencies
       .filter((a) => a.status === "Active" || a.status === "Connected")
-      .reduce((n, a) => n + a.retainer, 0),
+      .reduce((n, a) => n + (a.retainer ?? 0), 0),
     // Other marketing expenses from expense ledger EXCLUDING:
     // - Agency Fees (already counted in retainers)
     // - Advertising (already counted in campaign spend t.spend)

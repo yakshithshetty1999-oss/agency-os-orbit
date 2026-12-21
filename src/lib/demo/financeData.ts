@@ -68,6 +68,7 @@ export interface BudgetAllocation {
 }
 
 export interface Expense {
+  title?: string;
   id: string;
   organizationId: string;
   brandId: string;
@@ -126,7 +127,7 @@ export const demoBudgets: Budget[] = [
   {
     id: "budget-org-1",
     organizationId: ORG_ID,
-    brandId: undefined,
+
     level: "Organization",
     name: "FY 2026-27 Organization Budget",
     category: "Operations",
@@ -542,7 +543,7 @@ export const demoExpenses: Expense[] = [
     expenseDate: "2026-11-01",
     dueDate: "2026-11-05",
     paymentStatus: "Overdue",
-    paymentDate: undefined,
+
     paymentMethod: "Bank Transfer",
     referenceNumber: "NW-INV-2026-011",
     description: "Monthly retainer - November 2026 (Paid Media Lead)",
@@ -568,7 +569,7 @@ export const demoExpenses: Expense[] = [
     expenseDate: "2026-11-15",
     dueDate: "2026-11-20",
     paymentStatus: "Pending",
-    paymentDate: undefined,
+
     paymentMethod: "Bank Transfer",
     referenceNumber: "FF-INV-2026-012",
     description: "UGC video production - batch 4",
@@ -591,7 +592,7 @@ export const demoExpenses: Expense[] = [
     expenseDate: "2026-11-01",
     dueDate: "2026-11-10",
     paymentStatus: "Approved",
-    paymentDate: undefined,
+
     paymentMethod: "Credit Card",
     referenceNumber: "ADOBE-2026-11",
     description: "Annual Creative Cloud subscription",
@@ -639,7 +640,7 @@ export const demoRevenue: Revenue[] = [
     currency: "INR",
     revenueDate: "2026-11-10",
     paymentStatus: "Pending",
-    paymentReceivedDate: undefined,
+
     referenceNumber: "REV-2026-002",
     description: "Creative retainer invoice - Form & Field Studio",
     createdAt: "2026-11-10T10:00:00Z",
@@ -680,7 +681,7 @@ export const demoRevenue: Revenue[] = [
     currency: "INR",
     revenueDate: "2026-11-01",
     paymentStatus: "Pending",
-    paymentReceivedDate: undefined,
+
     referenceNumber: "REV-2026-004",
     description: "November 2026 retainer - Lumina Tech",
     createdAt: "2026-11-01T10:00:00Z",
@@ -701,7 +702,7 @@ export const demoRevenue: Revenue[] = [
     currency: "INR",
     revenueDate: "2026-11-01",
     paymentStatus: "Overdue",
-    paymentReceivedDate: undefined,
+
     referenceNumber: "REV-2026-005",
     description: "November 2026 retainer - Heritage Foods",
     createdAt: "2026-11-01T10:00:00Z",

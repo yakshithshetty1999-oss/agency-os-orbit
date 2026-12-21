@@ -1,3 +1,4 @@
+import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -57,8 +58,8 @@ export interface MarketingPlansSearchParams {
 
 export function BrandMarketingPlans() {
   const { brandId, isArchived, isValid } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/marketing/plans" });
+  const search = useSearch({ from: "/brand/marketing/plans" });
   const { update, marketingPlans } = useDemo();
 
   // Handle invalid brand context - show safe empty state
@@ -144,8 +145,8 @@ export function BrandMarketingPlans() {
     objectives: [] as string[],
     targetAudience: "",
     channels: [] as string[],
-    startDate: new Date().toISOString().split("T")[0],
-    endDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    startDate: new Date().toISOString().split("T")[0]!,
+    endDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
     budget: 0,
     allocatedBudget: 0,
     tags: [] as string[],
@@ -188,8 +189,8 @@ export function BrandMarketingPlans() {
       objectives: [],
       targetAudience: "",
       channels: [],
-      startDate: new Date().toISOString().split("T")[0],
-      endDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      startDate: new Date().toISOString().split("T")[0]!,
+      endDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
       budget: 0,
       allocatedBudget: 0,
       tags: [],
@@ -231,8 +232,8 @@ export function BrandMarketingPlans() {
       objectives: [],
       targetAudience: "",
       channels: [],
-      startDate: new Date().toISOString().split("T")[0],
-      endDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      startDate: new Date().toISOString().split("T")[0]!,
+      endDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
       budget: 0,
       allocatedBudget: 0,
       tags: [],
@@ -285,7 +286,7 @@ export function BrandMarketingPlans() {
           value={String(activeCount)}
           icon={Target}
           iconClassName="text-green-500"
-          tag="Running"
+          hint="Running"
         />
         <Kpi
           label="Total Budget"
@@ -525,11 +526,11 @@ export function BrandMarketingPlans() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deletePlanId} onOpenChange={() => setDeletePlanId(null)} title="Delete Marketing Plan?" description="This action cannot be undone. All associated campaigns will remain but will be unlinked from this plan.">
+      <Modal open={!!deletePlanId} onOpenChange={() => setDeletePlanId(null)} title="Delete Marketing Plan?" description="This action cannot be undone. All associated campaigns will remain but will be unlinked from this plan.">
         <Button variant="destructive" onClick={handleDelete} disabled={isArchived}>
           Delete Permanently
         </Button>
-      </Dialog>
+      </Modal>
     </div>
   );
 }

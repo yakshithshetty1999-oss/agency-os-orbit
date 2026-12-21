@@ -1,3 +1,4 @@
+import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -60,8 +61,8 @@ export interface MarketingCalendarSearchParams {
 
 export function BrandMarketingCalendar() {
   const { brandId, isArchived, isValid } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/marketing/calendar" });
+  const search = useSearch({ from: "/brand/marketing/calendar" });
   const { update, marketingCalendarEvents, marketingPlans, campaigns: allCampaigns, tasks: allTasks, meetings: allMeetings } = useDemo();
 
   // Handle invalid brand context - show safe empty state
@@ -168,8 +169,8 @@ export function BrandMarketingCalendar() {
     campaignId: "",
     taskId: "",
     meetingId: "",
-    startDate: new Date().toISOString().split("T")[0],
-    endDate: new Date().toISOString().split("T")[0],
+    startDate: new Date().toISOString().split("T")[0]!,
+    endDate: new Date().toISOString().split("T")[0]!,
     allDay: true,
     channel: "",
     status: "Scheduled" as const,
@@ -208,8 +209,8 @@ export function BrandMarketingCalendar() {
       type: "Content Publish",
       planId: "",
       campaignId: "",
-      startDate: new Date().toISOString().split("T")[0],
-      endDate: new Date().toISOString().split("T")[0],
+      startDate: new Date().toISOString().split("T")[0]!,
+      endDate: new Date().toISOString().split("T")[0]!,
       allDay: true,
       channel: "",
       status: "Scheduled",
@@ -257,8 +258,8 @@ export function BrandMarketingCalendar() {
       campaignId: "",
       taskId: "",
       meetingId: "",
-      startDate: new Date().toISOString().split("T")[0],
-      endDate: new Date().toISOString().split("T")[0],
+      startDate: new Date().toISOString().split("T")[0]!,
+      endDate: new Date().toISOString().split("T")[0]!,
       allDay: true,
       channel: "",
       status: "Scheduled",
@@ -297,7 +298,7 @@ export function BrandMarketingCalendar() {
           value={String(upcomingCount)}
           icon={CalendarDays}
           iconClassName="text-green-500"
-          tag="Scheduled"
+          hint="Scheduled"
         />
         <Kpi
           label="Overdue"
@@ -655,11 +656,11 @@ export function BrandMarketingCalendar() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteEventId} onOpenChange={() => setDeleteEventId(null)} title="Delete Calendar Event?" description="This action cannot be undone.">
+      <Modal open={!!deleteEventId} onOpenChange={() => setDeleteEventId(null)} title="Delete Calendar Event?" description="This action cannot be undone.">
         <Button variant="destructive" onClick={handleDelete} disabled={isArchived}>
           Delete Permanently
         </Button>
-      </Dialog>
+      </Modal>
     </div>
   );
 }

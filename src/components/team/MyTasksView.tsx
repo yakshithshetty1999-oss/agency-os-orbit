@@ -14,7 +14,7 @@ interface MyTasksViewProps {
 }
 
 export function MyTasksView({ tasks, currentUserId, onTaskSelect, projects, members }: MyTasksViewProps) {
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/team-tasks" });
   const search = useSearch({ from: "/team-tasks" });
 
   const scope = search.scope === "review" ? "review" : "mine";

@@ -59,10 +59,9 @@ import { cn } from "@/lib/utils";
 
 export function BrandIndividualDashboard() {
   const { brandId } = useParams({ from: "/brands/$brandId/dashboard" });
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/brands/$brandId/dashboard" });
   // Use route's useSearch for proper typing - requires route to have validateSearch
-  // @ts-expect-error - Route.useSearch() will be typed when used in a route with validateSearch
-  const search = useSearch();
+  const search = useSearch({ from: "/brands/$brandId/dashboard" });
   const { brands, clients, update } = useDemo();
 
   const brand = useMemo(() => brands.find((b) => b.id === brandId), [brands, brandId]);

@@ -1,3 +1,4 @@
+import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -52,8 +53,8 @@ import { cn } from "@/lib/utils";
 
 export function BrandMarketingGuidelines() {
   const { brandId, isArchived, isValid } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/marketing/guidelines" });
+  const search = useSearch({ from: "/brand/marketing/guidelines" });
   const { update, brandGuidelines } = useDemo();
 
   // Handle invalid brand context - show safe empty state
@@ -208,7 +209,7 @@ export function BrandMarketingGuidelines() {
           value={String(guidelines.filter((g) => g.isRequired).length)}
           icon={BookOpen}
           iconClassName="text-red-500"
-          tag="Mandatory"
+          hint="Mandatory"
         />
         <Kpi
           label="Categories"
@@ -282,8 +283,8 @@ export function BrandMarketingGuidelines() {
         </div>
       )}
 
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen} className="max-w-2xl">
-        <DialogContent>
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editingGuideline ? "Edit Brand Guideline" : "Add Brand Guideline"}</DialogTitle>
             <DialogDescription>
@@ -360,11 +361,11 @@ export function BrandMarketingGuidelines() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteGuidelineId} onOpenChange={() => setDeleteGuidelineId(null)} title="Delete Brand Guideline?" description="This action cannot be undone.">
+      <Modal open={!!deleteGuidelineId} onOpenChange={() => setDeleteGuidelineId(null)} title="Delete Brand Guideline?" description="This action cannot be undone.">
         <Button variant="destructive" onClick={handleDelete}>
           Delete Permanently
         </Button>
-      </Dialog>
+      </Modal>
     </div>
   );
 }

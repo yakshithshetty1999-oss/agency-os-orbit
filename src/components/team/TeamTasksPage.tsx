@@ -185,7 +185,7 @@ function FilterBar({
 
 export function TeamTasksPage() {
   const team = useTeam();
-  const nav = useNavigate();
+  const nav = useNavigate({ from: "/team-tasks" });
   const search = useSearch({ from: "/team-tasks" }) as TeamTasksSearch;
   const clients = useDemo((s) => s.clients);
   const d = team.data;

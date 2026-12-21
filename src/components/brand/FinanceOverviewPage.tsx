@@ -1,3 +1,4 @@
+import { Block as Panel } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -28,7 +29,7 @@ import {
 } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MultiChart } from "@/components/app/charts";
-import { Kpi, PageHeader, Panel, StatusBadge } from "@/components/app/ui-bits";
+import { Kpi, PageHeader, StatusBadge } from "@/components/app/ui-bits";
 import { FilterSelect } from "@/components/app/filters";
 import { useDemo } from "@/lib/demo/store";
 import { useBrandMarketing } from "@/components/brand/useBrandMarketing";
@@ -39,8 +40,8 @@ import { seo } from "@/lib/seo";
 
 export function FinanceOverviewPage() {
   const { brandId, isValid } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/finance/overview" });
+  const search = useSearch({ from: "/brand/finance/overview" });
   const { budgets, expenses, revenue: revenueRecords, campaigns, brands, agencies, invoices } = useDemo();
 
   if (!isValid || !brandId) {
@@ -158,10 +159,10 @@ export function FinanceOverviewPage() {
     });
 
     // Agency retainers (monthly approximation)
-    const connectedAgencies = brandAgencies.filter((a) => a.status === "Connected");
+    const connectedAgencies = brandAgencies.filter((a) => a.status === "Active");
     connectedAgencies.forEach((agency) => {
       Array.from(months.entries()).forEach(([month, data]) => {
-        data.agencyRetainers += agency.retainer;
+        data.agencyRetainers += (agency.retainer ?? 0);
       });
     });
 
@@ -389,7 +390,7 @@ export function FinanceOverviewPage() {
 
         <Panel title="Agency Expenditure" subtitle="Retainers and project fees by agency" details={<div className="space-y-1 text-xs text-muted-foreground">Total: {inr(finance.retainers)}</div>}>
           <div className="space-y-3">
-            {brandAgencies.filter((a) => a.status === "Connected").map((agency) => (
+            {brandAgencies.filter((a) => a.status === "Active").map((agency) => (
               <div key={agency.id} className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm font-medium">
@@ -397,10 +398,10 @@ export function FinanceOverviewPage() {
                   </div>
                   <span className="font-medium">{agency.name}</span>
                 </div>
-                <span className="font-medium">{inr(agency.retainer)}/mo</span>
+                <span className="font-medium">{inr((agency.retainer ?? 0))}/mo</span>
               </div>
             ))}
-            {brandAgencies.filter((a) => a.status === "Connected").length === 0 && (
+            {brandAgencies.filter((a) => a.status === "Active").length === 0 && (
               <p className="text-sm text-muted-foreground">No connected agencies.</p>
             )}
           </div>

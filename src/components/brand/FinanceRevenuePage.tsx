@@ -1,3 +1,4 @@
+import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -93,8 +94,8 @@ export interface RevenueSearchParams {
 export function BrandFinanceRevenue() {
   const { brandId, isArchived } = useBrandMarketing();
   const contextBrandId = brandId;
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/finance/revenue" });
+  const search = useSearch({ from: "/brand/finance/revenue" });
   const { update, revenue: allRevenue, brands, clients, invoices } = useDemo();
   const b = useBrand();
 
@@ -177,7 +178,7 @@ export function BrandFinanceRevenue() {
     clientId: "",
     amount: 0,
     currency: "INR",
-    revenueDate: new Date().toISOString().split("T")[0],
+    revenueDate: new Date().toISOString().split("T")[0]!,
     paymentStatus: "Recognized" as RevenuePaymentStatus,
     paymentReceivedDate: "",
     referenceNumber: "",
@@ -261,7 +262,7 @@ export function BrandFinanceRevenue() {
       clientId: "",
       amount: 0,
       currency: "INR",
-      revenueDate: new Date().toISOString().split("T")[0],
+      revenueDate: new Date().toISOString().split("T")[0]!,
       paymentStatus: "Recognized",
       paymentReceivedDate: "",
       referenceNumber: "",
@@ -539,12 +540,12 @@ export function BrandFinanceRevenue() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteRevenueId} onOpenChange={(open) => !open && setDeleteRevenueId(null)} title="Delete Revenue Record?" description="This action cannot be undone.">
+      <Modal open={!!deleteRevenueId} onOpenChange={(open) => !open && setDeleteRevenueId(null)} title="Delete Revenue Record?" description="This action cannot be undone.">
         <div className="flex justify-end gap-2 p-4">
           <Button variant="outline" onClick={() => setDeleteRevenueId(null)}>Cancel</Button>
           <Button variant="destructive" onClick={handleDelete}>Delete Permanently</Button>
         </div>
-      </Dialog>
+      </Modal>
     </div>
   );
 }

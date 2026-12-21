@@ -1,3 +1,4 @@
+import { Block as Panel } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -16,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MultiChart } from "@/components/app/charts";
-import { PageHeader, Kpi, Panel, StatusBadge } from "@/components/app/ui-bits";
+import { PageHeader, Kpi, StatusBadge } from "@/components/app/ui-bits";
 import { FilterSelect } from "@/components/app/filters";
 import { useDemo } from "@/lib/demo/store";
 import { useBrandMarketing } from "@/components/brand/useBrandMarketing";
@@ -26,8 +27,8 @@ import { seo } from "@/lib/seo";
 
 export function BrandFinanceProfitability() {
   const { brandId, isValid, isArchived } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/finance/profitability" });
+  const search = useSearch({ from: "/brand/finance/profitability" });
   const { campaigns, brands, agencies, expenses, revenue: revenueRecords, invoices, budgets } = useDemo();
 
   if (!isValid || !brandId) {
@@ -127,9 +128,9 @@ export function BrandFinanceProfitability() {
 
     // Agency retainers by month (approximate: monthly retainer * months in range)
     // For simplicity, distribute annual retainer across months
-    const connectedAgencies = brandAgencies.filter((a) => a.status === "Connected");
+    const connectedAgencies = brandAgencies.filter((a) => a.status === "Active");
     connectedAgencies.forEach((agency) => {
-      const monthlyRetainer = agency.retainer;
+      const monthlyRetainer = (agency.retainer ?? 0);
       Array.from(months.entries()).forEach(([month, data]) => {
         data.agencyRetainers += monthlyRetainer;
       });
@@ -196,13 +197,13 @@ export function BrandFinanceProfitability() {
 
   // Agency cost breakdown
   const agencyCostBreakdown = brandAgencies
-    .filter((a) => a.status === "Connected")
+    .filter((a) => a.status === "Active")
     .map((agency) => ({
       name: agency.name,
-      retainer: agency.retainer,
+      retainer: (agency.retainer ?? 0),
       // Could add project fees from expenses
     }))
-    .sort((a, b) => b.retainer - a.retainer);
+    .sort((a, b) => b.retainer - (a.retainer ?? 0));
 
   return (
     <div className="min-w-0">
@@ -350,14 +351,14 @@ export function BrandFinanceProfitability() {
                   <span className="font-medium">{agency.name}</span>
                 </div>
                 <div className="text-right">
-                  <p className="font-medium">{inr(agency.retainer)}/mo</p>
+                  <p className="font-medium">{inr((agency.retainer ?? 0))}/mo</p>
                   <p className="text-xs text-muted-foreground">
-                    {totalRevenue > 0 ? ((agency.retainer / totalRevenue) * 100).toFixed(1) : "0"}% of revenue
+                    {totalRevenue > 0 ? (((agency.retainer ?? 0) / totalRevenue) * 100).toFixed(1) : "0"}% of revenue
                   </p>
                 </div>
               </div>
             ))}
-            {brandAgencies.filter((a) => a.status === "Connected").length === 0 && (
+            {brandAgencies.filter((a) => a.status === "Active").length === 0 && (
               <p className="text-sm text-muted-foreground">No connected agencies.</p>
             )}
           </div>

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/brands/")({
 });
 
 function BrandsRoute() {
-  const nav = useNavigate();
+  const nav = useNavigate({ from: "/brands/" });
   const search = Route.useSearch();
 
   const normalizedView =
@@ -31,9 +31,9 @@ function BrandsRoute() {
   const updateSearch = (patch: Partial<BrandsSearchParams>) => {
     void nav({
       to: "/brands",
-      search: (prev: BrandsSearchParams) => {
+      search: (prev) => {
         const prevView = prev.view === "grid" || prev.view === "table" ? prev.view : undefined;
-        const next: BrandsSearchParams = {
+        const next = {
           ...(prev.status ? { status: prev.status } : {}),
           ...(prev.category ? { category: prev.category } : {}),
           ...(prev.client ? { client: prev.client } : {}),
@@ -53,7 +53,7 @@ function BrandsRoute() {
   const clearSearch = () => {
     void nav({
       to: "/brands",
-      search: (prev: BrandsSearchParams) => (prev.view === "grid" || prev.view === "table" ? { view: prev.view } : {}),
+      search: (prev) => (prev.view === "grid" || prev.view === "table" ? { view: prev.view } : {}),
       replace: true,
     });
   };

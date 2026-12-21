@@ -1,3 +1,4 @@
+import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -82,8 +83,8 @@ export interface ExpensesSearchParams {
 
 export function BrandFinanceExpenses() {
   const { isArchived } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/finance/expenses" });
+  const search = useSearch({ from: "/brand/finance/expenses" });
   const { update, expenses, agencies, brands, campaigns, agencyAssignments } = useDemo();
   const b = useBrand();
 
@@ -96,7 +97,7 @@ export function BrandFinanceExpenses() {
   const filteredExpenses = useMemo(() => {
     return expenses.filter((expense) => {
       const matchesQuery = query.trim().length === 0 ||
-        expense.title.toLowerCase().includes(query.toLowerCase()) ||
+        expense.title ?? expense.description.toLowerCase().includes(query.toLowerCase()) ||
         expense.description.toLowerCase().includes(query.toLowerCase()) ||
         expense.vendor.toLowerCase().includes(query.toLowerCase()) ||
         expense.referenceNumber.toLowerCase().includes(query.toLowerCase());
@@ -171,7 +172,7 @@ export function BrandFinanceExpenses() {
     clientId: "",
     amount: 0,
     currency: "INR",
-    expenseDate: new Date().toISOString().split("T")[0],
+    expenseDate: new Date().toISOString().split("T")[0]!,
     dueDate: "",
     paymentStatus: "Pending" as ExpensePaymentStatus,
     paymentDate: "",
@@ -224,7 +225,7 @@ export function BrandFinanceExpenses() {
   const handleOpenEdit = (expense: Expense) => {
     setEditingExpense(expense);
     setFormData({
-      title: expense.title,
+      title: expense.title ?? expense.description,
       description: expense.description,
       category: expense.category,
       vendor: expense.vendor,
@@ -267,7 +268,7 @@ export function BrandFinanceExpenses() {
       clientId: "",
       amount: 0,
       currency: "INR",
-      expenseDate: new Date().toISOString().split("T")[0],
+      expenseDate: new Date().toISOString().split("T")[0]!,
       dueDate: "",
       paymentStatus: "Pending",
       paymentDate: "",
@@ -374,7 +375,7 @@ export function BrandFinanceExpenses() {
             <SelectTrigger className="w-44"><SelectValue placeholder="Brand" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Brands</SelectItem>
-              {brands.filter((b) => b.status === "Active").map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
+              {brands.filter((b) => b.status === "Active").map((b) => <SelectItem key={b.workspace.id} value={b.workspace.id}>{b.name}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={filterAgencyId} onValueChange={(v) => updateSearch({ agencyId: v })}>
@@ -416,7 +417,7 @@ export function BrandFinanceExpenses() {
             <TableBody>
               {sortedExpenses.map((expense) => {
                 const agency = agencies.find((a) => a.id === expense.agencyId);
-                const brand = brands.find((b) => b.id === expense.brandId);
+                const brand = brands.find((b) => b.workspace.id === expense.brandId);
                 const isOverdue = expense.paymentStatus === "Overdue";
 
                 return (
@@ -428,7 +429,7 @@ export function BrandFinanceExpenses() {
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className="font-medium">{expense.title}</p>
+                        <p className="font-medium">{expense.title ?? expense.description}</p>
                         <p className="text-sm text-muted-foreground line-clamp-1">{expense.description}</p>
                       </div>
                     </TableCell>
@@ -498,7 +499,7 @@ export function BrandFinanceExpenses() {
               <FormField label="Brand" required>
                 <Select value={formData.brandId} onValueChange={(v) => setFormData({ ...formData, brandId: v })}>
                   <SelectTrigger><SelectValue placeholder="Select brand" /></SelectTrigger>
-                  <SelectContent>{brands.filter((b) => b.status === "Active").map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
+                  <SelectContent>{brands.filter((b) => b.status === "Active").map((b) => <SelectItem key={b.workspace.id} value={b.workspace.id}>{b.name}</SelectItem>)}</SelectContent>
                 </Select>
               </FormField>
               <FormField label="Agency (optional)">
@@ -514,7 +515,7 @@ export function BrandFinanceExpenses() {
                     <SelectItem value="">No Assignment</SelectItem>
                     {agencyAssignments.filter((a) => a.status === "Active").map((a) => {
                       const agency = agencies.find((ag) => ag.id === a.agencyId);
-                      const brand = brands.find((b) => b.id === a.brandId);
+                      const brand = brands.find((b) => b.workspace.id === a.brandId);
                       return <SelectItem key={a.id} value={a.id}>{agency?.name} → {brand?.name} ({a.assignmentName})</SelectItem>;
                     })}
                   </SelectContent>
@@ -577,12 +578,12 @@ export function BrandFinanceExpenses() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteExpenseId} onOpenChange={(open) => !open && setDeleteExpenseId(null)} title="Delete Expense?" description="This action cannot be undone.">
+      <Modal open={!!deleteExpenseId} onOpenChange={(open) => !open && setDeleteExpenseId(null)} title="Delete Expense?" description="This action cannot be undone.">
         <div className="flex justify-end gap-2 p-4">
           <Button variant="outline" onClick={() => setDeleteExpenseId(null)}>Cancel</Button>
           <Button variant="destructive" onClick={handleDelete}>Delete Permanently</Button>
         </div>
-      </Dialog>
+      </Modal>
     </div>
   );
 }

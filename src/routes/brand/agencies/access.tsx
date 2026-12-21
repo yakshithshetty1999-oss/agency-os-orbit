@@ -1,9 +1,10 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { AgencyAccess } from "@/components/brand/AgencyManagementPages";
 import { brandSeo } from "@/lib/brand/nav";
 
 export const Route = createFileRoute("/brand/agencies/access")({
-  validateSearch: {},
+  validateSearch: z.object({}),
   head: () =>
     brandSeo(
       "Agency Access",

@@ -1,3 +1,4 @@
+import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -61,8 +62,8 @@ export interface MarketingChannelsSearchParams {
 
 export function BrandMarketingChannels() {
   const { brandId, isArchived, isValid } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/marketing/channels" });
+  const search = useSearch({ from: "/brand/marketing/channels" });
   const { update, marketingChannels } = useDemo();
 
   // Handle invalid brand context - show safe empty state
@@ -281,7 +282,7 @@ export function BrandMarketingChannels() {
           value={String(activeCount)}
           icon={Globe}
           iconClassName="text-green-500"
-          tag="Connected"
+          hint="Connected"
         />
         <Kpi
           label="Channel Types"
@@ -490,11 +491,11 @@ export function BrandMarketingChannels() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteChannelId} onOpenChange={() => setDeleteChannelId(null)} title="Delete Marketing Channel?" description="This action cannot be undone. Campaigns using this channel will remain but will be unlinked.">
+      <Modal open={!!deleteChannelId} onOpenChange={() => setDeleteChannelId(null)} title="Delete Marketing Channel?" description="This action cannot be undone. Campaigns using this channel will remain but will be unlinked.">
         <Button variant="destructive" onClick={handleDelete}>
           Delete Permanently
         </Button>
-      </Dialog>
+      </Modal>
     </div>
   );
 }

@@ -77,7 +77,7 @@ export interface Ad { id: string; adSetId: string; name: string; format: "Video"
 export type ApprovalStatus = "Pending" | "Approved" | "Rejected" | "Changes requested";
 export interface Approval { id: string; clientId: string; type: "Campaign" | "Creative" | "Budget" | "Strategy" | "Report"; title: string; requestedBy: string; submitted: string; deadline: string; description: string; attachment: string; status: ApprovalStatus; comments: { by: string; text: string; at: string }[] }
 export type InvoiceStatus = "Draft" | "Sent" | "Paid" | "Overdue" | "Cancelled";
-export interface Invoice { id: string; number: string; clientId: string; amount: number; issued: string; due: string; status: InvoiceStatus; description: string }
+export interface Invoice { createdAt?: string; id: string; number: string; clientId: string; amount: number; issued: string; due: string; status: InvoiceStatus; description: string }
 export interface Alert { id: string; category: "Performance" | "Client" | "Payment" | "Campaign" | "Approval" | "Task" | "Contract"; title: string; detail: string; at: string; read: boolean; severity: "critical" | "warning" | "info"; resolved?: boolean }
 export interface Meeting { id: string; title: string; clientId?: string; type: "Client" | "Internal"; date: string; time: string; participants: string[]; notes: string; followUps: string[] }
 export interface Report { id: string; clientId: string; type: "Weekly performance" | "Monthly performance" | "Campaign" | "Client growth" | "Marketing audit"; period: string; created: string; status: "Draft" | "Ready" | "Shared"; comments: { by: string; text: string }[] }
@@ -107,85 +107,5 @@ export const plans = [
 export const AUDIT_CATEGORIES = ["Meta Ads", "Website", "Landing Page", "Instagram", "Creative", "Conversion Funnel", "Retention"] as const;
 export interface Finding { id: string; category: (typeof AUDIT_CATEGORIES)[number]; clientId: string; problem: string; evidence: string; basis: "Evidence" | "Hypothesis"; severity: "Critical" | "High" | "Medium" | "Low"; action: string; priority: "P1" | "P2" | "P3"; impact: string; assignee: string; status: "Open" | "In progress" | "Resolved" }
 
-// Finance types (also exported from financeData.ts for backward compatibility)
-export type BudgetLevel = "Organization" | "Brand" | "MarketingPlan" | "Campaign" | "AgencyAssignment" | "AgencyService";
-
-export interface Budget {
-  id: string;
-  organizationId: string;
-  brandId?: string;
-  level: BudgetLevel;
-  referenceId?: string;
-  name: string;
-  category: string;
-  period: "Monthly" | "Quarterly" | "Annual" | "Custom";
-  startDate: string;
-  endDate: string;
-  allocatedAmount: number;
-  currency: string;
-  description: string;
-  status: BudgetStatus;
-  createdBy: string;
-  createdAt: string;
-  updatedAt: string;
-  archivedAt: string | null;
-  archivedBy: string | null;
-}
-
-export interface BudgetAllocation {
-  budgetId: string;
-  allocatedAmount: number;
-  committedAmount: number;
-  actualAmount: number;
-  remainingAmount: number;
-  utilizationPercentage: number;
-}
-
-export interface Expense {
-  id: string;
-  organizationId: string;
-  brandId: string;
-  clientId?: string;
-  category: ExpenseCategory;
-  vendor: string;
-  agencyId?: string;
-  assignmentId?: string;
-  serviceId?: string;
-  campaignId?: string;
-  amount: number;
-  currency: string;
-  expenseDate: string;
-  dueDate?: string;
-  paymentStatus: ExpensePaymentStatus;
-  paymentDate?: string;
-  paymentMethod?: string;
-  referenceNumber: string;
-  description: string;
-  receiptRef?: string;
-  createdBy: string;
-  createdAt: string;
-  updatedAt: string;
-  archivedAt: string | null;
-  archivedBy: string | null;
-}
-
-export interface Revenue {
-  id: string;
-  organizationId: string;
-  brandId: string;
-  clientId: string;
-  category: RevenueCategory;
-  source: string;
-  invoiceId?: string;
-  amount: number;
-  currency: string;
-  revenueDate: string;
-  paymentStatus: RevenuePaymentStatus;
-  paymentReceivedDate?: string;
-  referenceNumber: string;
-  description: string;
-  createdAt: string;
-  updatedAt: string;
-  archivedAt: string | null;
-  archivedBy: string | null;
-}
+// Canonical finance types are shared with the finance module.
+export type { Budget, BudgetLevel, BudgetStatus, BudgetAllocation, Expense, ExpenseCategory, ExpensePaymentStatus, Revenue, RevenueCategory, RevenuePaymentStatus } from "./financeData";

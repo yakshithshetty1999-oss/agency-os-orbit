@@ -1,3 +1,5 @@
+import { Modal } from "@/components/brand/ui";
+import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -52,8 +54,8 @@ import { cn } from "@/lib/utils";
 
 export function BrandMarketingStrategy() {
   const { brandId, isArchived, isValid } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/marketing/strategy" });
+  const search = useSearch({ from: "/brand/marketing/strategy" });
   const { update, marketingStrategies, brandGuidelines } = useDemo();
 
   // Handle invalid brand context - show safe empty state
@@ -533,8 +535,8 @@ export function BrandMarketingStrategy() {
       </DialogContent>
     </Dialog>
 
-    <Dialog open={!!editGuidelineId} onOpenChange={(open) => { if (!open) setEditGuidelineId(null); }} className="max-w-2xl">
-      <DialogContent>
+    <Dialog open={!!editGuidelineId} onOpenChange={(open) => { if (!open) setEditGuidelineId(null); }}>
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{editGuidelineId === "new" ? "Add Brand Guideline" : "Edit Brand Guideline"}</DialogTitle>
           <DialogDescription>
@@ -611,11 +613,11 @@ export function BrandMarketingStrategy() {
       </DialogContent>
     </Dialog>
 
-    <Dialog open={!!deleteGuidelineId} onOpenChange={() => setDeleteGuidelineId(null)} title="Delete Guideline?" description="This action cannot be undone.">
+    <Modal open={!!deleteGuidelineId} onOpenChange={() => setDeleteGuidelineId(null)} title="Delete Guideline?" description="This action cannot be undone.">
       <Button variant="destructive" onClick={handleDeleteGuideline}>
         Delete Permanently
       </Button>
-    </Dialog>
+    </Modal>
   </div>
   );
 }

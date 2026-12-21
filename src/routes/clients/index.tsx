@@ -22,7 +22,7 @@ export const Route = createFileRoute("/clients/")({
 });
 
 function ClientsRoute() {
-  const nav = useNavigate();
+  const nav = useNavigate({ from: "/clients/" });
   const search = Route.useSearch();
 
   const normalizedView =

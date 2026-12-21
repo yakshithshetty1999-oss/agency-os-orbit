@@ -83,10 +83,9 @@ export interface BrandPortfolioSearchParams {
 }
 
 export function BrandPortfolioDashboard() {
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/brands/dashboard/" });
   // Use route's useSearch for proper typing - requires route to have validateSearch
-  // @ts-expect-error - Route.useSearch() will be typed when used in a route with validateSearch
-  const search = useSearch();
+  const search = useSearch({ from: "/brands/dashboard/" });
   const { brands, clients, update } = useDemo();
   const [brandDialogOpen, setBrandDialogOpen] = useState(false);
   const [editingBrand, setEditingBrand] = useState<Brand | undefined>();

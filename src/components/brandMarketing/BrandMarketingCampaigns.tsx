@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -89,8 +90,8 @@ function getCampaignStatusIcon(status: Campaign["status"]) {
 
 export function BrandMarketingCampaigns() {
   const { brandId, isArchived, isValid } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/marketing/campaigns" });
+  const search = useSearch({ from: "/brand/marketing/campaigns" });
   const { update, campaigns: allCampaigns, marketingPlans } = useDemo();
 
   // Handle invalid brand context - show safe empty state
@@ -190,8 +191,8 @@ export function BrandMarketingCampaigns() {
     channel: "Content",
     campaignType: "",
     planId: "",
-    startDate: new Date().toISOString().split("T")[0],
-    endDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    startDate: new Date().toISOString().split("T")[0]!,
+    endDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
     plannedBudget: 0,
     budget: 0,
     platform: "Meta" as Campaign["platform"],
@@ -242,8 +243,8 @@ export function BrandMarketingCampaigns() {
       channel: "Content",
       campaignType: "",
       planId: "",
-      startDate: new Date().toISOString().split("T")[0],
-      endDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      startDate: new Date().toISOString().split("T")[0]!,
+      endDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
       plannedBudget: 0,
       budget: 0,
       platform: "Meta",
@@ -271,8 +272,8 @@ export function BrandMarketingCampaigns() {
       channel: campaign.channel || "Content",
       campaignType: campaign.campaignType || "",
       planId: campaign.planId || "",
-      startDate: campaign.startDate || new Date().toISOString().split("T")[0],
-      endDate: campaign.endDate || new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      startDate: campaign.startDate || new Date().toISOString().split("T")[0]!,
+      endDate: campaign.endDate || new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
       plannedBudget: campaign.plannedBudget || campaign.budget || 0,
       budget: campaign.budget || 0,
       platform: campaign.platform || "Meta",
@@ -291,8 +292,8 @@ export function BrandMarketingCampaigns() {
       channel: "Content",
       campaignType: "",
       planId: planId || "",
-      startDate: new Date().toISOString().split("T")[0],
-      endDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      startDate: new Date().toISOString().split("T")[0]!,
+      endDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
       plannedBudget: 0,
       budget: 0,
       platform: "Meta",

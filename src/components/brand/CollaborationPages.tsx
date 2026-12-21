@@ -26,7 +26,7 @@ import { can } from "@/lib/brand/model";
 export function MessagesPage() {
   const b = useBrand(),
     w = b.workspace;
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/brand/approvals" });
   const search = readBrandDrilldownSearch(useRouterState({ select: (s) => s.location.search }));
   const agencyId = search.agency;
   const setAgencyId = (agency: string) => void navigate({ to: ".", search: (previous) => ({ ...previous, agency }) });

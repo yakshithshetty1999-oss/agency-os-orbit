@@ -1,3 +1,4 @@
+import { Modal } from "@/components/brand/ui";
 // Agency Management Pages for Brand OS
 // Provides comprehensive agency management functionality
 
@@ -80,6 +81,10 @@ import { cn } from "@/lib/utils";
 import {
   type Agency,
   type AgencyAssignment,
+  type AssignmentStatus,
+  type ServiceStatus,
+  type ContractType,
+  type ContractStatus,
   type AgencyService,
   type AgencyContract,
   type AgencyMember,
@@ -123,7 +128,7 @@ export interface AgencyDirectorySearchParams {
 export function AgencyDirectory() {
   const { isValid, brandId } = useBrandMarketing();
   const navigate = useNavigate();
-  const search = useSearch();
+  const search = useSearch({ from: "/brand/agencies/" });
   const { update, agencies: allAgencies, agencyAssignments } = useDemo();
   const b = useBrand();
 
@@ -321,7 +326,7 @@ export function AgencyDirectory() {
 
       <div className="mb-6 grid gap-3 sm:grid-cols-4">
         <Kpi label="Total Agencies" value={String(allAgencies.length)} icon={Building2} iconClassName="text-blue-500" />
-        <Kpi label="Active / Onboarding" value={String(connectedCount)} icon={Check} iconClassName="text-green-500" tag="Connected" />
+        <Kpi label="Active / Onboarding" value={String(connectedCount)} icon={Check} iconClassName="text-green-500" hint="Connected" />
         <Kpi label="Services Offered" value={String(totalServices)} icon={Target} iconClassName="text-purple-500" />
         <Kpi label="Brands Served" value={String(totalBrandsServed)} icon={Building2} iconClassName="text-orange-500" />
       </div>
@@ -334,7 +339,7 @@ export function AgencyDirectory() {
                 key={v}
                 variant={view === v ? "default" : "outline"}
                 size="icon"
-                onClick={() => setView(v)}
+                onClick={() => setView(v === "grid" ? "grid" : "table")}
                 className="h-8 w-8"
                 aria-label={v === "grid" ? "Grid view" : "Table view"}
               >
@@ -396,7 +401,7 @@ export function AgencyDirectory() {
             <AgencyCard
               key={agency.id}
               agency={agency}
-              onEdit={handleEdit}
+              onEdit={() => handleEdit(agency)}
               onDelete={() => setDeleteAgencyId(agency.id)}
               onArchive={() => setArchiveAgencyId(agency.id)}
               isArchived={agency.status === "Archived"}
@@ -495,19 +500,19 @@ export function AgencyDirectory() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteAgencyId} onOpenChange={(open) => !open && setDeleteAgencyId(null)} title="Delete Agency?" description="This action cannot be undone. All assignments and history will be removed.">
+      <Modal open={!!deleteAgencyId} onOpenChange={(open) => !open && setDeleteAgencyId(null)} title="Delete Agency?" description="This action cannot be undone. All assignments and history will be removed.">
         <div className="flex justify-end gap-2 p-4">
           <Button variant="outline" onClick={() => setDeleteAgencyId(null)}>Cancel</Button>
           <Button variant="destructive" onClick={handleDelete}>Delete Permanently</Button>
         </div>
-      </Dialog>
+      </Modal>
 
-      <Dialog open={!!archiveAgencyId} onOpenChange={(open) => !open && setArchiveAgencyId(null)} title={agencies.find((a) => a.id === archiveAgencyId)?.status === "Archived" ? "Restore Agency?" : "Archive Agency?"} description={agencies.find((a) => a.id === archiveAgencyId)?.status === "Archived" ? "This will restore the agency to active status." : "This will archive the agency. Assignments will be paused."}>
+      <Modal open={!!archiveAgencyId} onOpenChange={(open) => !open && setArchiveAgencyId(null)} title={agencies.find((a) => a.id === archiveAgencyId)?.status === "Archived" ? "Restore Agency?" : "Archive Agency?"} description={agencies.find((a) => a.id === archiveAgencyId)?.status === "Archived" ? "This will restore the agency to active status." : "This will archive the agency. Assignments will be paused."}>
         <div className="flex justify-end gap-2 p-4">
           <Button variant="outline" onClick={() => setArchiveAgencyId(null)}>Cancel</Button>
           <Button variant={agencies.find((a) => a.id === archiveAgencyId)?.status === "Archived" ? "default" : "destructive"} onClick={handleArchive}>{agencies.find((a) => a.id === archiveAgencyId)?.status === "Archived" ? "Restore" : "Archive"}</Button>
         </div>
-      </Dialog>
+      </Modal>
     </div>
   );
 }
@@ -568,7 +573,7 @@ export interface AssignmentSearchParams {
 export function AgencyAssignments() {
   const { isValid, brandId: contextBrandId } = useBrandMarketing();
   const navigate = useNavigate();
-  const search = useSearch();
+  const search = useSearch({ from: "/brand/agencies/assignments" });
   const { update, agencyAssignments: allAssignments, agencies, brands } = useDemo();
   const b = useBrand();
 
@@ -634,7 +639,7 @@ export function AgencyAssignments() {
     assignedServices: [] as string[],
     scopeOfWork: "",
     isPrimary: false,
-    startDate: new Date().toISOString().split("T")[0],
+    startDate: new Date().toISOString().split("T")[0]!,
     endDate: "",
     status: "Active" as AssignmentStatus,
     internalOwner: "",
@@ -706,7 +711,7 @@ export function AgencyAssignments() {
       assignedServices: [],
       scopeOfWork: "",
       isPrimary: false,
-      startDate: new Date().toISOString().split("T")[0],
+      startDate: new Date().toISOString().split("T")[0]!,
       endDate: "",
       status: "Active",
       internalOwner: "",
@@ -731,7 +736,7 @@ export function AgencyAssignments() {
       <div className="mb-6 grid gap-3 sm:grid-cols-4">
         <Kpi label="Total Assignments" value={String(allAssignments.length)} icon={Users} iconClassName="text-blue-500" />
         <Kpi label="Active" value={String(activeAssignments.length)} icon={Check} iconClassName="text-green-500" />
-        <Kpi label="Primary" value={String(primaryCount)} icon={Star} iconClassName="text-yellow-500" tag="Per brand" />
+        <Kpi label="Primary" value={String(primaryCount)} icon={Star} iconClassName="text-yellow-500" hint="Per brand" />
         <Kpi label="Brands with Agencies" value={String(brandsWithAgencies)} icon={Building2} iconClassName="text-purple-500" />
       </div>
 
@@ -863,12 +868,12 @@ export function AgencyAssignments() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteAssignmentId} onOpenChange={(open) => !open && setDeleteAssignmentId(null)} title="Delete Assignment?" description="This action cannot be undone. Related services and contracts will be unlinked.">
+      <Modal open={!!deleteAssignmentId} onOpenChange={(open) => !open && setDeleteAssignmentId(null)} title="Delete Assignment?" description="This action cannot be undone. Related services and contracts will be unlinked.">
         <div className="flex justify-end gap-2 p-4">
           <Button variant="outline" onClick={() => setDeleteAssignmentId(null)}>Cancel</Button>
           <Button variant="destructive" onClick={handleDelete}>Delete Permanently</Button>
         </div>
-      </Dialog>
+      </Modal>
     </div>
   );
 }
@@ -888,7 +893,7 @@ export interface ServicesContractsSearchParams {
 export function ServicesContracts() {
   const { isValid } = useBrandMarketing();
   const navigate = useNavigate();
-  const search = useSearch();
+  const search = useSearch({ from: "/brand/agencies/services-contracts" });
   const { update, agencyServices: allServices, agencyContracts: allContracts, agencies, brands, agencyAssignments } = useDemo();
   const b = useBrand();
 
@@ -973,8 +978,8 @@ export function ServicesContracts() {
     title: "",
     reference: "",
     type: "SOW" as ContractType,
-    startDate: new Date().toISOString().split("T")[0],
-    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    startDate: new Date().toISOString().split("T")[0]!,
+    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!,
     renewalDate: "",
     noticePeriod: "60 days",
     status: "Draft" as ContractStatus,
@@ -1023,7 +1028,7 @@ export function ServicesContracts() {
   const handleNewContract = () => { setEditingContract(null); resetContractForm(); setContractDialogOpen(true); };
 
   const resetServiceForm = () => setServiceFormData({ agencyId: "", brandId: "", assignmentId: "", serviceName: "", description: "", category: "Paid Media", deliveryFrequency: "Ongoing", scope: "", status: "Active" });
-  const resetContractForm = () => setContractFormData({ agencyId: "", brandId: "", assignmentId: "", title: "", reference: "", type: "SOW", startDate: new Date().toISOString().split("T")[0], endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0], renewalDate: "", noticePeriod: "60 days", status: "Draft", documentRef: "", internalOwner: "", notes: "" });
+  const resetContractForm = () => setContractFormData({ agencyId: "", brandId: "", assignmentId: "", title: "", reference: "", type: "SOW", startDate: new Date().toISOString().split("T")[0]!, endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!, renewalDate: "", noticePeriod: "60 days", status: "Draft", documentRef: "", internalOwner: "", notes: "" });
 
   const activeAssignments = agencyAssignments.filter((a) => a.status === "Active");
 
@@ -1043,7 +1048,7 @@ export function ServicesContracts() {
       <div className="mb-6 grid gap-3 sm:grid-cols-4">
         <Kpi label="Active Services" value={String(activeServices)} icon={Target} iconClassName="text-blue-500" />
         <Kpi label="Active Contracts" value={String(activeContracts)} icon={FileText} iconClassName="text-green-500" />
-        <Kpi label="Expiring Soon" value={String(expiringSoon)} icon={Calendar} iconClassName="text-yellow-500" tag="Alert" />
+        <Kpi label="Expiring Soon" value={String(expiringSoon)} icon={Calendar} iconClassName="text-yellow-500" hint="Alert" />
         <Kpi label="Expired" value={String(expired)} icon={X} iconClassName="text-red-500" />
       </div>
 
@@ -1303,13 +1308,13 @@ export function ServicesContracts() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteServiceId} onOpenChange={(open) => !open && setDeleteServiceId(null)} title="Delete Service?" description="This action cannot be undone.">
+      <Modal open={!!deleteServiceId} onOpenChange={(open) => !open && setDeleteServiceId(null)} title="Delete Service?" description="This action cannot be undone.">
         <div className="flex justify-end gap-2 p-4"><Button variant="outline" onClick={() => setDeleteServiceId(null)}>Cancel</Button><Button variant="destructive" onClick={handleServiceDelete}>Delete Permanently</Button></div>
-      </Dialog>
+      </Modal>
 
-      <Dialog open={!!deleteContractId} onOpenChange={(open) => !open && setDeleteContractId(null)} title="Delete Contract?" description="This action cannot be undone.">
+      <Modal open={!!deleteContractId} onOpenChange={(open) => !open && setDeleteContractId(null)} title="Delete Contract?" description="This action cannot be undone.">
         <div className="flex justify-end gap-2 p-4"><Button variant="outline" onClick={() => setDeleteContractId(null)}>Cancel</Button><Button variant="destructive" onClick={handleContractDelete}>Delete Permanently</Button></div>
-      </Dialog>
+      </Modal>
     </div>
   );
 }
@@ -1332,7 +1337,7 @@ export interface DeliverablesSearchParams {
 export function AgencyDeliverables() {
   const { isValid, brandId: contextBrandId } = useBrandMarketing();
   const navigate = useNavigate();
-  const search = useSearch();
+  const search = useSearch({ from: "/brand/agencies/deliverables" });
   const { update, tasks: allTasks, agencies, brands, agencyAssignments } = useDemo();
   const b = useBrand();
 
@@ -1406,7 +1411,7 @@ export function AgencyDeliverables() {
     assignee: "",
     status: "Not Started" as "Not Started" | "In Progress" | "Review" | "Completed",
     priority: "Medium" as "Low" | "Medium" | "High" | "Urgent",
-    due: new Date().toISOString().split("T")[0],
+    due: new Date().toISOString().split("T")[0]!,
     project: "Agency deliverable",
     isAgencyDeliverable: true,
     agencyId: "",
@@ -1530,7 +1535,7 @@ export function AgencyDeliverables() {
       assignee: "",
       status: "Not Started",
       priority: "Medium",
-      due: new Date().toISOString().split("T")[0],
+      due: new Date().toISOString().split("T")[0]!,
       project: "Agency deliverable",
       isAgencyDeliverable: true,
       agencyId: "",
@@ -1572,11 +1577,11 @@ export function AgencyDeliverables() {
       {/* KPIs */}
       <div className="mb-6 grid gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
         <Kpi label="Total" value={String(totalCount)} icon={ClipboardList} iconClassName="text-blue-500" />
-        <Kpi label="Pending" value={String(pendingCount)} icon={Clock} iconClassName="text-gray-500" tag={pendingCount > 0 ? "Draft" : "—"} />
+        <Kpi label="Pending" value={String(pendingCount)} icon={Clock} iconClassName="text-gray-500" hint={pendingCount > 0 ? "Draft" : "—"} />
         <Kpi label="In Progress" value={String(inProgressCount)} icon={Loader} iconClassName="text-blue-500" />
         <Kpi label="In Review" value={String(reviewCount)} icon={Eye} iconClassName="text-yellow-500" />
         <Kpi label="Completed" value={String(completedCount)} icon={CheckCircle2} iconClassName="text-green-500" />
-        <Kpi label="Overdue" value={String(overdueCount)} icon={AlertTriangle} iconClassName="text-red-500" tag={overdueCount > 0 ? "Attention" : "Clear"} />
+        <Kpi label="Overdue" value={String(overdueCount)} icon={AlertTriangle} iconClassName="text-red-500" hint={overdueCount > 0 ? "Attention" : "Clear"} />
       </div>
 
       {/* Deliverable Status KPIs */}
@@ -1780,9 +1785,9 @@ export function AgencyDeliverables() {
       </Dialog>
 
       {/* Delete Dialog */}
-      <Dialog open={!!deleteDeliverableId} onOpenChange={(open) => !open && setDeleteDeliverableId(null)} title="Delete Deliverable?" description="This action cannot be undone. The underlying task record will be removed.">
+      <Modal open={!!deleteDeliverableId} onOpenChange={(open) => !open && setDeleteDeliverableId(null)} title="Delete Deliverable?" description="This action cannot be undone. The underlying task record will be removed.">
         <div className="flex justify-end gap-2 p-4"><Button variant="outline" onClick={() => setDeleteDeliverableId(null)}>Cancel</Button><Button variant="destructive" onClick={handleDelete}>Delete Permanently</Button></div>
-      </Dialog>
+      </Modal>
 
       {/* Review Dialog */}
       <Dialog open={reviewDialogOpen} onOpenChange={(open) => !open && (setReviewDialogOpen(false), setReviewingDeliverable(null), setReviewAction(null), setReviewComments(""))}>
@@ -1860,19 +1865,19 @@ export function AgencyPerformance() {
             </CardHeader>
             <CardContent className="space-y-4 pt-0">
               <div className="grid grid-cols-4 gap-3 text-center">
-                <div className="rounded-lg bg-muted/50 p-3"><p className="text-2xl font-bold">{latest.overallScore}/5</p><p className="text-xs text-muted-foreground">Overall</p></div>
-                <div className="rounded-lg bg-muted/50 p-3"><p className="text-2xl font-bold">{latest.onTimeDeliveryRate}%</p><p className="text-xs text-muted-foreground">On-time</p></div>
-                <div className="rounded-lg bg-muted/50 p-3"><p className="text-2xl font-bold">{latest.campaignPerformanceScore}/5</p><p className="text-xs text-muted-foreground">Campaigns</p></div>
-                <div className="rounded-lg bg-muted/50 p-3"><p className="text-2xl font-bold">{latest.qualityScore}/5</p><p className="text-xs text-muted-foreground">Quality</p></div>
+                <div className="rounded-lg bg-muted/50 p-3"><p className="text-2xl font-bold">{latest!.overallScore}/5</p><p className="text-xs text-muted-foreground">Overall</p></div>
+                <div className="rounded-lg bg-muted/50 p-3"><p className="text-2xl font-bold">{latest!.onTimeDeliveryRate}%</p><p className="text-xs text-muted-foreground">On-time</p></div>
+                <div className="rounded-lg bg-muted/50 p-3"><p className="text-2xl font-bold">{latest!.campaignPerformanceScore}/5</p><p className="text-xs text-muted-foreground">Campaigns</p></div>
+                <div className="rounded-lg bg-muted/50 p-3"><p className="text-2xl font-bold">{latest!.qualityScore}/5</p><p className="text-xs text-muted-foreground">Quality</p></div>
               </div>
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between"><span>Deliverables completed</span><span className="font-medium">{latest.deliverablesCompleted}</span></div>
-                <div className="flex justify-between"><span>Overdue</span><span className="font-medium text-destructive">{latest.deliverablesOverdue}</span></div>
-                <div className="flex justify-between"><span>Budget utilization</span><span className="font-medium">{latest.budgetUtilization}%</span></div>
-                <div className="flex justify-between"><span>Reviewed by</span><span className="font-medium">{latest.reviewedBy}</span></div>
-                <div className="flex justify-between"><span>Review date</span><span className="font-medium">{fmtDate(latest.reviewedAt)}</span></div>
+                <div className="flex justify-between"><span>Deliverables completed</span><span className="font-medium">{latest!.deliverablesCompleted}</span></div>
+                <div className="flex justify-between"><span>Overdue</span><span className="font-medium text-destructive">{latest!.deliverablesOverdue}</span></div>
+                <div className="flex justify-between"><span>Budget utilization</span><span className="font-medium">{latest!.budgetUtilization}%</span></div>
+                <div className="flex justify-between"><span>Reviewed by</span><span className="font-medium">{latest!.reviewedBy}</span></div>
+                <div className="flex justify-between"><span>Review date</span><span className="font-medium">{fmtDate(latest!.reviewedAt)}</span></div>
               </div>
-              <p className="text-xs text-muted-foreground line-clamp-3">{latest.internalNotes}</p>
+              <p className="text-xs text-muted-foreground line-clamp-3">{latest!.internalNotes}</p>
               <Button variant="outline" size="sm" className="w-full" asChild>
                 <Link to={`/brand/agencies/performance/${agency.id}`}>View Details <ArrowRight className="size-3.5 ml-1" /></Link>
               </Button>
@@ -1900,7 +1905,7 @@ export function AgencyPerformance() {
 
 export function AgencyAccess() {
   const { isValid } = useBrandMarketing();
-  const { agencyMembers, agencies, brands, agencyAssignments } = useDemo();
+  const { update, agencyMembers, agencies, brands, agencyAssignments } = useDemo();
   const b = useBrand();
 
   if (!isValid) {
@@ -2056,9 +2061,9 @@ export function AgencyAccess() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteMemberId} onOpenChange={(open) => !open && setDeleteMemberId(null)} title="Remove Member?" description="This will revoke their access to all assigned brands.">
+      <Modal open={!!deleteMemberId} onOpenChange={(open) => !open && setDeleteMemberId(null)} title="Remove Member?" description="This will revoke their access to all assigned brands.">
         <div className="flex justify-end gap-2 p-4"><Button variant="outline" onClick={() => setDeleteMemberId(null)}>Cancel</Button><Button variant="destructive" onClick={handleDelete}>Remove</Button></div>
-      </Dialog>
+      </Modal>
     </div>
   );
 }

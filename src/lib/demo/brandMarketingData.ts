@@ -40,6 +40,7 @@ export type ContentFormat =
   | "Other";
 
 export type CalendarEventType =
+  | "Meeting"
   | "Campaign Launch"
   | "Content Publish"
   | "Milestone"
@@ -450,6 +451,8 @@ export const demoMarketingCampaigns: MarketingCampaign[] = [
   },
   {
     id: "mc4",
+    impressions: 0,
+    clicks: 0,
     brandId: "b2",
     planId: "mp3",
     campaignId: "c4",
@@ -831,6 +834,7 @@ export const demoMarketingCalendarEvents: MarketingCalendarEvent[] = [
   },
   {
     id: "mce5",
+    campaignId: null,
     brandId: "b1",
     planId: "mp1",
     taskId: null,

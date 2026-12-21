@@ -20,7 +20,7 @@ export function MarketingReviewsPage() {
   const m = useMarketing();
   const d = m.data;
   const search = useSearch({ from: "/my-marketing/reviews" });
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/my-marketing/reviews" });
   const [openId, setOpenId] = useState<string | null>(search.report ?? null);
   const [feedback, setFeedback] = useState("");
   const [busy, setBusy] = useState(false);

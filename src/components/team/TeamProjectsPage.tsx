@@ -797,7 +797,7 @@ export function TeamProjectsPage() {
   const team = useTeam();
   const data = team.data;
   const clients = useDemo((state) => state.clients);
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/team-projects" });
   const search = useSearch({ from: "/team-projects" });
   const projects = projectsForFilters(data?.projects ?? [], search);
   const selectedProject =

@@ -86,7 +86,7 @@ export function AssistantHomePage() {
 export function IntelligencePage() {
   const a = useAssistant();
   const start = useStartConversation();
-  const nav = useNavigate();
+  const nav = useNavigate({ from: "/brand/ai-assistant/intelligence" });
   const reportParam = useSearch({ from: "/brand/ai-assistant/intelligence" }).report;
   const w = a.b.workspace, t = totals(w.campaigns), m = metrics(t);
   const [platform, setPlatform] = useState("All platforms");

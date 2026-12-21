@@ -467,7 +467,7 @@ export function PerformancePage({
 }) {
   const b = useBrand(),
     w = b.workspace;
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/brand/campaigns" });
   const search = readBrandDrilldownSearch(useRouterState({ select: (s) => s.location.search }));
   const channel = search.channel || "All channels";
   const setChannel = (channel: string) => void navigate({ to: ".", search: (previous) => ({ ...previous, channel, record: "" }) });

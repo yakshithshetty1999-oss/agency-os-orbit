@@ -25,7 +25,7 @@ export function MarketingInsightsPage() {
   const m = useMarketing();
   const d = m.data;
   const search = useSearch({ from: "/my-marketing/insights" });
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/my-marketing/insights" });
   const [creating, setCreating] = useSessionState("insight-new", false);
   const [f, setF] = useSessionState<Draft>("insight-form", blank);
   const [openId, setOpenId] = useSessionState<string | null>("insight-open", null);

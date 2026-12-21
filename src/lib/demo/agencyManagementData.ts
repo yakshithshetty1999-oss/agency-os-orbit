@@ -37,6 +37,8 @@ export type ContractStatus =
   | "Terminated";
 
 export interface Agency {
+  /** Legacy saved demo records may carry a retainer. New records do not invent one. */
+  retainer?: number;
   id: string;
   organizationId: string;
   name: string;

@@ -43,7 +43,7 @@ function isWorkspaceTab(value: string): value is WorkspaceTab {
 export function TeamWorkspacePage() {
   const team = useTeam();
   const search = useSearch({ from: "/team-workspace" });
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/team-workspace" });
   const selectedTab: WorkspaceTab =
     search.tab && isWorkspaceTab(search.tab) ? search.tab : "overview";
 

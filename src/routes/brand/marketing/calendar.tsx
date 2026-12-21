@@ -1,14 +1,16 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { BrandMarketingCalendar } from "@/components/brandMarketing/BrandMarketingCalendar";
 import { brandSeo } from "@/lib/brand/nav";
 
 export const Route = createFileRoute("/brand/marketing/calendar")({
-  validateSearch: {
-    query: String,
-    type: String,
-    status: String,
-    view: String,
-  },
+  validateSearch: z.object({
+    record: z.string().optional(),
+    query: z.string().optional(),
+    type: z.string().optional(),
+    status: z.string().optional(),
+    view: z.string().optional(),
+  }),
   head: () =>
     brandSeo(
       "Marketing Calendar",

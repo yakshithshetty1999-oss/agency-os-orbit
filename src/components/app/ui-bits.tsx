@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Inbox, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getProfileInitials } from "@/lib/profileIdentity";
 
 export function DemoBadge({ className, label = "DEMO DATA" }: { className?: string; label?: string }) {
@@ -96,13 +97,17 @@ export function StatusBadge({ status, className }: { status: string; className?:
   return <Badge variant="outline" className={cn("font-medium whitespace-nowrap", tones[map[status] ?? "muted"], className)}>{status}</Badge>;
 }
 
-export function EmptyState({ title, hint, action }: { title: string; hint: string; action?: ReactNode }) {
+type EmptyAction = { label: string; onClick: () => void; icon?: LucideIcon };
+export function EmptyState({ title, hint, description, action }: { title: string; hint?: string; description?: string; action?: ReactNode | EmptyAction }) {
+  const descriptor = action && typeof action === "object" && !isValidElement(action) && "label" in action ? action as EmptyAction : null;
+  const Icon = descriptor?.icon;
+  const actionNode = descriptor ? <Button onClick={descriptor.onClick}>{Icon && <Icon className="size-4" />}{descriptor.label}</Button> : action as ReactNode;
   return (
     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-10 text-center">
       <Inbox className="size-6 text-muted-foreground" />
       <p className="mt-2 text-sm font-medium">{title}</p>
-      <p className="mt-1 max-w-sm text-xs text-muted-foreground">{hint}</p>
-      {action && <div className="mt-4">{action}</div>}
+      <p className="mt-1 max-w-sm text-xs text-muted-foreground">{hint ?? description}</p>
+      {actionNode && <div className="mt-4">{actionNode}</div>}
     </div>
   );
 }

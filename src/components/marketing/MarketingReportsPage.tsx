@@ -44,7 +44,7 @@ const deltaProp = (on: boolean, current: number | null, previous: number | null)
 export function MarketingReportsPage() {
   const m = useMarketing();
   const search = useSearch({ from: "/my-marketing/reports" });
-  const navigate = useNavigate();
+  const navigate = useNavigate({ from: "/my-marketing/reports" });
   const campaigns = useDemo((s) => s.campaigns);
   const integrations = useDemo((s) => s.integrations);
   const { adSets, ads } = useAdData();

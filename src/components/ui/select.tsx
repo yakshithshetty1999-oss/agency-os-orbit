@@ -6,7 +6,18 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const Select = SelectPrimitive.Root;
+const EMPTY_SELECTION = "__ore_empty_selection__";
+function Select({ className, children, value, defaultValue, onValueChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root> & { className?: string }) {
+  const compact = className !== undefined;
+  return <SelectPrimitive.Root
+    {...props}
+    {...(value !== undefined ? { value: value === "" ? EMPTY_SELECTION : value } : {})}
+    {...(defaultValue !== undefined ? { defaultValue: defaultValue === "" ? EMPTY_SELECTION : defaultValue } : {})}
+    onValueChange={(next) => onValueChange?.(next === EMPTY_SELECTION ? "" : next)}
+  >
+    {compact ? <><SelectTrigger className={className}><SelectValue /></SelectTrigger><SelectContent>{children}</SelectContent></> : children}
+  </SelectPrimitive.Root>;
+}
 
 const SelectGroup = SelectPrimitive.Group;
 
@@ -115,6 +126,7 @@ const SelectItem = React.forwardRef<
       className,
     )}
     {...props}
+    value={props.value === "" ? EMPTY_SELECTION : props.value}
   >
     <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>

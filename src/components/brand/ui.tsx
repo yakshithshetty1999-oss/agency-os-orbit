@@ -183,7 +183,7 @@ export function Block({
     </section>
   );
 }
-export function FormField({ label, children, error }: { label: string; children: ReactNode; error?: string }) {
+export function FormField({ label, children, error, required }: { label: string; children: ReactNode; error?: string; required?: boolean }) {
   const generatedId = useId();
   const childProps = isValidElement(children) ? children.props as { id?: string; className?: string; "aria-describedby"?: string } : undefined;
   const controlId = childProps?.id ?? generatedId;
@@ -194,6 +194,7 @@ export function FormField({ label, children, error }: { label: string; children:
   const control = isValidElement(children)
     ? cloneElement(children as ReactElement<Record<string, unknown>>, {
         id: childProps?.id ?? controlId,
+        ...(required ? { required: true, "aria-required": true } : {}),
         ...(isGroup ? { role: "group", "aria-labelledby": `${generatedId}-label` } : {}),
         ...(error ? (isNativeSelect ? { invalid: true, describedBy } : { "aria-invalid": true, "aria-describedby": describedBy }) : {}),
         ...(isGroup && error ? { className: cn("rounded-md border border-destructive/50 p-2 focus-within:ring-2 focus-within:ring-destructive/30", childProps?.className) } : {}),

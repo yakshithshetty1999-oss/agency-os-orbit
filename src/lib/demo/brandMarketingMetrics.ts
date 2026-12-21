@@ -14,7 +14,7 @@ import type {
   CalendarEventType
 } from "./brandMarketingData";
 import type { Brand } from "./brandData";
-import type { Client } from "./data";
+import type { Campaign, Client } from "./data";
 
 export interface BrandMarketingSummary {
   plans: {
@@ -28,6 +28,7 @@ export interface BrandMarketingSummary {
   campaigns: {
     total: number;
     byStatus: Record<CampaignStatus, number>;
+    activeCount: number;
     totalPlannedBudget: number;
     totalActualSpend: number;
     totalImpressions: number;
@@ -58,7 +59,7 @@ export interface BrandMarketingSummary {
 export function summarizeBrandMarketing(
   brandId: string,
   plans: MarketingPlan[],
-  campaigns: MarketingCampaign[],
+  campaigns: (MarketingCampaign | Campaign)[],
   channels: MarketingChannel[],
   contentStrategies: ContentStrategy[],
   calendarEvents: MarketingCalendarEvent[],
@@ -86,7 +87,7 @@ export function summarizeBrandMarketing(
 
   // Campaign summary
   const campaignByStatus: Record<CampaignStatus, number> = {
-    Draft: 0, Planned: 0, Active: 0, Paused: 0, Completed: 0, Archived: 0,
+    Draft: 0, Planned: 0, Active: 0, Paused: 0, Completed: 0, Archived: 0, Learning: 0,
   };
   let totalCampaignPlannedBudget = 0;
   let totalCampaignActualSpend = 0;
@@ -97,11 +98,11 @@ export function summarizeBrandMarketing(
 
   brandCampaigns.forEach((c) => {
     campaignByStatus[c.status]++;
-    totalCampaignPlannedBudget += c.plannedBudget;
-    totalCampaignActualSpend += c.actualSpend;
+    totalCampaignPlannedBudget += c.plannedBudget ?? ("budget" in c ? c.budget : 0);
+    totalCampaignActualSpend += ("actualSpend" in c ? c.actualSpend : c.spend);
     totalCampaignImpressions += c.impressions;
     totalCampaignClicks += c.clicks;
-    totalCampaignConversions += c.conversions;
+    totalCampaignConversions += ("conversions" in c ? c.conversions : c.purchases);
     totalCampaignRevenue += c.revenue;
   });
 
@@ -139,7 +140,7 @@ export function summarizeBrandMarketing(
 
   brandCalendarEvents.forEach((e) => {
     calendarByType[e.type]++;
-    calendarByStatus[e.status]++;
+    calendarByStatus[e.status] = (calendarByStatus[e.status] ?? 0) + 1;
     if (new Date(e.startDate) >= now && e.status !== "Cancelled") {
       upcomingEvents++;
     }
@@ -157,6 +158,7 @@ export function summarizeBrandMarketing(
     campaigns: {
       total: brandCampaigns.length,
       byStatus: campaignByStatus,
+      activeCount: campaignByStatus.Active,
       totalPlannedBudget: totalCampaignPlannedBudget,
       totalActualSpend: totalCampaignActualSpend,
       totalImpressions: totalCampaignImpressions,

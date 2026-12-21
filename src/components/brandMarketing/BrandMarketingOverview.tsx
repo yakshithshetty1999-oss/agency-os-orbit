@@ -65,8 +65,8 @@ export interface BrandMarketingOverviewSearchParams {
 
 export function BrandMarketingOverview() {
   const { brandId, isArchived, isValid, workspace } = useBrandMarketing();
-  const navigate = useNavigate();
-  const search = useSearch();
+  const navigate = useNavigate({ from: "/brand/marketing/overview" });
+  const search = useSearch({ from: "/brand/marketing/overview" });
   const { update, marketingPlans, campaigns: allCampaigns, marketingChannels, marketingCalendarEvents, contentStrategies, marketingStrategies } = useDemo();
 
   // Handle invalid brand context - show safe empty state
@@ -313,7 +313,7 @@ function BrandMarketingOverviewTab({
             hint={activePlan ? `${activePlan.status} · ${inr(activePlan.spentBudget)} / ${inr(activePlan.budget)}` : "No active plan"}
             icon={Target}
             iconClassName="text-blue-500"
-            tag="Plan"
+            hint="Plan"
           />
           <Kpi
             label="Active Campaigns"
