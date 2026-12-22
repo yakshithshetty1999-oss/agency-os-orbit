@@ -153,7 +153,7 @@ export function BrandMarketingGuidelines() {
   const handleNewGuideline = () => {
     setEditingGuideline(null);
     const sortedGuidelines = [...guidelines].sort((a, b) => a.order - b.order);
-    const nextOrder = sortedGuidelines.length > 0 ? sortedGuidelines[sortedGuidelines.length - 1].order + 1 : 1;
+    const nextOrder = sortedGuidelines.length > 0 ? sortedGuidelines[sortedGuidelines.length - 1]!.order + 1 : 1;
     setFormData({
       title: "",
       category: "Visual",
@@ -217,7 +217,7 @@ export function BrandMarketingGuidelines() {
           value={String(new Set(guidelines.map((g) => g.category)).size)}
           icon={BookOpen}
           iconClassName="text-purple-500"
-          badge={["Visual", "Messaging", "Content", "Channel", "Other"].length}
+          hint={`${["Visual", "Messaging", "Content", "Channel", "Other"].length} categories`}
         />
       </div>
 

@@ -343,7 +343,7 @@ export function AgencyDetail({ agencyId }: { agencyId: string }) {
                 <span>ROAS {fmtRoas(roas(t.revenue, t.spend))}</span>
               </div>
               {campaigns.map((c) => (
-                <Link key={c.id} to="/brand/marketing/campaigns" search={{ record: c.id, agency: a.id }} className="block border-b py-3 text-sm hover:text-primary">
+                <Link key={c.id} to="/brand/marketing/campaigns" search={{ record: c.id }} className="block border-b py-3 text-sm hover:text-primary">
                   {c.name} · {fmtRoas(roas(c.revenue, c.spend))}
                 </Link>
               ))}

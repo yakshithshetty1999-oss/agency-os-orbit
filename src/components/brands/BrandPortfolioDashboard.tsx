@@ -74,12 +74,12 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface BrandPortfolioSearchParams {
-  query?: string;
-  status?: string;
-  category?: string;
-  client?: string;
-  dateFrom?: string;
-  dateTo?: string;
+  query?: string | undefined;
+  status?: string | undefined;
+  category?: string | undefined;
+  client?: string | undefined;
+  dateFrom?: string | undefined;
+  dateTo?: string | undefined;
 }
 
 export function BrandPortfolioDashboard() {
@@ -118,9 +118,9 @@ export function BrandPortfolioDashboard() {
   const updateSearch = (patch: Partial<BrandPortfolioSearchParams> | ((prev: BrandPortfolioSearchParams) => BrandPortfolioSearchParams)) => {
     void navigate({
       to: "/brands/dashboard",
-      search: (prev: BrandPortfolioSearchParams) => {
+      search: (prev) => {
         if (typeof patch === "function") {
-          return patch(prev) as BrandPortfolioSearchParams;
+          return patch(prev);
         }
         const next: BrandPortfolioSearchParams = { ...prev };
         Object.keys(patch).forEach((key) => {
@@ -450,7 +450,7 @@ export function BrandPortfolioDashboard() {
                       <TableRow key={brand.id}>
                         <TableCell>
                           <Link
-                            to={`/brands/${brand.id}`}
+                            to="/brands/$brandId" params={{ brandId: brand.id }}
                             className="flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <ClientDot color={brand.logoUrl || "var(--primary)"} name={brand.name} />
@@ -606,7 +606,7 @@ export function BrandPortfolioDashboard() {
               return (
                 <Card key={brand.id} className="p-3 hover:bg-muted/30 transition-colors">
                   <Link
-                    to={`/brands/${brand.id}`}
+                    to="/brands/$brandId" params={{ brandId: brand.id }}
                     className="flex items-center gap-3"
                   >
                     <ClientDot color={brand.logoUrl || "var(--primary)"} name={brand.name} />

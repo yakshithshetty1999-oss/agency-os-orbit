@@ -40,7 +40,6 @@ describe("Brand Expenses - Expense CRUD Operations", () => {
       expenseDate: "2026-01-15",
       dueDate: "2026-01-20",
       paymentStatus: "Pending",
-      paymentDate: undefined,
       paymentMethod: "Bank Transfer",
       referenceNumber: "TEST-001",
       description: "Test expense",

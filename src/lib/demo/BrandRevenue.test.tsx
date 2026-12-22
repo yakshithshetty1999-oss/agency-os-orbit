@@ -34,7 +34,6 @@ describe("Brand Revenue - Revenue CRUD Operations", () => {
       currency: "INR",
       revenueDate: "2026-01-15",
       paymentStatus: "Recognized",
-      paymentReceivedDate: undefined,
       referenceNumber: "REV-TEST-001",
       description: "Test revenue",
       createdAt: new Date().toISOString(),

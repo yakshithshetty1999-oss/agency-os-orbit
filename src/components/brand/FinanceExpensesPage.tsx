@@ -526,7 +526,7 @@ export function BrandFinanceExpenses() {
                   <SelectTrigger><SelectValue placeholder="Link to campaign" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">No Campaign</SelectItem>
-                    {campaigns.filter((c) => c.brandId === (formData.brandId || brandId)).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                    {campaigns.filter((c) => c.brandId === (formData.brandId || b.workspace.id)).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </FormField>

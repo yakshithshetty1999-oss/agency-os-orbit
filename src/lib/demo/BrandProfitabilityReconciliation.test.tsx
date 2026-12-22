@@ -189,7 +189,7 @@ describe("Canonical Invoice Integrity", () => {
 
     // Revenue records may reference bi2 (brand invoice) which is NOT in CRM invoices
     const brandInvoiceRefs = state.revenue.filter((r) => r.invoiceId).map((r) => r.invoiceId);
-    const brandOnlyInvoices = brandInvoiceRefs.filter((id) => !crmInvoiceIds.includes(id));
+    const brandOnlyInvoices = brandInvoiceRefs.filter((id) => id !== undefined && !crmInvoiceIds.includes(id));
 
     // bi2 is a brand-level invoice, not in CRM
     expect(brandOnlyInvoices).toContain("bi2");

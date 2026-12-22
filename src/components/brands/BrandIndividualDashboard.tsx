@@ -134,7 +134,7 @@ export function BrandIndividualDashboard() {
           actions={
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" asChild>
-                <Link to={`/brands/${brand.id}`}>
+                <Link to="/brands/$brandId" params={{ brandId: brand.id }}>
                   <ArrowUpRight className="size-3.5 mr-1" />
                   Brand Profile
                 </Link>

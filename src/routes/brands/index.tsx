@@ -30,7 +30,7 @@ function BrandsRoute() {
 
   const updateSearch = (patch: Partial<BrandsSearchParams>) => {
     void nav({
-      to: "/brands/",
+      to: "/brands",
       search: (prev) => {
         const prevView = prev.view === "grid" || prev.view === "table" ? prev.view : undefined;
         const next = {
@@ -52,7 +52,7 @@ function BrandsRoute() {
 
   const clearSearch = () => {
     void nav({
-      to: "/brands/",
+      to: "/brands",
       search: (prev) => (prev.view === "grid" || prev.view === "table" ? { view: prev.view } : {}),
       replace: true,
     });

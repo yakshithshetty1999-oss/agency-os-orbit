@@ -186,6 +186,7 @@ export function BrandMarketingPlans() {
     setEditDialogOpen(false);
     setEditingPlan(null);
     setFormData({
+      status: "Draft",
       name: "",
       description: "",
       objectives: [],
@@ -212,6 +213,7 @@ export function BrandMarketingPlans() {
   const handleOpenEdit = (plan: MarketingPlan) => {
     setEditingPlan(plan);
     setFormData({
+      status: plan.status,
       name: plan.name,
       description: plan.description,
       objectives: plan.objectives,
@@ -229,6 +231,7 @@ export function BrandMarketingPlans() {
   const handleNewPlan = () => {
     setEditingPlan(null);
     setFormData({
+      status: "Draft",
       name: "",
       description: "",
       objectives: [],

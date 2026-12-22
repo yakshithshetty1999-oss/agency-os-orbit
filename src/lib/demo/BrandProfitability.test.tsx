@@ -171,7 +171,7 @@ describe("Brand Profitability - Profit Calculations", () => {
       const brandCampaigns = state.campaigns.filter((c) => c.brandId === bId);
       const marketingSpend = brandCampaigns.reduce((sum, c) => sum + c.spend, 0);
       const agencyRetainers = state.agencies
-        .filter((a) => a.status === "Active" && a.brandId === bId)
+        .filter((a) => a.status === "Active" && state.agencyAssignments.some((assignment) => assignment.agencyId === a.id && assignment.brandId === bId))
         .reduce((sum, a) => sum + (a.retainer ?? 0), 0);
 
       const totalCosts = expenses + marketingSpend + agencyRetainers;

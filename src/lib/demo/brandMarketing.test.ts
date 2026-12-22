@@ -172,8 +172,8 @@ describe("Brand Marketing - Metrics", () => {
       const upcoming = getUpcomingCalendarEvents(events, 3);
       expect(upcoming.length).toBeLessThanOrEqual(3);
       for (let i = 1; i < upcoming.length; i++) {
-        expect(new Date(upcoming[i - 1].startDate).getTime()).toBeLessThanOrEqual(
-          new Date(upcoming[i].startDate).getTime()
+        expect(new Date(upcoming[i - 1]!.startDate).getTime()).toBeLessThanOrEqual(
+          new Date(upcoming[i]!.startDate).getTime()
         );
       }
     });
@@ -184,8 +184,8 @@ describe("Brand Marketing - Metrics", () => {
       const events = demoMarketingCalendarEvents.filter((e) => e.brandId === "b1");
       const overdue = getOverdueCalendarEvents(events);
       for (let i = 1; i < overdue.length; i++) {
-        expect(new Date(overdue[i - 1].endDate).getTime()).toBeLessThanOrEqual(
-          new Date(overdue[i].endDate).getTime()
+        expect(new Date(overdue[i - 1]!.endDate).getTime()).toBeLessThanOrEqual(
+          new Date(overdue[i]!.endDate).getTime()
         );
       }
     });

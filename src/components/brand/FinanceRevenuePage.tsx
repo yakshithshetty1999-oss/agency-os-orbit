@@ -108,7 +108,7 @@ export function BrandFinanceRevenue() {
   const filteredRevenue = useMemo(() => {
     return allRevenue.filter((rev) => {
       const matchesQuery = query.trim().length === 0 ||
-        rev.title.toLowerCase().includes(query.toLowerCase()) ||
+        (rev.title ?? rev.description).toLowerCase().includes(query.toLowerCase()) ||
         rev.description.toLowerCase().includes(query.toLowerCase()) ||
         rev.source.toLowerCase().includes(query.toLowerCase()) ||
         rev.referenceNumber.toLowerCase().includes(query.toLowerCase());
