@@ -118,6 +118,7 @@ export function BrandMarketingStrategy() {
     setEditDialogOpen(false);
   };
 
+  const [guidelineForm, setGuidelineForm] = useState({ title: "", category: "Visual" as BrandGuideline["category"], content: "", isRequired: true, order: 0 });
   const handleGuidelineSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editGuidelineId) return;
@@ -125,13 +126,13 @@ export function BrandMarketingStrategy() {
     update("brandGuidelines", (current: BrandGuideline[]) =>
       current.map((g) =>
         g.id === editGuidelineId
-          ? { ...g, ...formData, updatedAt: new Date().toISOString() }
+          ? { ...g, ...guidelineForm, updatedAt: new Date().toISOString() }
           : g,
       ),
     );
     toast.success("Guideline updated");
     setEditGuidelineId(null);
-    setFormData({
+    setGuidelineForm({
       title: "",
       category: "Visual",
       content: "",
@@ -152,7 +153,7 @@ export function BrandMarketingStrategy() {
 
   const handleOpenEditGuideline = (guideline: BrandGuideline) => {
     setEditGuidelineId(guideline.id);
-    setFormData({
+    setGuidelineForm({
       title: guideline.title,
       category: guideline.category,
       content: guideline.content,
@@ -163,7 +164,7 @@ export function BrandMarketingStrategy() {
 
   const handleNewGuideline = () => {
     setEditGuidelineId("new");
-    setFormData({
+    setGuidelineForm({
       title: "",
       category: "Visual",
       content: "",
@@ -180,7 +181,7 @@ export function BrandMarketingStrategy() {
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" asChild>
-              <Link to={`/brand/${brandId}/marketing`}>
+              <Link to="/brand/marketing/overview">
                 <ArrowLeft className="size-3.5 mr-1" />
                 Back to Marketing
               </Link>
@@ -425,8 +426,8 @@ export function BrandMarketingStrategy() {
       </section>
     </>
 
-    <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen} className="max-w-4xl">
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+    <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen} >
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{hasStrategy ? "Edit Marketing Strategy" : "Create Marketing Strategy"}</DialogTitle>
           <DialogDescription>
@@ -546,8 +547,8 @@ export function BrandMarketingStrategy() {
         <form onSubmit={handleGuidelineSubmit} className="space-y-5 pt-4">
           <FormField label="Title">
             <Input
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              value={guidelineForm.title}
+              onChange={(e) => setGuidelineForm({ ...guidelineForm, title: e.target.value })}
               placeholder="e.g., Logo Usage, Color Palette, Social Media Voice"
               required
             />
@@ -555,8 +556,8 @@ export function BrandMarketingStrategy() {
 
           <FormField label="Category">
             <select
-              value={formData.category}
-              onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
+              value={guidelineForm.category}
+              onChange={(e) => setGuidelineForm({ ...guidelineForm, category: e.target.value as any })}
               className="h-9 rounded-md border bg-card px-2 text-sm w-full"
               required
             >
@@ -570,8 +571,8 @@ export function BrandMarketingStrategy() {
 
           <FormField label="Content">
             <Textarea
-              value={formData.content}
-              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+              value={guidelineForm.content}
+              onChange={(e) => setGuidelineForm({ ...guidelineForm, content: e.target.value })}
               placeholder="Primary logo requires 24px clear space. Never stretch, rotate, or recolor..."
               className="min-h-[100px]"
               required
@@ -582,8 +583,8 @@ export function BrandMarketingStrategy() {
             <FormField label="Order">
               <Input
                 type="number"
-                value={formData.order}
-                onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
+                value={guidelineForm.order}
+                onChange={(e) => setGuidelineForm({ ...guidelineForm, order: parseInt(e.target.value) || 0 })}
                 className="w-full"
               />
             </FormField>
@@ -591,8 +592,8 @@ export function BrandMarketingStrategy() {
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
-                  checked={formData.isRequired}
-                  onChange={(e) => setFormData({ ...formData, isRequired: e.target.checked })}
+                  checked={guidelineForm.isRequired}
+                  onChange={(e) => setGuidelineForm({ ...guidelineForm, isRequired: e.target.checked })}
                   className="size-4 shrink-0"
                 />
                 <Label className="cursor-pointer">Required guideline</Label>

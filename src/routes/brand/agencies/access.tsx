@@ -4,7 +4,8 @@ import { AgencyAccess } from "@/components/brand/AgencyManagementPages";
 import { brandSeo } from "@/lib/brand/nav";
 
 export const Route = createFileRoute("/brand/agencies/access")({
-  validateSearch: z.object({}),
+  validateSearch: z.object({
+    record: z.string().optional(),}),
   head: () =>
     brandSeo(
       "Agency Access",

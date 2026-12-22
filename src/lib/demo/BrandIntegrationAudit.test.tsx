@@ -8,7 +8,7 @@ import { demoBudgets, demoExpenses, demoRevenue } from "./financeData";
 import { campaigns, invoices, clients, tasks } from "./seed.server";
 import { demoMarketingPlans, demoMarketingCampaigns } from "./brandMarketingData";
 import { demoAgencyContracts } from "./agencyManagementData";
-import { seed } from "./seed.server";
+import * as seed from "./seed.server";
 import { brandRoutePermission } from "@/lib/brand/nav";
 import { brandNavigation } from "@/lib/brand/nav";
 
@@ -126,7 +126,7 @@ describe("Brand OS Integration Audit", () => {
       const state = useDemo.getState();
       const brandIds = new Set(state.brands.map(b => b.id));
       const agencyIds = new Set(state.agencies.map(a => a.id));
-      const marketingCampaignIds = new Set(state.marketingCampaigns.map(c => c.id));
+      const marketingCampaignIds = new Set(state.campaigns.map(c => c.id));
 
       for (const expense of state.expenses) {
         expect(brandIds.has(expense.brandId)).toBe(true);
@@ -163,7 +163,7 @@ describe("Brand OS Integration Audit", () => {
       const assignmentIds = new Set(state.agencyAssignments.map(a => a.id));
       const campaignIds = new Set(state.campaigns.map(c => c.id));
       const marketingPlanIds = new Set(state.marketingPlans.map(mp => mp.id));
-      const marketingCampaignIds = new Set(state.marketingCampaigns.map(c => c.id));
+      const marketingCampaignIds = new Set(state.campaigns.map(c => c.id));
       const serviceIds = new Set(state.agencyServices.map(s => s.id));
 
       // Check budget references
@@ -460,7 +460,7 @@ describe("Brand OS Integration Audit", () => {
       const campaignSpend = state.campaigns.reduce((sum, c) => sum + c.spend, 0);
       const agencyRetainers = state.agencies
         .filter(a => a.status === "Active")
-        .reduce((sum, a) => sum + a.retainer, 0);
+        .reduce((sum, a) => sum + (a.retainer ?? 0), 0);
 
       const otherMarketingCosts = state.expenses
         .filter(e => ["Creative Production", "Content Production", "Software & Tools", "Operations", "Personnel", "Production & Logistics", "Consulting", "Other"].includes(e.category) && ["Paid", "Approved"].includes(e.paymentStatus))

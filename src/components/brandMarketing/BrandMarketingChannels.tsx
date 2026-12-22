@@ -1,3 +1,4 @@
+import { Save } from "lucide-react";
 import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -273,7 +274,7 @@ export function BrandMarketingChannels() {
       <div className="mb-6 grid gap-3 sm:grid-cols-4">
         <Kpi
           label="Total Channels"
-          value={String(demoMarketingChannels.filter((c) => c.brandId === brandId).length)}
+          value={String(marketingChannels.filter((c) => c.brandId === brandId).length)}
           icon={Globe}
           iconClassName="text-blue-500"
         />
@@ -289,7 +290,7 @@ export function BrandMarketingChannels() {
           value={String(Object.keys(typeCounts).filter((k) => typeCounts[k as ChannelType] > 0).length)}
           icon={Globe}
           iconClassName="text-purple-500"
-          tag={CHANNEL_TYPES.length} types
+          hint={`${CHANNEL_TYPES.length} types`}
         />
       </div>
 
@@ -337,10 +338,10 @@ export function BrandMarketingChannels() {
         <Card>
           <CardContent className="pt-0">
             <EmptyState
-              title={demoMarketingChannels.filter((c) => c.brandId === brandId).length === 0 ? "No marketing channels yet" : "No channels match filters"}
-              hint={demoMarketingChannels.filter((c) => c.brandId === brandId).length === 0 ? "Connect your marketing channels to track performance and manage campaigns." : "Try adjusting your search or filters."}
+              title={marketingChannels.filter((c) => c.brandId === brandId).length === 0 ? "No marketing channels yet" : "No channels match filters"}
+              hint={marketingChannels.filter((c) => c.brandId === brandId).length === 0 ? "Connect your marketing channels to track performance and manage campaigns." : "Try adjusting your search or filters."}
               action={
-                demoMarketingChannels.filter((c) => c.brandId === brandId).length === 0 ? (
+                marketingChannels.filter((c) => c.brandId === brandId).length === 0 ? (
                   <Button size="sm" onClick={handleNewChannel}>
                     <Plus className="size-3.5 mr-1" />
                     Add Channel
@@ -377,7 +378,7 @@ export function BrandMarketingChannels() {
                     <Badge className={getChannelStatusBadge(channel.status)}>{channel.status}</Badge>
                     <div className="flex items-center gap-1 shrink-0">
                       <Button variant="ghost" size="icon" className="size-8" asChild>
-                        <Link to={`/brand/${brandId}/marketing/channels/${channel.id}`}>
+                        <Link to="/brand/marketing/channels" search={{ record: channel.id }}>
                           <ArrowRight className="size-4" />
                         </Link>
                       </Button>
@@ -396,8 +397,8 @@ export function BrandMarketingChannels() {
         </div>
       )}
 
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen} className="max-w-2xl">
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingChannel ? "Edit Marketing Channel" : "Add Marketing Channel"}</DialogTitle>
             <DialogDescription>

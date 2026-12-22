@@ -213,7 +213,7 @@ export function FinanceOverviewPage() {
         description="Brand-level financial KPIs, trends and summaries."
         actions={
           <Button size="sm" variant="outline" asChild>
-            <Link to={`/brand/${brandId}`}>
+            <Link to="/brand">
               <ArrowUpRight className="size-3.5 mr-1" />
               Brand Profile
             </Link>
@@ -430,7 +430,7 @@ export function FinanceOverviewPage() {
                 <TableCell>{inv.due}</TableCell>
                 <TableCell>
                   <Button variant="ghost" size="icon" asChild>
-                    <Link to={`/invoices?invoice=${inv.id}`}>
+                    <Link to="/brand/finance/invoices-payments" search={{ query: inv.id }}>
                       <ArrowUpRight className="size-3.5" />
                     </Link>
                   </Button>

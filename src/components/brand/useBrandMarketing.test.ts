@@ -148,7 +148,7 @@ describe("Brand Context Security - resolveBrand", () => {
   it("returns null when brand has different agencyId (cross-organization)", () => {
     const brandsWithDifferentAgency: Brand[] = [
       {
-        ...demoBrands[0],
+        ...demoBrands[0]!,
         agencyId: "different-agency-id",
       },
     ];
@@ -161,7 +161,7 @@ describe("Brand Context Security - resolveBrand", () => {
   it("returns archived brand but marks it as archived", () => {
     const brandsWithArchived: Brand[] = [
       {
-        ...demoBrands[3],
+        ...demoBrands[3]!,
         brandWorkspaceId: "nordic-nest",
       },
     ];
@@ -213,7 +213,7 @@ describe("Brand Context Security - Organization Isolation", () => {
   it("rejects brand from different organization even with matching workspace", () => {
     const brandsCrossOrg: Brand[] = [
       {
-        ...demoBrands[0],
+        ...demoBrands[0]!,
         agencyId: "different-organization-id",
       },
     ];
@@ -236,7 +236,7 @@ describe("Brand Context Security - Archived Brand Handling", () => {
   it("resolves archived brand but caller must enforce read-only", () => {
     const brandsWithArchived: Brand[] = [
       {
-        ...demoBrands[3],
+        ...demoBrands[3]!,
         brandWorkspaceId: "nordic-nest",
       },
     ];
@@ -257,8 +257,8 @@ describe("Brand Context Security - Cross-Workspace Isolation", () => {
 
     // Add brandWorkspaceId to b2 for this test
     const brandsWithTwoValid: Brand[] = [
-      demoBrands[0], // b1 with brandWorkspaceId: "evolving-apes"
-      { ...demoBrands[1], brandWorkspaceId: "some-other-id" }, // b2 with brandWorkspaceId
+      demoBrands[0]!, // b1 with brandWorkspaceId: "evolving-apes"
+      { ...demoBrands[1]!, brandWorkspaceId: "some-other-id" }, // b2 with brandWorkspaceId
     ];
 
     const brand1 = resolveBrand(workspace1, brandsWithTwoValid);

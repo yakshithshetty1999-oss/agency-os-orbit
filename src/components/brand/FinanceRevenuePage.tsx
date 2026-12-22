@@ -228,7 +228,7 @@ export function BrandFinanceRevenue() {
   const handleOpenEdit = (revenue: Revenue) => {
     setEditingRevenue(revenue);
     setFormData({
-      title: revenue.title,
+      title: revenue.title ?? revenue.description,
       description: revenue.description,
       category: revenue.category,
       source: revenue.source,

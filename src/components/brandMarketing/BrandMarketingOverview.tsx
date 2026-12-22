@@ -1,3 +1,4 @@
+import type { MarketingStrategy, ContentStrategy } from "@/lib/demo/brandMarketingData";
 import { useMemo } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -49,6 +50,7 @@ import {
   MARKETING_PLAN_STATUSES,
   CHANNEL_TYPES,
   getPlanStatusBadge,
+  getCampaignStatusBadge,
   getChannelStatusBadge,
   getCalendarEventColor,
 } from "@/lib/demo/brandMarketingData";
@@ -164,7 +166,7 @@ export function BrandMarketingOverview() {
         actions={
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" asChild>
-              <Link to={`/brand/${brandId}`}>
+              <Link to="/brand">
                 <ArrowUpRight className="size-3.5 mr-1" />
                 Brand Profile
               </Link>
@@ -189,7 +191,7 @@ export function BrandMarketingOverview() {
               <p className="font-medium text-destructive">Brand Archived</p>
               <p className="text-sm text-muted-foreground">
                 This brand has been archived. Marketing data is shown in read-only mode.{" "}
-                <Link to={`/brand/${brandId}`} className="text-destructive underline">
+                <Link to="/brand" className="text-destructive underline">
                   View brand profile
                 </Link>
               </p>
@@ -216,7 +218,7 @@ export function BrandMarketingOverview() {
               variant={view === v.value ? "secondary" : "ghost"}
               size="sm"
               className="min-h-9 gap-1.5 px-2.5"
-              onClick={() => updateSearch({ view: v.value })}
+              onClick={() => updateSearch({ view: v.value === "plans" || v.value === "campaigns" || v.value === "channels" || v.value === "calendar" ? v.value : "overview" })}
             >
               <v.icon className="size-3.5" />
               {v.label}
@@ -297,12 +299,14 @@ function BrandMarketingOverviewTab({
   activePlan: MarketingPlan | undefined;
   activeCampaigns: Campaign[];
   upcomingEvents: MarketingCalendarEvent[];
-  strategy: typeof demoMarketingStrategies[0] | undefined;
-  contentStrategies: typeof demoContentStrategies;
+  strategy: MarketingStrategy | undefined;
+  contentStrategies: ContentStrategy[];
   plans: MarketingPlan[];
   campaigns: Campaign[];
   channels: MarketingChannel[];
 }) {
+  const navigate = useNavigate({ from: "/brand/marketing/overview" });
+  const updateSearch = (patch: Partial<BrandMarketingOverviewSearchParams>) => void navigate({ to: ".", search: (previous) => ({ ...previous, ...patch }), replace: true });
   return (
     <>
       <section aria-label="Marketing KPIs" className="mb-6">
@@ -313,7 +317,6 @@ function BrandMarketingOverviewTab({
             hint={activePlan ? `${activePlan.status} · ${inr(activePlan.spentBudget)} / ${inr(activePlan.budget)}` : "No active plan"}
             icon={Target}
             iconClassName="text-blue-500"
-            hint="Plan"
           />
           <Kpi
             label="Active Campaigns"
@@ -321,7 +324,7 @@ function BrandMarketingOverviewTab({
             hint={`${summary.campaigns.total} total campaigns`}
             icon={PieChart}
             iconClassName="text-green-500"
-            tag={summary.campaigns.activeCount > 0 ? "Running" : "Demo"}
+            badge={summary.campaigns.activeCount > 0 ? "Running" : "Demo"}
           />
           <Kpi
             label="Total Spend (Active)"
@@ -355,7 +358,7 @@ function BrandMarketingOverviewTab({
             <h2 className="ds-section-title font-semibold">Active Marketing Plan</h2>
             {activePlan && (
               <Button variant="ghost" size="sm" asChild>
-                <Link to={`/brand/marketing/overview?view=plans`}>
+                <Link to="/brand/marketing/overview" search={{ view: "plans" }}>
                   View All <ArrowRight className="size-3.5 ml-1" />
                 </Link>
               </Button>
@@ -380,12 +383,12 @@ function BrandMarketingOverviewTab({
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Button variant="outline" size="sm" asChild>
-                      <Link to={`/brand/marketing/overview?view=plans`}>
+                      <Link to="/brand/marketing/overview" search={{ view: "plans" }}>
                         View Details
                       </Link>
                     </Button>
                     <Button size="sm" asChild>
-                      <Link to={`/brand/marketing/overview?view=campaigns`}>
+                      <Link to="/brand/marketing/overview" search={{ view: "campaigns" }}>
                         <Plus className="size-3.5 mr-1" />
                         Add Campaign
                       </Link>
@@ -448,7 +451,7 @@ function BrandMarketingOverviewTab({
           <div className="flex items-center justify-between">
             <h2 className="ds-section-title font-semibold">Active Campaigns</h2>
             <Button variant="ghost" size="sm" asChild>
-              <Link to={`/brand/marketing/overview?view=campaigns`}>
+              <Link to="/brand/marketing/overview" search={{ view: "campaigns" }}>
                 View All <ArrowRight className="size-3.5 ml-1" />
               </Link>
             </Button>
@@ -461,7 +464,7 @@ function BrandMarketingOverviewTab({
                   {activeCampaigns.slice(0, 3).map((campaign) => (
                     <Link
                       key={campaign.id}
-                      to={`/brand/marketing/overview?view=campaigns`}
+                      to="/brand/marketing/overview" search={{ view: "campaigns" }}
                       className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/30 transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -475,7 +478,7 @@ function BrandMarketingOverviewTab({
                       </div>
                       <div className="flex items-center gap-3 text-right">
                         <div className="text-right">
-                          <p className="font-medium text-green-600">{fmtRoas(campaign.actualSpend > 0 ? campaign.revenue / campaign.actualSpend : 0)}</p>
+                          <p className="font-medium text-green-600">{fmtRoas(campaign.spend > 0 ? campaign.revenue / campaign.spend : 0)}</p>
                           <p className="text-xs text-muted-foreground">ROAS</p>
                         </div>
                         <Badge className={getCampaignStatusBadge(campaign.status)}>{campaign.status}</Badge>
@@ -614,7 +617,7 @@ function BrandMarketingOverviewTab({
           <div className="flex items-center justify-between mb-4">
             <h2 className="ds-section-title font-semibold">Upcoming Marketing Activities</h2>
             <Button variant="ghost" size="sm" asChild>
-              <Link to={`/brand/marketing/overview?view=calendar`}>
+              <Link to="/brand/marketing/overview" search={{ view: "calendar" }}>
                 View Calendar <ArrowRight className="size-3.5 ml-1" />
               </Link>
             </Button>
@@ -626,7 +629,7 @@ function BrandMarketingOverviewTab({
                   {upcomingEvents.map((event) => (
                     <Link
                       key={event.id}
-                      to={`/brand/marketing/overview?view=calendar`}
+                      to="/brand/marketing/overview" search={{ view: "calendar" }}
                       className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/30 transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -692,7 +695,7 @@ function BrandMarketingPlansTab({
   });
 
   const sortedPlans = [...filteredPlans].sort((a, b) =>
-    new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    new Date(b.updatedAt ?? "").getTime() - new Date(a.updatedAt ?? "").getTime()
   );
 
   return (
@@ -763,12 +766,12 @@ function BrandMarketingPlansTab({
                   </div>
                   <div className="flex items-center gap-2 shrink-0 p-4 border-l">
                     <Button variant="outline" size="sm" asChild>
-                      <Link to={`/brand/marketing/plans/${plan.id}`}>
+                      <Link to="/brand/marketing/plans" search={{ record: plan.id }}>
                         View Details
                       </Link>
                     </Button>
                     <Button size="sm" asChild>
-                      <Link to={`/brand/marketing/overview?view=campaigns`}>
+                      <Link to="/brand/marketing/overview" search={{ view: "campaigns" }}>
                         <Plus className="size-3.5 mr-1" />
                         Add Campaign
                       </Link>
@@ -802,14 +805,14 @@ function BrandMarketingCampaignsTab({
   const filteredCampaigns = campaigns.filter((campaign) => {
     const matchesQuery = query.trim().length === 0 ||
       campaign.name.toLowerCase().includes(query.toLowerCase()) ||
-      campaign.description.toLowerCase().includes(query.toLowerCase()) ||
+      (campaign.description ?? "").toLowerCase().includes(query.toLowerCase()) ||
       campaign.objective.toLowerCase().includes(query.toLowerCase());
     const matchesStatus = status === "all" || campaign.status === status;
     return matchesQuery && matchesStatus;
   });
 
   const sortedCampaigns = [...filteredCampaigns].sort((a, b) =>
-    new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    new Date(b.updatedAt ?? "").getTime() - new Date(a.updatedAt ?? "").getTime()
   );
 
   return (
@@ -871,21 +874,21 @@ function BrandMarketingCampaignsTab({
                     </div>
                     <div className="min-w-0">
                       <p className="font-medium truncate">{campaign.name}</p>
-                      <p className="text-xs text-muted-foreground">{campaign.channel} · {campaign.campaignType} · {fmtDate(campaign.startDate)} – {fmtDate(campaign.endDate)}</p>
+                      <p className="text-xs text-muted-foreground">{campaign.channel} · {campaign.campaignType} · {fmtDate(campaign.startDate ?? "")} – {fmtDate(campaign.endDate ?? "")}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="text-right hidden sm:block">
-                      <p className="font-medium text-green-600">{fmtRoas(campaign.actualSpend > 0 ? campaign.revenue / campaign.actualSpend : 0)}</p>
+                      <p className="font-medium text-green-600">{fmtRoas(campaign.spend > 0 ? campaign.revenue / campaign.spend : 0)}</p>
                       <p className="text-xs text-muted-foreground">ROAS</p>
                     </div>
                     <div className="text-right hidden sm:block">
-                      <p className="font-medium">{inr(campaign.actualSpend)}</p>
+                      <p className="font-medium">{inr(campaign.spend)}</p>
                       <p className="text-xs text-muted-foreground">Spend</p>
                     </div>
                     <Badge className={getCampaignStatusBadge(campaign.status)}>{campaign.status}</Badge>
                     <Button variant="ghost" size="icon" className="size-9" asChild>
-                      <Link to={`/brand/marketing/campaigns/${campaign.id}`}>
+                      <Link to="/brand/marketing/campaigns" search={{ record: campaign.id }}>
                         <ArrowRight className="size-4" />
                       </Link>
                     </Button>
@@ -1003,12 +1006,12 @@ function BrandMarketingChannelsTab({
                   </div>
                   <div className="mt-4 pt-4 border-t flex items-center justify-end gap-2">
                     <Button variant="ghost" size="sm" asChild>
-                      <Link to={`/brand/marketing/channels/${channel.id}`}>
+                      <Link to="/brand/marketing/channels" search={{ record: channel.id }}>
                         View Details
                       </Link>
                     </Button>
                     <Button size="sm" asChild>
-                      <Link to={`/brand/marketing/overview?view=campaigns`}>
+                      <Link to="/brand/marketing/overview" search={{ view: "campaigns" }}>
                         <Plus className="size-3.5 mr-1" />
                         Campaign
                       </Link>
@@ -1032,7 +1035,7 @@ function BrandMarketingCalendarTab({
 }: {
   calendarEvents: MarketingCalendarEvent[];
   plans: MarketingPlan[];
-  campaigns: MarketingCampaign[];
+  campaigns: Campaign[];
   onUpdateSearch: (patch: Partial<BrandMarketingOverviewSearchParams>) => void;
 }) {
   const sortedEvents = [...calendarEvents].sort((a, b) =>
@@ -1080,7 +1083,7 @@ function BrandMarketingCalendarTab({
                 return (
                   <Link
                     key={event.id}
-                    to={`/brand/marketing/calendar/${event.id}`}
+                    to="/brand/marketing/calendar" search={{ record: event.id }}
                     className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">

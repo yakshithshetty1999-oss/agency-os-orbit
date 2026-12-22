@@ -4,7 +4,9 @@ import { AgencyPerformance } from "@/components/brand/AgencyManagementPages";
 import { brandSeo } from "@/lib/brand/nav";
 
 export const Route = createFileRoute("/brand/agencies/performance")({
-  validateSearch: z.object({}),
+  validateSearch: z.object({
+    record: z.string().optional(),
+    agencyId: z.string().optional(),}),
   head: () =>
     brandSeo(
       "Agency Performance",

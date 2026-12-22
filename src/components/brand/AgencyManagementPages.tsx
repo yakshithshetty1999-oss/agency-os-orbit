@@ -376,7 +376,7 @@ export function AgencyDirectory() {
               {AGENCY_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Select value={type} onValueChange={(v) => updateSearch({ type: v })}>
+          <Select value={type} onValueChange={(v) => updateSearch({ type: v === "services" ? "services" : "contracts" })}>
             <SelectTrigger className="w-44"><SelectValue placeholder="All types" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All types</SelectItem>
@@ -426,7 +426,7 @@ export function AgencyDirectory() {
               {agencies.map((agency) => (
                 <TableRow key={agency.id}>
                   <TableCell>
-                    <Link to={`/brand/agencies/${agency.id}`} className="font-medium hover:text-primary">{agency.name}</Link>
+                    <Link to="/brand/agencies" search={{ record: agency.id }} className="font-medium hover:text-primary">{agency.name}</Link>
                     <p className="text-xs text-muted-foreground">{agency.primaryContact} · {agency.contactEmail}</p>
                   </TableCell>
                   <TableCell><Badge variant="secondary">{agency.type}</Badge></TableCell>
@@ -788,7 +788,7 @@ export function AgencyAssignments() {
               return (
                 <TableRow key={assignment.id}>
                   <TableCell>
-                    <Link to={`/brand/agencies/assignments/${assignment.id}`} className="font-medium hover:text-primary">{assignment.assignmentName}</Link>
+                    <Link to="/brand/agencies/assignments" search={{ record: assignment.id }} className="font-medium hover:text-primary">{assignment.assignmentName}</Link>
                     <p className="text-xs text-muted-foreground">{assignment.scopeOfWork.slice(0, 80)}{assignment.scopeOfWork.length > 80 ? "…" : ""}</p>
                   </TableCell>
                   <TableCell>{brand?.name || "Unknown Brand"}</TableCell>
@@ -1055,7 +1055,7 @@ export function ServicesContracts() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 border-b pb-1">
           {["services", "contracts"].map((v) => (
-            <Button key={v} variant={type === v ? "default" : "outline"} size="sm" onClick={() => updateSearch({ type: v })}>
+            <Button key={v} variant={type === v ? "default" : "outline"} size="sm" onClick={() => updateSearch({ type: v === "services" ? "services" : "contracts" })}>
               {v.charAt(0).toUpperCase() + v.slice(1)} <span className="ml-1 rounded bg-muted px-1.5 py-0.5 text-[10px]">{type === "services" ? services.length : contracts.length}</span>
             </Button>
           ))}
@@ -1107,7 +1107,7 @@ export function ServicesContracts() {
                 return (
                   <TableRow key={service.id}>
                     <TableCell>
-                      <Link to={`/brand/agencies/services-contracts/services/${service.id}`} className="font-medium hover:text-primary">{service.serviceName}</Link>
+                      <Link to="/brand/agencies/services-contracts" search={{ record: service.id }} className="font-medium hover:text-primary">{service.serviceName}</Link>
                       <p className="text-xs text-muted-foreground">{service.description.slice(0, 60)}…</p>
                     </TableCell>
                     <TableCell>{agency?.name || "Unknown"}</TableCell>
@@ -1149,7 +1149,7 @@ export function ServicesContracts() {
                 return (
                   <TableRow key={contract.id}>
                     <TableCell>
-                      <Link to={`/brand/agencies/services-contracts/contracts/${contract.id}`} className="font-medium hover:text-primary">{contract.title}</Link>
+                      <Link to="/brand/agencies/services-contracts" search={{ record: contract.id }} className="font-medium hover:text-primary">{contract.title}</Link>
                       <p className="text-xs text-muted-foreground">{contract.reference}</p>
                     </TableCell>
                     <TableCell>{agency?.name || "Unknown"}</TableCell>
@@ -1671,7 +1671,7 @@ export function AgencyDeliverables() {
               return (
                 <TableRow key={deliverable.id} className={isOverdue && deliverable.status !== "Completed" ? "bg-destructive/5" : ""}>
                   <TableCell>
-                    <Link to={`/projects?task=${deliverable.id}`} className="font-medium hover:text-primary">{deliverable.title}</Link>
+                    <Link to="/projects" search={{ task: deliverable.id }} className="font-medium hover:text-primary">{deliverable.title}</Link>
                     <p className="text-xs text-muted-foreground">{deliverable.project}</p>
                   </TableCell>
                   <TableCell>{agency?.name || "—"}</TableCell>
@@ -1879,7 +1879,7 @@ export function AgencyPerformance() {
               </div>
               <p className="text-xs text-muted-foreground line-clamp-3">{latest!.internalNotes}</p>
               <Button variant="outline" size="sm" className="w-full" asChild>
-                <Link to={`/brand/agencies/performance/${agency.id}`}>View Details <ArrowRight className="size-3.5 ml-1" /></Link>
+                <Link to="/brand/agencies/performance" search={{ record: agency.id }}>View Details <ArrowRight className="size-3.5 ml-1" /></Link>
               </Button>
             </CardContent>
           </Card>
@@ -1889,7 +1889,7 @@ export function AgencyPerformance() {
             <CardContent className="pt-6 text-center">
               <p className="text-sm text-muted-foreground">No performance review yet for {agency.name}</p>
               <Button variant="outline" size="sm" className="mt-3" asChild>
-                <Link to={`/brand/agencies/performance/new?agency=${agency.id}`}>Create Review <Plus className="size-3.5 ml-1" /></Link>
+                <Link to="/brand/agencies/performance" search={{ agencyId: agency.id }}>Create Review <Plus className="size-3.5 ml-1" /></Link>
               </Button>
             </CardContent>
           </Card>

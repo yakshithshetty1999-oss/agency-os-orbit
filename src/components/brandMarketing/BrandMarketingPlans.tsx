@@ -1,3 +1,4 @@
+import { Save } from "lucide-react";
 import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -140,6 +141,7 @@ export function BrandMarketingPlans() {
   const [deletePlanId, setDeletePlanId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
+    status: "Draft" as MarketingPlan["status"],
     name: "",
     description: "",
     objectives: [] as string[],
@@ -375,12 +377,12 @@ export function BrandMarketingPlans() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0 p-4 border-l">
                     <Button variant="outline" size="sm" asChild>
-                      <Link to={`/brand/${brandId}/marketing/plans/${plan.id}`}>
+                      <Link to="/brand/marketing/plans" search={{ record: plan.id }}>
                         View Details
                       </Link>
                     </Button>
                     <Button size="sm" asChild>
-                      <Link to={`/brand/${brandId}/marketing/campaigns?planId=${plan.id}`}>
+                      <Link to="/brand/marketing/campaigns" search={{ planId: plan.id }}>
                         <Plus className="size-3.5 mr-1" />
                         Add Campaign
                       </Link>
@@ -399,8 +401,8 @@ export function BrandMarketingPlans() {
         </div>
       )}
 
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen} className="max-w-3xl">
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingPlan ? "Edit Marketing Plan" : "Create Marketing Plan"}</DialogTitle>
             <DialogDescription>

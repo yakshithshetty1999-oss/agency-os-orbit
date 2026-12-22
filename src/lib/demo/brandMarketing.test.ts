@@ -30,7 +30,7 @@ import {
   type MarketingCalendarEvent,
 } from "./brandMarketingData";
 import { demoBrands } from "./brandData";
-import { clients } from "./data";
+import { clients } from "./seed.server";
 
 describe("Brand Marketing - Metrics", () => {
   const brandId = "b1";
@@ -100,13 +100,13 @@ describe("Brand Marketing - Metrics", () => {
     it("filters by status", () => {
       const filtered = filterMarketingPlans(demoMarketingPlans, { status: "Active", brandId: "b1" });
       expect(filtered.length).toBe(1);
-      expect(filtered[0].status).toBe("Active");
+      expect(filtered[0]!.status).toBe("Active");
     });
 
     it("filters by brand", () => {
       const filtered = filterMarketingPlans(demoMarketingPlans, { brandId: "b2" });
       expect(filtered.length).toBe(1);
-      expect(filtered[0].brandId).toBe("b2");
+      expect(filtered[0]!.brandId).toBe("b2");
     });
   });
 
@@ -132,7 +132,7 @@ describe("Brand Marketing - Metrics", () => {
     it("filters by channel", () => {
       const filtered = filterMarketingCampaigns(demoMarketingCampaigns, { channel: "Content", brandId: "b1" });
       expect(filtered.length).toBe(1);
-      expect(filtered[0].channel).toBe("Content");
+      expect(filtered[0]!.channel).toBe("Content");
     });
   });
 
@@ -140,7 +140,7 @@ describe("Brand Marketing - Metrics", () => {
     it("filters by type", () => {
       const filtered = filterMarketingChannels(demoMarketingChannels, { type: "SEO", brandId: "b1" });
       expect(filtered.length).toBe(1);
-      expect(filtered[0].type).toBe("SEO");
+      expect(filtered[0]!.type).toBe("SEO");
     });
 
     it("filters by status", () => {
@@ -221,13 +221,13 @@ describe("Brand Marketing - Metrics", () => {
 
   describe("calculatePlanProgress", () => {
     it("calculates progress percentage", () => {
-      const plan = demoMarketingPlans[0]; // mp1: budget 150000, spent 45000
+      const plan = demoMarketingPlans[0]!; // mp1: budget 150000, spent 45000
       const progress = calculatePlanProgress(plan);
       expect(progress).toBeCloseTo(30, 0);
     });
 
     it("returns 0 for zero budget", () => {
-      const plan = { ...demoMarketingPlans[0], budget: 0 };
+      const plan = { ...demoMarketingPlans[0]!, budget: 0 };
       const progress = calculatePlanProgress(plan);
       expect(progress).toBe(0);
     });
@@ -235,13 +235,13 @@ describe("Brand Marketing - Metrics", () => {
 
   describe("calculateCampaignRoas", () => {
     it("calculates ROAS", () => {
-      const campaign = demoMarketingCampaigns[0]; // mc1: revenue 45000, spend 12000
+      const campaign = demoMarketingCampaigns[0]!; // mc1: revenue 45000, spend 12000
       const roas = calculateCampaignRoas(campaign);
       expect(roas).toBeCloseTo(3.75, 1);
     });
 
     it("returns null for zero spend", () => {
-      const campaign = { ...demoMarketingCampaigns[0], actualSpend: 0 };
+      const campaign = { ...demoMarketingCampaigns[0]!, actualSpend: 0 };
       const roas = calculateCampaignRoas(campaign);
       expect(roas).toBeNull();
     });
@@ -249,13 +249,13 @@ describe("Brand Marketing - Metrics", () => {
 
   describe("calculateCampaignCtr", () => {
     it("calculates CTR", () => {
-      const campaign = demoMarketingCampaigns[0]; // impressions 85000, clicks 3200
+      const campaign = demoMarketingCampaigns[0]!; // impressions 85000, clicks 3200
       const ctr = calculateCampaignCtr(campaign);
       expect(ctr).toBeCloseTo(3.76, 1);
     });
 
     it("returns null for zero impressions", () => {
-      const campaign = { ...demoMarketingCampaigns[0], impressions: 0 };
+      const campaign = { ...demoMarketingCampaigns[0]!, impressions: 0 };
       const ctr = calculateCampaignCtr(campaign);
       expect(ctr).toBeNull();
     });
@@ -263,13 +263,13 @@ describe("Brand Marketing - Metrics", () => {
 
   describe("calculateCampaignCvr", () => {
     it("calculates conversion rate", () => {
-      const campaign = demoMarketingCampaigns[0]; // clicks 3200, conversions 150
+      const campaign = demoMarketingCampaigns[0]!; // clicks 3200, conversions 150
       const cvr = calculateCampaignCvr(campaign);
       expect(cvr).toBeCloseTo(4.69, 1);
     });
 
     it("returns null for zero clicks", () => {
-      const campaign = { ...demoMarketingCampaigns[0], clicks: 0 };
+      const campaign = { ...demoMarketingCampaigns[0]!, clicks: 0 };
       const cvr = calculateCampaignCvr(campaign);
       expect(cvr).toBeNull();
     });

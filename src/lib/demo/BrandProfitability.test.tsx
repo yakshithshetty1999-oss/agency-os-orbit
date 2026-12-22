@@ -44,7 +44,7 @@ describe("Brand Profitability - Profit Calculations", () => {
       .filter((e) => e.brandId === brandId && ["Paid", "Approved"].includes(e.paymentStatus))
       .reduce((sum, e) => sum + e.amount, 0);
 
-    const agencyRetainers = brandAgencies.reduce((sum, a) => sum + a.retainer, 0);
+    const agencyRetainers = brandAgencies.reduce((sum, a) => sum + (a.retainer ?? 0), 0);
     const marketingSpend = finance.spend;
     const otherMarketingCosts = finance.other;
     const totalMarketingCost = marketingSpend + agencyRetainers + otherMarketingCosts;
@@ -139,7 +139,7 @@ describe("Brand Profitability - Profit Calculations", () => {
   it("includes agency expenses in marketing costs", () => {
     const state = useDemo.getState();
     const brandAgencies = state.agencies.filter((a) => a.status === "Active");
-    const agencyRetainers = brandAgencies.reduce((sum, a) => sum + a.retainer, 0);
+    const agencyRetainers = brandAgencies.reduce((sum, a) => sum + (a.retainer ?? 0), 0);
 
     expect(agencyRetainers).toBeGreaterThan(0);
   });
@@ -172,7 +172,7 @@ describe("Brand Profitability - Profit Calculations", () => {
       const marketingSpend = brandCampaigns.reduce((sum, c) => sum + c.spend, 0);
       const agencyRetainers = state.agencies
         .filter((a) => a.status === "Active" && a.brandId === bId)
-        .reduce((sum, a) => sum + a.retainer, 0);
+        .reduce((sum, a) => sum + (a.retainer ?? 0), 0);
 
       const totalCosts = expenses + marketingSpend + agencyRetainers;
       const profit = revenue - totalCosts;
@@ -355,7 +355,7 @@ describe("Brand Profitability - Profit Calculations", () => {
         name: agency.name,
         retainer: agency.retainer,
       }))
-      .sort((a, b) => b.retainer - a.retainer);
+      .sort((a, b) => (b.retainer ?? 0) - (a.retainer ?? 0));
 
     expect(agencyBreakdown.length).toBeGreaterThan(0);
     for (const agency of agencyBreakdown) {

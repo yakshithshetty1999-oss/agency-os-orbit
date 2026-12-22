@@ -97,6 +97,8 @@ export interface Expense {
 }
 
 export interface Revenue {
+  title?: string;
+  createdBy?: string;
   id: string;
   organizationId: string;
   brandId: string;

@@ -97,7 +97,7 @@ export function BrandFinanceExpenses() {
   const filteredExpenses = useMemo(() => {
     return expenses.filter((expense) => {
       const matchesQuery = query.trim().length === 0 ||
-        expense.title ?? expense.description.toLowerCase().includes(query.toLowerCase()) ||
+        (expense.title ?? expense.description).toLowerCase().includes(query.toLowerCase()) ||
         expense.description.toLowerCase().includes(query.toLowerCase()) ||
         expense.vendor.toLowerCase().includes(query.toLowerCase()) ||
         expense.referenceNumber.toLowerCase().includes(query.toLowerCase());
@@ -375,7 +375,7 @@ export function BrandFinanceExpenses() {
             <SelectTrigger className="w-44"><SelectValue placeholder="Brand" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Brands</SelectItem>
-              {brands.filter((b) => b.status === "Active").map((b) => <SelectItem key={b.workspace.id} value={b.workspace.id}>{b.name}</SelectItem>)}
+              {brands.filter((b) => b.status === "Active").map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={filterAgencyId} onValueChange={(v) => updateSearch({ agencyId: v })}>
@@ -417,7 +417,7 @@ export function BrandFinanceExpenses() {
             <TableBody>
               {sortedExpenses.map((expense) => {
                 const agency = agencies.find((a) => a.id === expense.agencyId);
-                const brand = brands.find((b) => b.workspace.id === expense.brandId);
+                const brand = brands.find((b) => b.id === expense.brandId);
                 const isOverdue = expense.paymentStatus === "Overdue";
 
                 return (
@@ -499,7 +499,7 @@ export function BrandFinanceExpenses() {
               <FormField label="Brand" required>
                 <Select value={formData.brandId} onValueChange={(v) => setFormData({ ...formData, brandId: v })}>
                   <SelectTrigger><SelectValue placeholder="Select brand" /></SelectTrigger>
-                  <SelectContent>{brands.filter((b) => b.status === "Active").map((b) => <SelectItem key={b.workspace.id} value={b.workspace.id}>{b.name}</SelectItem>)}</SelectContent>
+                  <SelectContent>{brands.filter((b) => b.status === "Active").map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent>
                 </Select>
               </FormField>
               <FormField label="Agency (optional)">
@@ -515,7 +515,7 @@ export function BrandFinanceExpenses() {
                     <SelectItem value="">No Assignment</SelectItem>
                     {agencyAssignments.filter((a) => a.status === "Active").map((a) => {
                       const agency = agencies.find((ag) => ag.id === a.agencyId);
-                      const brand = brands.find((b) => b.workspace.id === a.brandId);
+                      const brand = brands.find((b) => b.id === a.brandId);
                       return <SelectItem key={a.id} value={a.id}>{agency?.name} → {brand?.name} ({a.assignmentName})</SelectItem>;
                     })}
                   </SelectContent>
@@ -526,7 +526,7 @@ export function BrandFinanceExpenses() {
                   <SelectTrigger><SelectValue placeholder="Link to campaign" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">No Campaign</SelectItem>
-                    {campaigns.filter((c) => c.brandId === (formData.brandId || b?.id)).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                    {campaigns.filter((c) => c.brandId === (formData.brandId || brandId)).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </FormField>

@@ -1,3 +1,4 @@
+import { Save } from "lucide-react";
 import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -173,7 +174,7 @@ export function BrandMarketingCalendar() {
     endDate: new Date().toISOString().split("T")[0]!,
     allDay: true,
     channel: "",
-    status: "Scheduled" as const,
+    status: "Scheduled" as MarketingCalendarEvent["status"],
     assignee: "",
   });
 
@@ -193,6 +194,7 @@ export function BrandMarketingCalendar() {
       const newEvent: MarketingCalendarEvent = {
         id: `mce${Date.now()}`,
         brandId,
+        color: getCalendarEventColor(formData.type),
         ...formData,
         createdBy: "demo-user-1",
         createdAt: new Date().toISOString(),
@@ -207,6 +209,8 @@ export function BrandMarketingCalendar() {
       title: "",
       description: "",
       type: "Content Publish",
+      taskId: "",
+      meetingId: "",
       planId: "",
       campaignId: "",
       startDate: new Date().toISOString().split("T")[0]!,
@@ -388,10 +392,10 @@ export function BrandMarketingCalendar() {
         <Card>
           <CardContent className="pt-0">
             <EmptyState
-              title={demoMarketingCalendarEvents.filter((e) => e.brandId === brandId).length === 0 ? "No calendar events yet" : "No events match filters"}
-              hint={demoMarketingCalendarEvents.filter((e) => e.brandId === brandId).length === 0 ? "Schedule campaign launches, content publishing, milestones, and reviews." : "Try adjusting your search or filters."}
+              title={marketingCalendarEvents.filter((e) => e.brandId === brandId).length === 0 ? "No calendar events yet" : "No events match filters"}
+              hint={marketingCalendarEvents.filter((e) => e.brandId === brandId).length === 0 ? "Schedule campaign launches, content publishing, milestones, and reviews." : "Try adjusting your search or filters."}
               action={
-                demoMarketingCalendarEvents.filter((e) => e.brandId === brandId).length === 0 ? (
+                marketingCalendarEvents.filter((e) => e.brandId === brandId).length === 0 ? (
                   <Button size="sm" onClick={handleNewEvent}>
                     <Plus className="size-3.5 mr-1" />
                     Add Event
@@ -416,7 +420,7 @@ export function BrandMarketingCalendar() {
                 return (
                   <Link
                     key={event.id}
-                    to={`/brand/${brandId}/marketing/calendar/${event.id}`}
+                    to="/brand/marketing/calendar" search={{ record: event.id }}
                     className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -474,8 +478,8 @@ export function BrandMarketingCalendar() {
         </Card>
       )}
 
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen} className="max-w-2xl">
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingEvent ? "Edit Calendar Event" : "Add Calendar Event"}</DialogTitle>
             <DialogDescription>

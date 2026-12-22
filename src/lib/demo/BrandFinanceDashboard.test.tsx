@@ -92,7 +92,7 @@ describe("Brand Finance Dashboard - Financial Overview", () => {
     const brandCampaigns = state.campaigns.filter((c) => c.brandId === brandId);
     const finance = brandFinance({
       campaigns: brandCampaigns,
-      agencies: state.agencies.filter((a) => a.status === "Connected"),
+      agencies: state.agencies.filter((a) => a.status === "Active"),
       expenses: state.expenses.filter((e) => e.brandId === brandId),
       invoices: state.invoices.filter((i) => i.clientId === state.brands.find((b) => b.id === brandId)?.clientId),
     });
@@ -114,7 +114,7 @@ describe("Brand Finance Dashboard - Financial Overview", () => {
     const brandCampaigns = state.campaigns.filter((c) => c.brandId === brandId);
     const finance = brandFinance({
       campaigns: brandCampaigns,
-      agencies: state.agencies.filter((a) => a.status === "Connected"),
+      agencies: state.agencies.filter((a) => a.status === "Active"),
       expenses: state.expenses.filter((e) => e.brandId === brandId),
       invoices: state.invoices.filter((i) => i.clientId === state.brands.find((b) => b.id === brandId)?.clientId),
     });

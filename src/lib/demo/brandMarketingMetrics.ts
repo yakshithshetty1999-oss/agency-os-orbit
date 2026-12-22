@@ -377,6 +377,7 @@ export function getCampaignStatusOrder(status: CampaignStatus): number {
     Draft: 0,
     Planned: 1,
     Active: 2,
+    Learning: 2,
     Paused: 3,
     Completed: 4,
     Archived: 5,

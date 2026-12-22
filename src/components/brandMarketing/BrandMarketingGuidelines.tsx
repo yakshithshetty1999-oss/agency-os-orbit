@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import { Modal } from "@/components/brand/ui";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -86,7 +87,7 @@ export function BrandMarketingGuidelines() {
 
   const [formData, setFormData] = useState({
     title: "",
-    category: "Visual" as const,
+    category: "Visual" as BrandGuideline["category"],
     content: "",
     isRequired: true,
     order: 0,
@@ -216,7 +217,7 @@ export function BrandMarketingGuidelines() {
           value={String(new Set(guidelines.map((g) => g.category)).size)}
           icon={BookOpen}
           iconClassName="text-purple-500"
-          tag={["Visual", "Messaging", "Content", "Channel", "Other"].length}
+          badge={["Visual", "Messaging", "Content", "Channel", "Other"].length}
         />
       </div>
 

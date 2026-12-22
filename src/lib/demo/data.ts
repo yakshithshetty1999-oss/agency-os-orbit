@@ -77,7 +77,7 @@ export interface Ad { id: string; adSetId: string; name: string; format: "Video"
 export type ApprovalStatus = "Pending" | "Approved" | "Rejected" | "Changes requested";
 export interface Approval { id: string; clientId: string; type: "Campaign" | "Creative" | "Budget" | "Strategy" | "Report"; title: string; requestedBy: string; submitted: string; deadline: string; description: string; attachment: string; status: ApprovalStatus; comments: { by: string; text: string; at: string }[] }
 export type InvoiceStatus = "Draft" | "Sent" | "Paid" | "Overdue" | "Cancelled";
-export interface Invoice { createdAt?: string; id: string; number: string; clientId: string; amount: number; issued: string; due: string; status: InvoiceStatus; description: string }
+export interface Invoice { updatedAt?: string; createdAt?: string; id: string; number: string; clientId: string; amount: number; issued: string; due: string; status: InvoiceStatus; description: string }
 export interface Alert { id: string; category: "Performance" | "Client" | "Payment" | "Campaign" | "Approval" | "Task" | "Contract"; title: string; detail: string; at: string; read: boolean; severity: "critical" | "warning" | "info"; resolved?: boolean }
 export interface Meeting { id: string; title: string; clientId?: string; type: "Client" | "Internal"; date: string; time: string; participants: string[]; notes: string; followUps: string[] }
 export interface Report { id: string; clientId: string; type: "Weekly performance" | "Monthly performance" | "Campaign" | "Client growth" | "Marketing audit"; period: string; created: string; status: "Draft" | "Ready" | "Shared"; comments: { by: string; text: string }[] }

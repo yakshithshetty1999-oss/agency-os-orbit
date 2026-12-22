@@ -156,7 +156,7 @@ export function BrandMarketingContent() {
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" asChild>
-              <Link to={`/brand/${brandId}/marketing`}>
+              <Link to="/brand/marketing/overview">
                 <ArrowLeft className="size-3.5 mr-1" />
                 Back to Marketing
               </Link>
@@ -340,8 +340,8 @@ export function BrandMarketingContent() {
         </div>
       )}
 
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen} className="max-w-4xl">
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{hasStrategy ? "Edit Content Strategy" : "Create Content Strategy"}</DialogTitle>
             <DialogDescription>

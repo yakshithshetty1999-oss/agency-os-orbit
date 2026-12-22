@@ -212,7 +212,7 @@ export function BrandFinanceProfitability() {
         description="Brand-level profitability analysis with revenue, expenses, and margin analysis."
         actions={
           <Button size="sm" variant="outline" asChild>
-            <Link to={`/brand/${brandId}`}>
+            <Link to="/brand">
               <ArrowUpRight className="size-3.5 mr-1" />
               Brand Profile
             </Link>

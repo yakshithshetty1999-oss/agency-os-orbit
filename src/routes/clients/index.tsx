@@ -30,7 +30,7 @@ function ClientsRoute() {
 
   const updateSearch = (patch: Partial<ClientsSearchParams>) => {
     void nav({
-      to: "/clients",
+      to: "/clients/",
       search: (prev) => {
         const prevView = prev.view === "grid" || prev.view === "table" ? prev.view : undefined;
         const next: ClientsSearchParams = {
@@ -52,7 +52,7 @@ function ClientsRoute() {
 
   const clearSearch = () => {
     void nav({
-      to: "/clients",
+      to: "/clients/",
       search: (prev) => (prev.view === "grid" || prev.view === "table" ? { view: prev.view } : {}),
       replace: true,
     });

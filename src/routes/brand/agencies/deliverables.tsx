@@ -5,6 +5,7 @@ import { brandSeo } from "@/lib/brand/nav";
 
 export const Route = createFileRoute("/brand/agencies/deliverables")({
   validateSearch: z.object({
+    record: z.string().optional(),
     query: z.string().optional(),
     status: z.string().optional(),
     deliverableStatus: z.string().optional(),

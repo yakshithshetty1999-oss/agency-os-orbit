@@ -13,7 +13,6 @@ vi.mock("./store", () => ({
       revenue: demoRevenue,
       budgets: demoBudgets,
       invoices,
-      payments: [], // No separate Payment model in CRM
       brands: demoBrands,
       agencies: demoAgencies.map((a) => ({ ...a, retainer: a.id === "ag1" ? 100000 : a.id === "ag2" ? 20000 : 80000 })),
       campaigns,
@@ -51,7 +50,7 @@ describe("Profitability Reconciliation - Double-Counting Prevention", () => {
     const brandAgencies = state.agencies.filter((a) => a.status === "Active");
 
     // Agency retainer from agency records (source of truth)
-    const retainersFromAgencies = brandAgencies.reduce((sum, a) => sum + a.retainer, 0);
+    const retainersFromAgencies = brandAgencies.reduce((sum, a) => sum + (a.retainer ?? 0), 0);
 
     // Agency fees from expense ledger
     const agencyFeesFromExpenses = state.expenses
@@ -90,7 +89,7 @@ describe("Profitability Reconciliation - Double-Counting Prevention", () => {
     // brandFinance uses campaign spend as source of truth
     const finance = brandFinance({
       campaigns: brandCampaigns,
-      agencies: state.agencies.filter((a) => a.status === "Connected"),
+      agencies: state.agencies.filter((a) => a.status === "Active"),
       expenses: state.expenses.filter((e) => e.brandId === brandId),
       invoices: state.invoices.filter((i) => i.clientId === demoBrands.find((b) => b.id === brandId)?.clientId),
     });
@@ -243,8 +242,8 @@ describe("Payment Capability and UI Accuracy", () => {
   it("no separate Payment model exists in demo data", () => {
     const state = useDemo.getState();
     // Payments array exists in store but comes from CRM seed
-    expect(state.payments).toBeDefined();
-    expect(Array.isArray(state.payments)).toBe(true);
+    expect("payments" in state).toBe(false);
+    expect(Array.isArray(state.invoices)).toBe(true);
   });
 
   it("payment history derived from invoice status, not fake records", () => {
@@ -336,7 +335,7 @@ describe("Budget and Expense Reconciliation", () => {
 
   it("agency retainer data not fabricated", () => {
     const state = useDemo.getState();
-    const agencies = state.agencies.filter((a) => a.status === "Connected");
+    const agencies = state.agencies.filter((a) => a.status === "Active");
 
     for (const agency of agencies) {
       expect(agency.retainer).toBeGreaterThan(0);

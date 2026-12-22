@@ -43,7 +43,7 @@ function Projects() {
   const openEdit = (t: Task) => { setEdit(t); setOpen(true); };
   const changeOpen = (o: boolean) => {
     setOpen(o);
-    if (!o && search.task) void nav({ to: "/projects", search: (prev) => { const next = { ...prev }; delete next.task; return next; }, replace: true });
+    if (!o && search["task"]) void nav({ to: "/projects", search: (prev) => { const next = { ...prev }; delete next["task"]; return next; }, replace: true });
   };
   useEffect(() => {
     if (!search.task) return;

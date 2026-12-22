@@ -46,9 +46,9 @@ export function Panel({ title, description, action, children, className, bodyCla
   );
 }
 
-type KpiProps = { label: string; value: string; delta?: number; hint?: string; tag?: "Platform" | "Store" | "Calculated" | "Estimated"; invert?: boolean; to?: LinkProps["to"]; search?: LinkProps["search"]; className?: string; labelClassName?: string; icon?: LucideIcon; iconClassName?: string; hintClassName?: string };
+type KpiProps = { label: string; value: string; delta?: number; hint?: string; badge?: string; tag?: "Platform" | "Store" | "Calculated" | "Estimated"; invert?: boolean; to?: LinkProps["to"]; search?: LinkProps["search"]; className?: string; labelClassName?: string; icon?: LucideIcon; iconClassName?: string; hintClassName?: string };
 
-export function Kpi({ label, value, delta, hint, tag, invert, to, search, className, labelClassName, icon: Icon, iconClassName, hintClassName }: KpiProps) {
+export function Kpi({ label, value, delta, hint, tag, badge, invert, to, search, className, labelClassName, icon: Icon, iconClassName, hintClassName }: KpiProps) {
   const good = delta === undefined ? null : invert ? delta < 0 : delta >= 0;
   const content = <>
     <div className="flex items-center justify-between gap-2">
@@ -56,7 +56,7 @@ export function Kpi({ label, value, delta, hint, tag, invert, to, search, classN
         {Icon && <Icon aria-hidden="true" className={cn("size-4 shrink-0 text-primary", iconClassName)} />}
         <p className={cn("dashboard-kpi-label truncate text-[13px] font-medium text-muted-foreground", labelClassName)}>{label}</p>
       </div>
-      <span className="flex shrink-0 items-center gap-1">{tag && <MetricTag tag={tag} />}{to && <ChevronRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />}</span>
+      <span className="flex shrink-0 items-center gap-1">{tag && <MetricTag tag={tag} />}{badge && <StatusBadge status={badge} />}{to && <ChevronRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />}</span>
     </div>
     <p className="dashboard-kpi-value ds-kpi-value mt-2 font-semibold tracking-tight tabular-nums">{value}</p>
     <div className="mt-1 flex items-center gap-1.5 text-xs">

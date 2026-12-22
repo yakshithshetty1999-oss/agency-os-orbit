@@ -89,7 +89,7 @@ describe("Brand Dashboard - Metrics", () => {
     it("filters organization brands", () => {
       const filtered = filterBrands(demoBrands, { client: "org", clients: mockClients });
       expect(filtered.length).toBe(1);
-      expect(filtered[0].isOrganizationBrand).toBe(true);
+      expect(filtered[0]!.isOrganizationBrand).toBe(true);
     });
 
     it("combines multiple filters", () => {
@@ -115,26 +115,26 @@ describe("Brand Dashboard - Metrics", () => {
     it("returns client options with id and name", () => {
       const clientOptions = collectBrandClients(demoBrands, mockClients);
       expect(clientOptions.length).toBe(6);
-      expect(clientOptions[0]).toHaveProperty("id");
-      expect(clientOptions[0]).toHaveProperty("name");
+      expect(clientOptions[0]!).toHaveProperty("id");
+      expect(clientOptions[0]!).toHaveProperty("name");
     });
   });
 
   describe("getBrandClientName", () => {
     it("returns client name for client brands", () => {
-      const brand = demoBrands[0];
+      const brand = demoBrands[0]!;
       const name = getBrandClientName(brand, mockClients);
       expect(name).toBe("Evolving Apes");
     });
 
     it("returns Organization (Internal) for org brands", () => {
-      const brand = demoBrands[4];
+      const brand = demoBrands[4]!;
       const name = getBrandClientName(brand, mockClients);
       expect(name).toBe("Organization (Internal)");
     });
 
     it("returns Unassigned for client brands without clientId", () => {
-      const brand = { ...demoBrands[0], clientId: null, isOrganizationBrand: false };
+      const brand = { ...demoBrands[0]!, clientId: null, isOrganizationBrand: false };
       const name = getBrandClientName(brand, mockClients);
       expect(name).toBe("Unassigned");
     });
@@ -142,11 +142,11 @@ describe("Brand Dashboard - Metrics", () => {
 
   describe("isOrgBrand", () => {
     it("returns true for organization brands", () => {
-      expect(isOrgBrand(demoBrands[4])).toBe(true); // b5
+      expect(isOrgBrand(demoBrands[4]!)).toBe(true); // b5
     });
 
     it("returns false for client brands", () => {
-      expect(isOrgBrand(demoBrands[0])).toBe(false); // b1
+      expect(isOrgBrand(demoBrands[0]!)).toBe(false); // b1
     });
   });
 
@@ -181,7 +181,7 @@ describe("Brand Dashboard - Edge Cases", () => {
 
   it("handles brands with missing category", () => {
     const brandsWithoutCategory = [{
-      ...demoBrands[0],
+      ...demoBrands[0]!,
       id: "test",
       category: "",
       isOrganizationBrand: false
