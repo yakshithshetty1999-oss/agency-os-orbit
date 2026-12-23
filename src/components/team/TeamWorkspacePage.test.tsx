@@ -38,6 +38,7 @@ vi.mock("sonner", () => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
+  useHydrated: () => true,
   useSearch: workspaceMocks.useSearch,
   useNavigate: workspaceMocks.useNavigate,
   Link: ({ children, to }: { children: ReactNode; to: string }) => (
@@ -94,6 +95,7 @@ function makeTeam(manage = true): Team {
 }
 
 beforeEach(() => {
+  sessionStorage.clear();
   workspaceMocks.useTeam.mockReturnValue(makeTeam());
   workspaceMocks.useSearch.mockReturnValue({});
   workspaceMocks.navigate.mockReset();

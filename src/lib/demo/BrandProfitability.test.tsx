@@ -3,7 +3,7 @@ import { useDemo } from "./store";
 import { demoExpenses, demoRevenue, demoBudgets } from "./financeData";
 import { invoices, campaigns } from "./seed.server";
 import { demoBrands } from "./brandData";
-import { demoAgencies } from "./agencyManagementData";
+import { demoAgencyAssignments, demoAgencies } from "./agencyManagementData";
 import { brandFinance, totals, dailySeries } from "@/lib/brand/analytics";
 
 vi.mock("./store", () => ({
@@ -16,6 +16,7 @@ vi.mock("./store", () => ({
       brands: demoBrands,
       agencies: demoAgencies.map((a) => ({ ...a, retainer: a.id === "ag1" ? 100000 : a.id === "ag2" ? 20000 : 80000 })),
       campaigns,
+      agencyAssignments: demoAgencyAssignments,
     }),
   },
 }));

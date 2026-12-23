@@ -33,6 +33,7 @@ vi.mock("sonner", () => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
+  useHydrated: () => true,
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to}>{children}</a>
   ),
@@ -301,6 +302,7 @@ function makeMutationBuilder(
 }
 
 beforeEach(() => {
+  sessionStorage.clear();
   vi.clearAllMocks();
   mockTeamValue = createTeam();
   allowedPermissions = ["team.manage", "announce"];

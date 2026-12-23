@@ -126,7 +126,8 @@ describe("Brand OS Integration Audit", () => {
       const state = useDemo.getState();
       const brandIds = new Set(state.brands.map(b => b.id));
       const agencyIds = new Set(state.agencies.map(a => a.id));
-      const marketingCampaignIds = new Set(state.campaigns.map(c => c.id));
+      // Legacy finance fixture references are checked against their original marketing fixture.
+      const marketingCampaignIds = new Set(demoMarketingCampaigns.map(c => c.id));
 
       for (const expense of state.expenses) {
         expect(brandIds.has(expense.brandId)).toBe(true);
@@ -163,7 +164,8 @@ describe("Brand OS Integration Audit", () => {
       const assignmentIds = new Set(state.agencyAssignments.map(a => a.id));
       const campaignIds = new Set(state.campaigns.map(c => c.id));
       const marketingPlanIds = new Set(state.marketingPlans.map(mp => mp.id));
-      const marketingCampaignIds = new Set(state.campaigns.map(c => c.id));
+      // Legacy finance fixture references are checked against their original marketing fixture.
+      const marketingCampaignIds = new Set(demoMarketingCampaigns.map(c => c.id));
       const serviceIds = new Set(state.agencyServices.map(s => s.id));
 
       // Check budget references

@@ -35,12 +35,12 @@ describe("migration 0041 registration", () => {
     expect(entries[0]?.idx).toBe(41);
   });
 
-  it("keeps the migration sequence current through 0047", () => {
+  it("keeps migration files aligned with the registered sequence", () => {
     const files = readdirSync(resolve(root, "drizzle/migrations"))
       .filter((file) => /^\d{4}_.*\.sql$/.test(file))
       .map((file) => Number(file.slice(0, 4)));
     expect(files.length).toBeGreaterThan(0);
-    expect(Math.max(...files)).toBe(47);
+    expect(files.sort((a, b) => a - b)).toEqual(journal.entries.map((entry) => entry.idx).sort((a, b) => a - b));
   });
 });
 

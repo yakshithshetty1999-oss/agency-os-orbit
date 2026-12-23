@@ -376,7 +376,7 @@ export function AgencyDirectory() {
               {AGENCY_STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Select value={type} onValueChange={(v) => updateSearch({ type: v === "services" ? "services" : "contracts" })}>
+          <Select value={type} onValueChange={(v) => updateSearch({ type: v })}>
             <SelectTrigger className="w-44"><SelectValue placeholder="All types" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All types</SelectItem>
@@ -426,7 +426,7 @@ export function AgencyDirectory() {
               {agencies.map((agency) => (
                 <TableRow key={agency.id}>
                   <TableCell>
-                    <Link to="/brand/agencies" search={{ record: agency.id }} className="font-medium hover:text-primary">{agency.name}</Link>
+                    <Link to="/brand/agencies/$agencyId" params={{ agencyId: agency.id }} className="font-medium hover:text-primary">{agency.name}</Link>
                     <p className="text-xs text-muted-foreground">{agency.primaryContact} · {agency.contactEmail}</p>
                   </TableCell>
                   <TableCell><Badge variant="secondary">{agency.type}</Badge></TableCell>
