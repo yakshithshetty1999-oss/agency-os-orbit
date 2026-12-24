@@ -119,4 +119,6 @@
 - [x] Overlap demo access lookup and keep Brand hydration keyed to the person
 - [x] Share cached team and marketing requests across page visits
 - [x] Focused continuity/cache tests and signed-in browser checks
-- [ ] Overall typecheck remains blocked by pre-existing Brand OS errors outside this scope
+- [x] Clear the Brand OS typecheck blockers and reconcile affected test fixtures
+- [x] Final verification: 1,084 tests passed; production build passed
+- Windows QA handoff automation and physical iPhone checks are unavailable in this environment; no artifacts were written to the external Windows folder.
