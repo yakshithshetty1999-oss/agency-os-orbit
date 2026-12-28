@@ -1,5 +1,37 @@
 -- ============================================================
 -- Migration: 0048_brand_workspace_rls_hardening
+-- Status: NEUTRALIZED MANAGED-DRIZZLE NO-OP REGISTRATION
+-- Journal: idx 48, when 1797633443866 (unchanged)
+-- ============================================================
+-- HISTORICAL SQL STATUS
+--   The original Migration 0048 SQL was previously applied to the target
+--   database out-of-band (operator-reported). The complete original file is
+--   retained below inside a block comment for audit/reference only.
+--
+--   This neutralized file does not assert or establish that the historical
+--   out-of-band application executed completely, in order, or as a single
+--   transaction. Independent verification of the applied database state
+--   remains a separate requirement.
+--
+-- ORIGINAL SQL AUDIT HASH (pre-neutralization identity)
+--   SHA-256: 26c8e96ba054221ab518b8a94f12a42c81a516ba7bdb6cb8293b05a3f26870d9
+--
+-- LEDGER HASH CONTRACT
+--   Drizzle hashes this complete neutralized file, not the original SQL.
+--   That neutralized-file SHA-256 is the managed ledger identity for idx 48.
+--   Drizzle records created_at = journal entry `when` = 1797633443866.
+--
+-- EXECUTION BEHAVIOR
+--   All original executable SQL (including BEGIN/COMMIT, DDL, ACL changes,
+--   and the 18-group verification DO block) is inside the block comment
+--   below. The only executable statement is `SELECT 1;`, a no-op used
+--   solely to allow the managed Drizzle runner to record idx 48.
+--
+--   Do not uncomment or re-run the historical SQL from this file.
+-- ============================================================
+/*
+-- ============================================================
+-- Migration: 0048_brand_workspace_rls_hardening
 -- Part 3G.7B Stage 0: Brand Workspace RLS Security Hardening
 -- Depends on: 0047_brand_foundation (journal idx 47)
 -- Journal index: 48 (do not register until approved)
@@ -755,3 +787,7 @@ END $$;
 -- Drizzle Kit: this COMMIT will close Drizzle's outer transaction; see
 -- execution mode note at top of file.
 COMMIT;
+*/
+
+-- Managed Drizzle no-op registration statement; no schema or data change.
+SELECT 1;

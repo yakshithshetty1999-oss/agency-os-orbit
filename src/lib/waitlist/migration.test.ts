@@ -11,7 +11,7 @@ const journal = JSON.parse(
   readFileSync(resolve(root, "drizzle/migrations/meta/_journal.json"), "utf8"),
 ) as { entries: { idx: number; tag: string }[] };
 const bootstrap = readFileSync(
-  resolve(root, "drizzle/migrations/BOOTSTRAP_platform_admin.sql"),
+  resolve(root, "drizzle/manual/BOOTSTRAP_platform_admin.sql"),
   "utf8",
 );
 
@@ -270,7 +270,7 @@ describe("migration journal and bootstrap", () => {
 
 describe("rollback plan", () => {
   const rollback = readFileSync(
-    resolve(root, "drizzle/migrations/ROLLBACK_0030_access_requests_waitlist.sql"),
+    resolve(root, "drizzle/manual/ROLLBACK_0030_access_requests_waitlist.sql"),
     "utf8",
   );
 
