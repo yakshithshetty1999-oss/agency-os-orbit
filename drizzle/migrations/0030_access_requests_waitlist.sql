@@ -51,7 +51,7 @@
 --   * This is a one shot migration. It is intentionally NOT written with IF NOT EXISTS
 --     clauses: a blind re-run would silently accept a drifted schema. If 0030 has to be
 --     applied again, run the documented rollback first
---     (drizzle/manual/ROLLBACK_0030_access_requests_waitlist.sql).
+--     (drizzle/migrations/ROLLBACK_0030_access_requests_waitlist.sql).
 
 -- Drizzle Kit wraps this migration and its history insert in one transaction.
 -- Do not add standalone BEGIN/COMMIT here; the migration runner owns the transaction.
